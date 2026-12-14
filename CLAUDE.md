@@ -13,7 +13,7 @@
 4. 交通の計算（simulate.py まで）と健康の計算（health.py）を混ぜない。
 5. テストを先に書く。手計算の例は、テストのコメントに計算の過程を書く。
 6. 仕様書の段階（SPEC 15章）を飛ばさない。前の段階のテストがすべて通ってから次へ進む。
-7. 作らないもの（SPEC 1.3節）を作らない。費用・回収率、OSMnx、Webアプリなど。
+7. 作らないもの（SPEC 1.3節）を作らない。費用・回収率、OSMnx など。画面（`src/drtsim/app/`）は本体を呼ぶだけにし、計算の中身を画面に書かない。
 8. 結果の数字を報告するときは、master_seed、シナリオ、上書きしたパラメータを必ず添える。
 9. 数値や手順の出典は SPEC 18章の資料に限る。19章の資料は使わない。ほかの資料が必要になったら、使う前に提案して確認を待つ。
 10. 結果の表と図は、住民像（ペルソナ）ごとに出すことを基本にする（SPEC 6.3節）。
@@ -21,6 +21,7 @@
 12. シナリオは SPEC 12.1節の四つ（S0 現状、S1 DRT全面〔比較用〕、S2 フィーダー型、S3 補完型）。主な比較は S2・S3 である。
 
 ## コマンド
+- 画面の起動（Windows）：`start.bat` をダブルクリック。または `uv run python -m drtsim.app`
 - テスト：`uv run pytest`
 - 1回の実行：`uv run python -m drtsim.simulate --scenario S0 --seed 1`
 - 実験：`uv run python -m drtsim.experiment configs/experiments/base.yaml`
