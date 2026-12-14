@@ -1,0 +1,10 @@
+# S0 のキャリブレーション（SPEC 10.2節）
+# runs の各項目を順に実行する。write_back: true の項目だけ、結果を params.yaml に書き戻す。
+# 感度分析で「再キャリブレーション：必要」の値を動かすときは、runs に項目を足す（SPEC 12.3節）。
+name: calibrate
+seeds: [1, 2, 3, 4, 5]
+coarse_grid: [70, 40]   # μ の格子の数、κ の格子の数（κ は対数で等間隔）
+runs:
+  - label: base
+    overrides: {}
+    write_back: true

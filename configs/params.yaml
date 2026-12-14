@@ -178,13 +178,13 @@ population:
     status: assumed
     range: [500, 1500]
   theta_mean:
-    value: 0.8
+    value: 0.9453
     unit: ratio
     source: "S0 の外出頻度分布を藤田ら（2004）に合わせて決める（SPEC 10.2節）。この値は初期値"
     status: calibrated
     range: null
   theta_conc:
-    value: 5.0
+    value: 0.5001
     unit: none
     source: "同上。この値は初期値"
     status: calibrated
