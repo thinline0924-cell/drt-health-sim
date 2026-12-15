@@ -272,7 +272,13 @@ drt:
     unit: vehicle
     source: "森地ら（2022）の石岡市の設定（9台で237件成立）から求めた1台あたりの件数で決める（SPEC 9.2節、17.4節）"
     status: provisional
-    range: [1, auto]   # 1台から auto の台数まで変える（SPEC 12.3節、図7）
+    range: [1, auto]   # 感度分析の台数は auto に固定。台数の実験（図7）は 1台から auto × fleet_sweep_max_factor まで
+  fleet_sweep_max_factor:
+    value: 3
+    unit: none
+    source: "本研究の決め方（12/15）。S2 は auto の台数では成立率が低いため、図7の台数の上限を auto の3倍にし、同じ成立率に必要な台数で S2 と S3 を比べる（SPEC 9.2節、17.4節）"
+    status: adopted
+    range: null
   drt_requests_per_vehicle:
     value: 26.3
     unit: request/vehicle/day

@@ -176,6 +176,14 @@ def resolve_n_vehicles(ps: Params, scenario: str) -> tuple[int, dict]:
     return int(nv), {}
 
 
+def fleet_sweep_grid(n_auto: int, factor: float) -> list[int]:
+    """図7で調べる台数（SPEC 9.2節）：1、2、4、8 台と、そこから8台おきに上限まで、上限、auto の台数。
+    上限 = auto の台数 × fleet_sweep_max_factor。"""
+    cap = int(round(n_auto * factor))
+    grid = {n for n in (1, 2, 4, 8) if n <= cap} | set(range(16, cap + 1, 8)) | {cap, int(n_auto)}
+    return sorted(n for n in grid if n >= 1)
+
+
 def _apply_drt(o: Outings, world: World, scenario: str, public: np.ndarray, n_vehicles: int
                ) -> tuple[pd.DataFrame, pd.DataFrame]:
     ps, pop = world.ps, world.pop

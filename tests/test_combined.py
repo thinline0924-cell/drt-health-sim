@@ -222,3 +222,11 @@ def test_auto_vehicles_formula(small) -> None:
     assert info["R"] == pytest.approx(np.mean(Rs))
     assert info["n_vehicles"] == int(np.ceil(info["R"] / 26.3))
     assert S.auto_vehicles(ps, "S2", seeds=(1, 2))["n_vehicles"] == info["n_vehicles"]   # S2 と S3 は同じ台数
+
+
+def test_fleet_sweep_grid() -> None:
+    # auto 32台、3倍 → 1, 2, 4, 8, 16, 24, …, 96
+    assert S.fleet_sweep_grid(32, 3) == [1, 2, 4, 8] + list(range(16, 97, 8))
+    # auto が8の倍数でないときも auto と上限を含む
+    g = S.fleet_sweep_grid(13, 3)
+    assert 13 in g and g[-1] == 39 and g[:4] == [1, 2, 4, 8]
