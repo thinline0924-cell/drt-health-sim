@@ -17,6 +17,11 @@ def outing_days(success: np.ndarray) -> np.ndarray:
     return success.sum(axis=1)
 
 
+def center_days(success: np.ndarray, center: np.ndarray) -> np.ndarray:
+    """中心部への外出日数（中心部への外出が成立した日。SPEC 11.2節、第8版の副指標）。"""
+    return (success & center).sum(axis=1)
+
+
 def closed_in(n_days_out: np.ndarray) -> np.ndarray:
     return n_days_out < CLOSED_IN_DAYS
 

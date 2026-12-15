@@ -1,4 +1,4 @@
-"""段階4：calibrate.py のテスト（SPEC 10.2節）。"""
+"""段階4：calibrate.py のテスト（SPEC 10.2節、第8版）。"""
 from __future__ import annotations
 
 import numpy as np
@@ -8,18 +8,15 @@ from drtsim import calibrate as C
 from drtsim import health as H
 from drtsim import simulate as S
 from drtsim.params import load_params
-from drtsim.population import theta_from_uniform, theta_uniforms
 
 
 def test_fast_path_equals_simulation() -> None:
     # 速い計算（θ だけを作り直す）と、実際の S0 の実行が、同じ外出日数になる
-    ps = load_params()
-    mu, kappa = 0.85, 3.0
+    pi0, mu, kappa = 0.08, 0.85, 3.0
+    ps = load_params(overrides={"theta_low_share": pi0, "theta_mean": mu, "theta_conc": kappa})
     prep = C.prepare(ps, seed=2)
-    n_fast = prep.days_out(mu, kappa)
-    theta = theta_from_uniform(theta_uniforms(2, prep.n), mu, kappa)
-    world = S.build_world(ps, 2, theta=theta)
-    res = S.simulate(ps, "S0", 2, world)
+    n_fast = prep.days_out(pi0, mu, kappa)
+    res = S.simulate(ps, "S0", 2)
     assert np.array_equal(n_fast, H.outing_days(res.outings.success))
 
 
@@ -36,8 +33,9 @@ def test_search_improves_on_initial_value() -> None:
     preps = [C.prepare(ps, s) for s in (1, 2)]
     target = ps.get("target_outing_freq")
     th = ps.get("bin_thresholds_days_in_28")
-    init = C.mean_shares(preps, ps.get("theta_mean"), ps.get("theta_conc"), th)
-    best = C.search(preps, target, th, ps.get("theta_mean_bounds"), ps.get("theta_conc_bounds"), coarse=(12, 10))
+    init = C.mean_shares(preps, ps.get("theta_low_share"), ps.get("theta_mean"), ps.get("theta_conc"), th)
+    best = C.search(preps, target, th, ps.get("theta_low_share_bounds"), ps.get("theta_mean_bounds"),
+                    ps.get("theta_conc_bounds"), coarse=(5, 8, 6))
     assert best.err <= C.sse(init, target)
-    lo, hi = ps.get("theta_mean_bounds")
-    assert lo <= best.mu <= hi
+    lo, hi = ps.get("theta_low_share_bounds")
+    assert lo <= best.pi0 <= hi

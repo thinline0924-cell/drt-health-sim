@@ -178,13 +178,13 @@ population:
     status: assumed
     range: [500, 1500]
   theta_mean:
-    value: 0.8
+    value: 0.9531
     unit: ratio
     source: "S0 の外出頻度分布を藤田ら（2004）に合わせて決める（SPEC 10.2節）。この値は初期値"
     status: calibrated
     range: null
   theta_low_share:
-    value: 0.1
+    value: 0.0742
     unit: ratio
     source: "S0 の外出頻度分布を藤田ら（2004）に合わせて決める（SPEC 10.2節、17.9節）。外出しない層の割合。この値は初期値"
     status: calibrated
@@ -196,7 +196,7 @@ population:
     status: assumed
     range: null   # 変えるとキャリブレーションのやり直しが必要。感度分析では動かさない
   theta_conc:
-    value: 5.0
+    value: 49.4205
     unit: none
     source: "同上。この値は初期値"
     status: calibrated

@@ -65,6 +65,16 @@ def theta_from_uniform(u: np.ndarray, mean: float, conc: float) -> np.ndarray:
     return np.clip(th, 1e-9, 1 - 1e-9)
 
 
+def theta_mixture(u_layer: np.ndarray, u_theta: np.ndarray, pi0: float, low_max: float,
+                  mean: float, conc: float) -> np.ndarray:
+    """外出しやすさ θ（SPEC 6.2節、17.9節）。
+    u_layer < π0 の人は「外出しない層」で θ = u_theta × theta_low_max（U(0, theta_low_max)）。
+    それ以外は Beta(μκ, (1−μ)κ) の逆関数に u_theta を通す。"""
+    beta = theta_from_uniform(u_theta, mean, conc)
+    low = np.clip(u_theta * low_max, 1e-9, 1 - 1e-9)
+    return np.where(u_layer < pi0, low, beta)
+
+
 def assign_persona(car: np.ndarray, spur: np.ndarray, max_walk: np.ndarray) -> np.ndarray:
     """住民像（SPEC 6.3節）。S0 の条件で一度だけ付ける。"""
     out = np.empty(len(car), dtype="<U1")
@@ -114,14 +124,16 @@ def build_population(ps: Params, region: Region, master_seed: int) -> Population
 
     can_book = u("can_book") >= ps.get("p_cannot_book")
     spur = u("spur") * ps.get("spur_max_m")
-    theta = theta_from_uniform(u("theta"), ps.get("theta_mean"), ps.get("theta_conc"))
+    theta = theta_mixture(u("theta_layer"), u("theta"), ps.get("theta_low_share"), ps.get("theta_low_max"),
+                          ps.get("theta_mean"), ps.get("theta_conc"))
     persona = assign_persona(car, spur, max_walk)
     return Population(settlement, age, walk_speed, max_walk, car, can_book, spur, theta, persona)
 
 
-def theta_uniforms(master_seed: int, n: int) -> np.ndarray:
-    """θ のもとになる一様乱数（キャリブレーションで θ を作り直すのに使う）。"""
-    return stream(master_seed, "population", "theta").random(n)
+def theta_uniforms(master_seed: int, n: int) -> tuple[np.ndarray, np.ndarray]:
+    """θ のもとになる一様乱数（層を決めるもの、値を決めるもの）。キャリブレーションで θ を作り直すのに使う。"""
+    return (stream(master_seed, "population", "theta_layer").random(n),
+            stream(master_seed, "population", "theta").random(n))
 
 
 def persona_table(pop: Population) -> pd.DataFrame:

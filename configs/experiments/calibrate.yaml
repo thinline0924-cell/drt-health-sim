@@ -3,7 +3,7 @@
 # 感度分析で「再キャリブレーション：必要」の値を動かすときは、runs に項目を足す（SPEC 12.3節）。
 name: calibrate
 seeds: [1, 2, 3, 4, 5]
-coarse_grid: [70, 40]   # μ の格子の数、κ の格子の数（κ は対数で等間隔）
+coarse_grid: [21, 36, 24]   # π0・μ・κ の格子の数（κ は対数で等間隔）
 runs:
   - label: base
     overrides: {}

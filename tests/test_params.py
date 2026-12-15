@@ -139,6 +139,12 @@ def test_real_params_load() -> None:
     # 調査中の一覧に r_max_km が入る
     names = [row["name"] for row in ps.under_investigation()]
     assert "r_max_km" in names and "n_days" not in names
+    # 限界の節の一覧：出典が「調査中」か status が assumed（SPEC 4.1節、第8版）
+    lim = [row["name"] for row in ps.limitations()]
+    assert "tabu_tenure" in lim            # assumed だが出典は「本研究の仮定」
+    assert "r_max_km" in lim and "n_days" not in lim
+    # auto は特別な値としてそのまま返す
+    assert ps.get("n_vehicles") == "auto"
 
 
 def test_overrides() -> None:

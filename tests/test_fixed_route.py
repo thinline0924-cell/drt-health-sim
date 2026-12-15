@@ -54,15 +54,18 @@ def test_trip_without_return_is_skipped() -> None:
     assert not res2.ok[0]
 
 
-def test_last_trip_has_no_return_so_previous_is_used() -> None:
-    _, tt = _tt()
-    # dwell=380：便0 a=430+380=810 → 820（便2）で帰れる。便1 も可。便2：830+380=1,210 帰りなし、便3 帰りなし。
-    # 早い順に見るので便0 が選ばれる。最終便（便3）は選ばれない。
-    res = FR.choose_pairs(tt, np.array([0]), dwell=380.0)
-    assert res.ok[0] and res.k[0] == 0 and res.m[0] == 2
-    # p ≥ 625（便1 以降）に限ると、最終便でなく一つ前までの便1 が選ばれる
-    res = FR.choose_pairs(tt, np.array([0]), dwell=380.0, min_p=np.array([625.0]))
-    assert res.ok[0] and res.k[0] == 1 and res.m[0] == 3
+def test_two_trips_late_trip_has_no_return() -> None:
+    # 便を2本にした設定（SPEC 13章）：T = 420, 1,020。集落0 では
+    #   便0：p=426、a=430、430+179=609 → 下り便 1,020 で帰れる（待ち 411分）
+    #   便1：p=1,026、a=1,030 → 帰りの便がない
+    # 早い便の組（便0, 便1）が選ばれる
+    _, tt = _tt(2)
+    res = FR.choose_pairs(tt, np.array([0]), dwell=179.0)
+    assert res.ok[0] and res.k[0] == 0 and res.m[0] == 1
+    assert res.center_wait[0] == pytest.approx(1020 - 609)
+    # 遅い上り便に限ると帰りがない → 不成立
+    res2 = FR.choose_pairs(tt, np.array([0]), dwell=179.0, min_p=np.array([1000.0]))
+    assert not res2.ok[0]
 
 
 def test_no_return_at_all() -> None:

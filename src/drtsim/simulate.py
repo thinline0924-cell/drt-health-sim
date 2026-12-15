@@ -153,6 +153,7 @@ def report_s0(ps: Params, seed: int, out: Path) -> dict[str, pd.DataFrame]:
     o, pop = res.outings, world.pop
     res.outings.to_frame().to_parquet(out / "outings.parquet")
     n = H.outing_days(o.success)
+    nc = H.center_days(o.success, o.center)
     th = ps.get("bin_thresholds_days_in_28")
     rows = []
     for p in ["A", "D", "B", "C", "計"]:
@@ -160,6 +161,7 @@ def report_s0(ps: Params, seed: int, out: Path) -> dict[str, pd.DataFrame]:
         shares = H.frequency_shares(n[sel], th)
         rows.append({"住民像": p, "人数": int(sel.sum()), "閉じこもりの割合": float(H.closed_in(n[sel]).mean()),
                      "週あたり外出日数": float(H.weekly_outings(n[sel]).mean()),
+                     "中心部への週あたり外出日数": float(H.weekly_outings(nc[sel]).mean()),
                      **{H.BIN_LABELS[k]: v for k, v in shares.items()}})
     summary = pd.DataFrame(rows)
     fail = o.want & o.center & ~o.success

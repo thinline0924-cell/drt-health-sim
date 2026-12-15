@@ -190,6 +190,10 @@ class Params:
     def under_investigation(self) -> list[dict[str, Any]]:
         return [r for r in self.rows() if r["investigating"]]
 
+    def limitations(self) -> list[dict[str, Any]]:
+        """論文の限界の節に使う一覧：出典が「調査中」か、status が assumed（SPEC 4.1節）。"""
+        return [r for r in self.rows() if r["investigating"] or r["status"] == "assumed"]
+
     def used_dict(self) -> dict[str, Any]:
         """出力フォルダの params_used.yaml に書く中身。"""
         out: dict[str, Any] = {"meta": dict(self.meta)}
@@ -241,10 +245,16 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="params.yaml の一覧")
     ap.add_argument("--list", action="store_true", help="値・単位・状態・出典の一覧")
     ap.add_argument("--investigating", action="store_true", help="出典が「調査中」のパラメータの一覧")
+    ap.add_argument("--limitations", action="store_true", help="出典が「調査中」または status が assumed の一覧（論文の限界の節）")
     ap.add_argument("--path", default=None)
     args = ap.parse_args(argv)
     ps = load_params(args.path)
-    rows = ps.under_investigation() if args.investigating else ps.rows()
+    if args.limitations:
+        rows = ps.limitations()
+    elif args.investigating:
+        rows = ps.under_investigation()
+    else:
+        rows = ps.rows()
     for r in rows:
         print(f"{r['section']:<12} {r['name']:<26} {_fmt(r['value']):<50} {r['unit']:<20} {r['status']:<11} {r['source']}")
     if ps.warnings:

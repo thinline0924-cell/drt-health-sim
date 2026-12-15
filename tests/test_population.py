@@ -57,9 +57,25 @@ def test_walk_and_spur_ranges(big) -> None:
 
 
 def test_theta_distribution(big) -> None:
+    # 確率 π0 で外出しない層 U(0, theta_low_max)、それ以外は Beta（SPEC 6.2節、17.9節）
+    # 平均 = π0 × theta_low_max / 2 ＋ (1 − π0) × μ
     ps, pop = big
+    pi0, lo, mu = ps.get("theta_low_share"), ps.get("theta_low_max"), ps.get("theta_mean")
     assert np.all((pop.theta > 0) & (pop.theta < 1))
-    assert abs(pop.theta.mean() - ps.get("theta_mean")) < 0.01
+    assert abs(pop.theta.mean() - (pi0 * lo / 2 + (1 - pi0) * mu)) < 0.01
+
+
+def test_theta_mixture_hand_example() -> None:
+    # 層の一様乱数が π0 未満の人は θ = u × theta_low_max
+    u_layer = np.array([0.05, 0.5])
+    u_theta = np.array([0.5, 0.5])
+    th = M.theta_mixture(u_layer, u_theta, pi0=0.1, low_max=0.1, mean=0.8, conc=5.0)
+    assert th[0] == pytest.approx(0.05)          # 0.5 × 0.1
+    # 2人目は Beta(4, 1) の中央値 = 0.5^(1/4) ≈ 0.8409
+    assert th[1] == pytest.approx(0.5 ** 0.25, rel=1e-6)
+    # π0 = 0 なら全員ベータ分布
+    th0 = M.theta_mixture(u_layer, u_theta, pi0=0.0, low_max=0.1, mean=0.8, conc=5.0)
+    assert th0[0] == pytest.approx(0.5 ** 0.25, rel=1e-6)
 
 
 def test_persona_rules() -> None:

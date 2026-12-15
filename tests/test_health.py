@@ -27,3 +27,10 @@ def test_frequency_bins() -> None:
 
 def test_weekly_outings() -> None:
     assert H.weekly_outings(np.array([28, 4])).tolist() == [7.0, 1.0]
+
+
+def test_center_days() -> None:
+    # 中心部への外出日数：中心部への外出が成立した日だけ数える（集落内の外出は数えない）
+    success = np.array([[True, True, True, False]])
+    center = np.array([[True, False, True, True]])
+    assert H.center_days(success, center).tolist() == [2]

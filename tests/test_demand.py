@@ -38,8 +38,8 @@ def test_shapes_and_ranges() -> None:
     assert not d.family_ok[pop.car != M.FAMILY].any()
     fam = pop.car == M.FAMILY
     assert abs(d.family_ok[fam].mean() - 0.3) < 0.02
-    # 中心部へ行く割合 0.56
-    assert abs(d.center.mean() - 0.56) < 0.01
+    # 中心部へ行く割合 0.63（第8版）
+    assert abs(d.center.mean() - 0.63) < 0.01
     # 外出したい割合は θ の平均に近い
     assert abs(d.want.mean() - pop.theta.mean()) < 0.01
 
