@@ -1,11 +1,11 @@
-# DRT健康効果シミュレーター パラメータ（第7版 2026-12-14）
+# DRT健康効果シミュレーター パラメータ（第8版 2026-12-15）
 # 各項目：value（値）、unit（単位）、source（出典）、status（状態）、range（感度分析の範囲。不要なら null）
 # status：adopted＝出典の値をそのまま使う / provisional＝読み取り値・暫定値 / assumed＝本研究の仮定（原則として range を持つ）
 #         calibrated＝キャリブレーションで決める / tbd＝未定（value が null なら実行時にエラー）
 # 出典が見つかっていない仮定値は source を「調査中：」で始める。見つかったら置き換えて status を変える。
 
 meta:
-  version: "2026-12-14"
+  version: "2026-12-15"
   spec: docs/SPEC.md
 
 # ---------------------------------------------------------------- 実行の条件
@@ -167,7 +167,7 @@ population:
   p_cannot_book:
     value: 0.1
     unit: ratio
-    source: "調査中：本研究の仮定。電話予約を前提とし、予約できない人の割合"
+    source: "調査中：本研究の仮定。予約の手段（電話かアプリか）は区別せず、予約という手続きができない人の割合"
     status: assumed
     range: [0.0, 0.3]
   spur_max_m:
@@ -178,13 +178,25 @@ population:
     status: assumed
     range: [500, 1500]
   theta_mean:
-    value: 0.9453
+    value: 0.8
     unit: ratio
     source: "S0 の外出頻度分布を藤田ら（2004）に合わせて決める（SPEC 10.2節）。この値は初期値"
     status: calibrated
     range: null
+  theta_low_share:
+    value: 0.1
+    unit: ratio
+    source: "S0 の外出頻度分布を藤田ら（2004）に合わせて決める（SPEC 10.2節、17.9節）。外出しない層の割合。この値は初期値"
+    status: calibrated
+    range: null
+  theta_low_max:
+    value: 0.1
+    unit: ratio
+    source: "調査中：本研究の仮定。外出しない層の外出しやすさ θ を U(0, この値) から抜き出す（SPEC 17.9節）"
+    status: assumed
+    range: null   # 変えるとキャリブレーションのやり直しが必要。感度分析では動かさない
   theta_conc:
-    value: 0.5001
+    value: 5.0
     unit: none
     source: "同上。この値は初期値"
     status: calibrated
@@ -193,13 +205,13 @@ population:
 # ---------------------------------------------------------------- M3 外出の希望
 demand:
   p_center:
-    # 内閣府（2023）問28 町村（n=261）。中心部の目的＝買い物81.6＋通院75.5＋銀行や役所など50.6＝207.7。回答の合計368.5（不明・無回答を除く）
-    # 207.7 / 368.5 = 0.56。下限：買い物を集落内とみなす (75.5+50.6)/368.5 = 0.34。上限：名前の分からない4項目も中心部とみなす (207.7+86.5)/368.5 = 0.80
-    value: 0.56
+    # 内閣府（2023）問28 町村（n=261）。中心部の目的＝近所の買い物81.6＋通院75.5＋銀行や役所など50.6＋デパートなど大型店での買い物17.2＋高齢者施設などへの通所6.1＝230.9。回答の合計368.5（不明・無回答を除く）
+    # 230.9 / 368.5 = 0.63（12/15 に 0.56 から改めた）。下限：近所の買い物を集落内とみなす (230.9-81.6)/368.5 = 0.41。上限：知人・親族などを訪問と仕事も中心部とみなす (230.9+37.5+25.7)/368.5 = 0.80
+    value: 0.63
     unit: ratio
     source: "内閣府（2023）令和5年度 高齢者の住宅と生活環境に関する調査 問28（外出する主な目的、複数回答、町村 n=261）https://www8.cao.go.jp/kourei/ishiki/r05/zentai/pdf/2_4_1.pdf から算出（SPEC 17.5節）。複数回答の割合であり外出回数の割合ではない"
     status: provisional
-    range: [0.34, 0.80]
+    range: [0.41, 0.80]
   dep_time_min:
     value: "08:00"
     unit: clock
@@ -260,7 +272,7 @@ drt:
     unit: vehicle
     source: "森地ら（2022）の石岡市の設定（9台で237件成立）から求めた1台あたりの件数で決める（SPEC 9.2節、17.4節）"
     status: provisional
-    range: [-2, 2]   # 自動で決めた台数からの増減
+    range: [1, auto]   # 1台から auto の台数まで変える（SPEC 12.3節、図7）
   drt_requests_per_vehicle:
     value: 26.3
     unit: request/vehicle/day
@@ -280,11 +292,11 @@ drt:
     status: assumed
     range: null
   drt_shift_end:
-    value: "18:00"
+    value: "19:30"
     unit: clock
-    source: "調査中：本研究の仮定"
+    source: "調査中：本研究の仮定。S2 で最終の下り便（17:00）で帰る人を、最も遠い集落（30km）まで送って車庫へ戻れる時刻（SPEC 17.8節）"
     status: assumed
-    range: null
+    range: ["18:00", "20:00"]
   drt_speed_kmh:
     value: 30
     unit: km/h
@@ -390,6 +402,12 @@ calibration:
     source: "本研究の決め方（探索範囲）"
     status: adopted
     range: null
+  theta_low_share_bounds:
+    value: [0, 0.2]
+    unit: ratio
+    source: "本研究の決め方（探索範囲）"
+    status: adopted
+    range: null
   theta_conc_bounds:
     value: [0.5, 50]
     unit: none
@@ -424,11 +442,11 @@ health:
     status: adopted
     range: null
   access_baseline:
-    value: mean_s0_bus
+    value: zero
     unit: option
-    source: "本研究の決め方（SPEC 11.1節）。mean_s0_bus または zero"
+    source: "本研究の決め方（SPEC 11.1節）。zero：外出日は手段によらず7,000歩で、バスの日だけ徒歩の分を足す（基本、12/15）。mean_s0_bus：公共交通の日に S0 のバス利用者の徒歩の平均を引く（感度分析）"
     status: adopted
-    range: [mean_s0_bus, zero]
+    range: [zero, mean_s0_bus]
   med_coef_base:
     value: [0.065, 0.072]
     unit: yen/step/day
