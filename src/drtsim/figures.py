@@ -253,3 +253,77 @@ def fig_tabu_convergence(tabu: dict, speed_m_per_min: float, *, size: str = "pap
     if caption:
         note(ax, caption)
     return fig
+
+
+# ------------------------------------------------------------------ 図9 住民像ごとの代表者の4週間
+
+DAY_COLORS = {0: "#F3F1EC", 1: "#CBC5B8", 2: "#2F4B7C"}   # 希望なし、集落内、中心部へ行けた
+DAY_FAILED_COLOR = "#D2532F"
+
+
+def _rep_caption(r: dict) -> str:
+    car = {"self_drive": "自分で運転", "family": "家族が送迎", "none": "車なし"}[r["車の利用"]]
+    age = r["年齢階級"]
+    age = age.replace("以上", "歳以上") if age.endswith("以上") else age + "歳"
+    s = (f"{age}、中心部から {r['中心部までの道路距離（km）']:.1f}km、"
+         f"バス停まで {r['枝道の長さ（m）']:.0f}m（歩けるのは {r['歩ける距離（m）']:.0f}m まで）、{car}")
+    if r["住民像"] == "C" or r["車の利用"] != "self_drive":
+        s += "、予約できる" if r["予約できる"] else "、予約できない"
+    return s
+
+
+def fig_representatives(reps, records, *, scenarios=("S0", "S1", "S2", "S3"), size: str = "paper",
+                        caption: str = ""):
+    """図9 住民像ごとの代表者の4週間。reps は outcomes.representative_table の表、
+    records は outcomes.representative_records の表（区分 0 希望なし、1 集落内、2 中心部へ行けた、3 行けなかった）。"""
+    (w, _), scale = SIZES[size]
+    apply_style(scale)
+    fs = plt.rcParams["font.size"]
+    order = [p for p in PERSONA_ORDER if p in set(reps["住民像"])]
+    n_days = int(records["日"].max())
+    fig, axes = plt.subplots(len(order), 1, figsize=(w, 1.75 * len(order) + 0.8))
+    axes = np.atleast_1d(axes)
+    for ax, p in zip(axes, order):
+        r = reps[reps["住民像"] == p].iloc[0].to_dict()
+        rec = records[records["住民像"] == p]
+        ax.set_xlim(-0.5, n_days + 3.8)
+        ax.set_ylim(len(scenarios) - 0.5, -0.5)
+        ax.grid(False)
+        for spine in ax.spines.values():
+            spine.set_visible(False)
+        for k, sc in enumerate(scenarios):
+            codes = rec[rec["シナリオ"] == sc].sort_values("日")["区分"].to_numpy()
+            for d, c in enumerate(codes):
+                if c == 3:
+                    ax.add_patch(plt.Rectangle((d - 0.42, k - 0.36), 0.84, 0.72, facecolor="white",
+                                               edgecolor=DAY_FAILED_COLOR, linewidth=0.9))
+                    ax.plot([d - 0.25, d + 0.25], [k - 0.2, k + 0.2], color=DAY_FAILED_COLOR, linewidth=0.8)
+                    ax.plot([d - 0.25, d + 0.25], [k + 0.2, k - 0.2], color=DAY_FAILED_COLOR, linewidth=0.8)
+                else:
+                    ax.add_patch(plt.Rectangle((d - 0.42, k - 0.36), 0.84, 0.72, facecolor=DAY_COLORS[int(c)],
+                                               edgecolor="none"))
+            nc = int(r[f"中心部への外出日数 {sc}"])
+            ax.text(n_days + 0.4, k, f"{nc}日", va="center", ha="left", fontsize=fs * 0.85,
+                    color=DAY_COLORS[2] if nc else INK_2)
+        for wk in range(1, n_days // 7):
+            ax.axvline(wk * 7 - 0.5, color=RULE, linewidth=0.8)
+        ax.set_yticks(range(len(scenarios)), [SCENARIO_LABELS[s].split(" ")[0] for s in scenarios])
+        ax.set_xticks([])
+        ax.text(-0.5, -0.62, _rep_caption(r), fontsize=fs * 0.8, color=INK_2, ha="left", va="bottom")
+        ax.text(-0.5, -1.25, PERSONA_LABELS[p], fontsize=fs * 0.95, color=PERSONA_COLORS[p], ha="left",
+                va="bottom", fontweight="bold")
+    axes[0].text(n_days + 0.4, -1.25, "中心部へ\n行けた日数", fontsize=fs * 0.75, color=INK_2, ha="left",
+                 va="bottom", linespacing=1.1)
+    ax = axes[-1]
+    ax.set_xticks([d * 7 + 3 for d in range(n_days // 7)], [f"{d + 1}週目" for d in range(n_days // 7)])
+    handles = [plt.Rectangle((0, 0), 1, 1, facecolor=DAY_COLORS[0]),
+               plt.Rectangle((0, 0), 1, 1, facecolor=DAY_COLORS[1]),
+               plt.Rectangle((0, 0), 1, 1, facecolor=DAY_COLORS[2]),
+               plt.Rectangle((0, 0), 1, 1, facecolor="white", edgecolor=DAY_FAILED_COLOR)]
+    fig.legend(handles, ["外出の希望なし", "集落内の外出", "中心部へ行けた", "中心部へ行けなかった"],
+               loc="lower center", ncol=4, bbox_to_anchor=(0.5, 0.025), handlelength=1.0, columnspacing=1.4)
+    fig.suptitle("図9　住民像ごとの代表者の4週間", x=0.01, ha="left", fontweight="bold", fontsize=fs * 1.08)
+    fig.tight_layout(rect=(0, 0.06, 1, 0.97), h_pad=2.2)
+    if caption:
+        note(axes[-1], caption)
+    return fig
