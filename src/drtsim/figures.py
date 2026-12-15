@@ -128,9 +128,32 @@ def _area(count, scale):
     return (0.42 * np.asarray(count, dtype=float)) * scale
 
 
+def valley_paths(region, n_points: int = 600) -> dict[int, tuple[np.ndarray, np.ndarray, np.ndarray]]:
+    """図のための谷筋の線。線に沿った長さ s（km）が計算の道のり r と一致するように、向きだけを曲げる。
+    曲がり方は描画のためのもので、乱数を使わず幹線の番号から決める（同じ町なら同じ図）。"""
+    n = region.n_valleys
+    base = np.pi / 2 - 2 * np.pi * np.arange(n) / n + np.deg2rad(20)
+    amp = 0.22 * (2 * np.pi / n)
+    out = {}
+    for v in range(n):
+        end = region.valley_end(v)
+        L = (end or 0.0) / 1000.0 + 1.5
+        s = np.linspace(0.0, L, n_points)
+        ds = s[1] - s[0]
+        lam = 9.0 + 5.0 * ((v * 0.618) % 1.0)
+        phase = 2 * np.pi * ((v * 0.381) % 1.0)
+        phi = base[v] + amp * np.sin(2 * np.pi * s / lam + phase) * np.minimum(1.0, s / 3.0)
+        x = np.concatenate([[0.0], np.cumsum(np.cos(phi[:-1]) * ds)])
+        y = np.concatenate([[0.0], np.cumsum(np.sin(phi[:-1]) * ds)])
+        out[v] = (s, x, y)
+    return out
+
+
 def fig_region(region, elderly_per_settlement: np.ndarray | None = None, *, size: str = "paper",
                caption: str = ""):
-    """幹線を放射状の直線、集落を点（面積＝高齢者数）で描く（SPEC 5.4節、14章 図1）。"""
+    """図1 仮想の町（模式図）。谷筋に沿う幹線、川、尾根、集落（面積＝高齢者数）を描く（SPEC 5.4節、14章）。
+    幹線の線に沿った長さは計算の道のりと同じ。曲がり・川・尾根は描画のためで、計算には使わない。"""
+    from matplotlib.patches import Polygon
     fig, ax = new_figure(size)
     (w, h), scale = SIZES[size]
     fs = plt.rcParams["font.size"]
@@ -139,42 +162,53 @@ def fig_region(region, elderly_per_settlement: np.ndarray | None = None, *, size
     for sp in ax.spines.values():
         sp.set_visible(False)
     ax.set_xticks([]); ax.set_yticks([])
-    r_km = region.r / 1000.0
-    r_lim = max(30.0, float(np.ceil(r_km.max() / 5) * 5))
-    ring_angle = np.deg2rad(-45)
-    for ring in (5, 10, 20, 30):
-        if ring <= r_lim:
-            ax.add_patch(plt.Circle((0, 0), ring, fill=False, ls=(0, (2, 3)), lw=0.7, color=RULE, zorder=0))
-            ax.text(ring * np.cos(ring_angle) + 0.6, ring * np.sin(ring_angle) - 0.6, f"{ring} km",
-                    fontsize=fs * 0.75, color=INK_2, ha="left", va="top")
-    angles = np.pi / 2 - 2 * np.pi * np.arange(region.n_valleys) / region.n_valleys + np.deg2rad(20)
-    for v in range(region.n_valleys):
-        end = region.valley_end(v)
-        if end is None:
+    n = region.n_valleys
+    base = np.pi / 2 - 2 * np.pi * np.arange(n) / n + np.deg2rad(20)
+    paths = valley_paths(region)
+    R = max(32.0, max(float(np.hypot(x, y).max()) for _, x, y in paths.values()) + 4.0)
+    ax.add_patch(plt.Circle((0, 0), R, color="#EEF0E6", lw=0, zorder=0))          # 山地
+    for v in range(n):                                                             # 尾根
+        a = base[v] - np.pi / n
+        rr = np.linspace(3.5, R - 2.0, 60)
+        ang = a + 0.08 * np.sin(rr / 3.0 + v)
+        ax.plot(rr * np.cos(ang), rr * np.sin(ang), ls=(0, (1, 2.5)), color="#B9AE95", lw=0.9, zorder=1)
+    for v, (s, x, y) in paths.items():
+        if region.valley_end(v) is None:
             continue
-        L = end / 1000.0
-        c, s_ = np.cos(angles[v]), np.sin(angles[v])
-        ax.plot([0, L * c], [0, L * s_], color=INK_2, lw=1.3, solid_capstyle="round", zorder=1)
-        ax.annotate(f"幹線{v + 1}", (L * c, L * s_), xytext=(10 * c, 10 * s_), textcoords="offset points",
+        gx, gy = np.gradient(x), np.gradient(y)
+        nn = np.hypot(gx, gy)
+        nx_, ny_ = -gy / nn, gx / nn
+        wv = 1.6
+        poly = np.vstack([np.c_[x + nx_ * wv, y + ny_ * wv], np.c_[x - nx_ * wv, y - ny_ * wv][::-1]])
+        ax.add_patch(Polygon(poly, closed=True, color="#F8F7F2", lw=0, zorder=1))   # 谷底の平地
+        ax.plot(x + nx_ * 0.55, y + ny_ * 0.55, color="#9DB8CF", lw=0.9, zorder=2)  # 川
+        ax.plot(x, y, color=INK_2, lw=1.4, zorder=3, solid_capstyle="round")        # 幹線道路
+        c, sn = np.cos(base[v]), np.sin(base[v])
+        ax.annotate(f"幹線{v + 1}", (x[-1], y[-1]), xytext=(6 * c, 6 * sn), textcoords="offset points",
                     ha="left" if c > 0.3 else ("right" if c < -0.3 else "center"),
-                    va="bottom" if s_ > 0.3 else ("top" if s_ < -0.3 else "center"),
-                    fontsize=fs * 0.85, color=INK_2)
-    x = r_km * np.cos(angles[region.valley])
-    y = r_km * np.sin(angles[region.valley])
-    sizes = np.full(len(x), 14.0 * scale) if elderly_per_settlement is None else _area(elderly_per_settlement, scale)
-    ax.scatter(x, y, s=sizes, color="#FFFFFF", edgecolor=INK, linewidth=0.8, zorder=3)
-    ax.scatter([0], [0], s=70 * scale, marker="s", color=INK, zorder=4)
-    ax.annotate("中心部（役場・診療所・商店）", (0, 0), xytext=(-8, 8), textcoords="offset points",
-                fontsize=fs * 0.85, ha="right", va="bottom", color=INK, zorder=5,
-                bbox=dict(boxstyle="square,pad=0.15", fc="white", ec="none", alpha=0.85))
-    lim = r_lim + 5
-    ax.set_xlim(-lim, lim); ax.set_ylim(-lim, lim)
-    ax.set_title(f"図1　仮想の町（集落{region.n_settlements}、幹線{region.n_valleys}本）")
+                    va="bottom" if sn > 0.3 else ("top" if sn < -0.3 else "center"), fontsize=fs * 0.85, color=INK_2)
+    xs, ys = [], []
+    for i in range(region.n_settlements):
+        s, x, y = paths[int(region.valley[i])]
+        k = min(int(np.searchsorted(s, region.r[i] / 1000.0)), len(s) - 1)
+        xs.append(x[k]); ys.append(y[k])
+    sizes = np.full(len(xs), 14.0 * scale) if elderly_per_settlement is None else _area(elderly_per_settlement, scale)
+    ax.scatter(xs, ys, s=sizes, color="white", edgecolor=INK, linewidth=0.8, zorder=4)
+    ax.scatter([0], [0], s=80 * scale, marker="s", color=INK, zorder=5)
+    ax.annotate("中心部\n役場・診療所・商店・車庫", (0, 0), xytext=(-0.62 * R, 0.62 * R), textcoords="data",
+                ha="center", va="center", fontsize=fs * 0.82, color=INK, zorder=6,
+                arrowprops=dict(arrowstyle="-", color=INK, lw=0.7, shrinkA=2, shrinkB=4),
+                bbox=dict(boxstyle="square,pad=0.25", fc="white", ec=RULE, lw=0.6))
+    x0, y0 = -R + 1.0, -R + 1.0                                                    # 縮尺
+    ax.plot([x0, x0 + 10], [y0, y0], color=INK, lw=1.2, solid_capstyle="butt")
+    ax.text(x0 + 5, y0 + 1.0, "10 km（道のり）", ha="center", va="bottom", fontsize=fs * 0.75, color=INK_2)
+    ax.set_xlim(-R - 2, R + 2); ax.set_ylim(-R - 2, R + 2)
+    ax.set_title(f"図1　仮想の町（模式図。集落{region.n_settlements}、幹線{region.n_valleys}本）")
     if elderly_per_settlement is not None:
-        for n in (50, 75, 100):
-            ax.scatter([], [], s=_area(n, scale), color="white", edgecolor=INK, linewidth=0.8, label=f"{n}人")
+        for cnt in (50, 75, 100):
+            ax.scatter([], [], s=_area(cnt, scale), color="white", edgecolor=INK, linewidth=0.8, label=f"{cnt}人")
         ax.legend(title="集落の高齢者数", loc="upper left", bbox_to_anchor=(1.0, 1.0), labelspacing=0.9,
                   title_fontsize=fs * 0.85, alignment="left")
-    if caption:
-        note(ax, caption)
+    text = "幹線に沿った長さは計算の道のりと同じ。曲がり・川・尾根は描画のためで、計算には使わない。"
+    note(ax, text + ("　" + caption if caption else ""))
     return fig
