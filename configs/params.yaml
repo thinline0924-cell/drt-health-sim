@@ -333,6 +333,12 @@ drt:
     source: "調査中：本研究の仮定（停車の基本の時間）"
     status: assumed
     range: [15, 60]
+  stop_fixed_mode:
+    value: once_per_point
+    unit: option
+    source: "本研究の決め方（12/15、PLAN 3章12）。once_per_point：同じ地点で続けて乗り降りするとき、停車の基本の時間を最初の1回だけ数える（ドアを開けるのは1回）。per_event：一人ごとに数える（感度分析）"
+    status: adopted
+    range: [once_per_point, per_event]
   board_sec:
     value: 3.17
     unit: s/person

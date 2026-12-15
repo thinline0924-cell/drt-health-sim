@@ -100,12 +100,13 @@ def _brute_insert(d: IN.Dispatcher, q: int) -> bool:
     return True
 
 
+@pytest.mark.parametrize("share", [True, False])
 @pytest.mark.parametrize("seed", range(6))
-def test_fast_insertion_matches_brute_force(seed: int) -> None:
+def test_fast_insertion_matches_brute_force(seed: int, share: bool) -> None:
     rng = np.random.default_rng(seed)
     g = Region(valley=np.array([0, 0, 0, 1, 1, 2]), r=np.array([1500., 4000., 9000., 2500., 7000., 12000.]), n_valleys=3)
     fleet = SC.Fleet(n_vehicles=2, capacity=3, t_start=450.0, t_end=1170.0, speed=500.0,
-                     stop_fixed=0.5, board=3.17 / 60, alight=3.88 / 60)
+                     stop_fixed=0.5, board=3.17 / 60, alight=3.88 / 60, share_stop=share)
     b = RQ.RequestBuilder(g, speed=500.0, time_window=10.0, mrt_a=1.3, mrt_b=10.0)
     for a in range(25):
         home = Point(int(rng.integers(6)), float(rng.choice([0.0, 300.0])), a)

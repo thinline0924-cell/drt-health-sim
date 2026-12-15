@@ -296,7 +296,7 @@ walk_speed_mps:
   - 乗車指定と対称に作る（本研究の決め方）。
 - S1・S3 の行き：乗車指定で、t = t_dep。帰り：乗車指定で、t = t_ret = t_dep ＋ DRT_行き ＋ dwell（中心部での乗車希望時刻）。
 - S2 の時間の決め方は9.3節に書く。
-- 停車1回の時間 = `stop_fixed_sec` ＋ 乗る人数 × `board_sec` ＋ 降りる人数 × `alight_sec`（秒を分に換算）。
+- 停車1回の時間 = `stop_fixed_sec` ＋ 乗る人数 × `board_sec` ＋ 降りる人数 × `alight_sec`（秒を分に換算）。同じ地点で続けて乗り降りするとき（中心部や停留所で何人も乗せ降ろしする）は、ドアを開けるのは1回とみなし、`stop_fixed_sec` を最初の1回だけ数える（`stop_fixed_mode` = once_per_point、12/15）。一人ごとに数える場合（per_event）は感度分析で示す。車両が同じ地点で待ってから次の人を乗せる場合も数え直さない（本研究の決め方。影響は1回30秒）。
 
 #### 経路の時刻計算（schedule.py）
 経路は、車庫 → 停車の列 → 車庫 である。各停車は（予約ID、乗車か降車か、地点、時間枠、人数の増減）を持つ。
@@ -453,6 +453,7 @@ S0・S2・S3 × master_seed 1〜30、S1 × master_seed 1〜10。結果は平均�
 | time_window_min | 5、30 | 不要 |
 | transfer_buffer_min | 0、10 | 不要 |
 | drt_shift_end | 18:00、20:00 | 不要 |
+| stop_fixed_mode | once_per_point（基本）、per_event | 不要 |
 | dispatch_method | insertion_only、insertion_tabu | 不要 |
 | tabu_tenure | 5、50 | 不要 |
 | steps_out | 5,865（富山市）、7,000 | 不要 |

@@ -3,7 +3,8 @@
 経路は 車庫（中心部）→ 停車の列 → 車庫。停車の番号は requests.py と同じ（2r 乗車、2r+1 降車）。
 - 到着 = 前の停車の出発 ＋ 移動時間。時間枠の開始より早ければ開始まで待つ。
 - 停車時間 = 基本の時間 ＋ 乗る人 × board ＋ 降りる人 × alight。停車は一人ずつの列で表すため、
-  同じ地点で続けて乗り降りするときは、基本の時間を最初の一回だけ数える（PLAN 3章12）。
+  同じ地点で続けて乗り降りするときは、基本の時間を最初の一回だけ数える（PLAN 3章12。
+  `stop_fixed_mode` = per_event なら一人ごとに数える。感度分析用）。
 挿入法（insertion.py）の速い計算も、ここの `simulate_route` と同じ規則で書く。
 """
 from __future__ import annotations
@@ -29,12 +30,13 @@ class Fleet:
     stop_fixed: float   # 停車の基本の時間（分）
     board: float        # 一人が乗る時間（分）
     alight: float       # 一人が降りる時間（分）
+    share_stop: bool = True   # 同じ地点で続けて乗り降りするとき、基本の時間を1回だけ数える（PLAN 3章12）
 
     @classmethod
     def from_params(cls, ps, n_vehicles: int) -> "Fleet":
         return cls(int(n_vehicles), int(ps.get("vehicle_capacity")), ps.get("drt_shift_start"),
                    ps.get("drt_shift_end"), ps.get("drt_speed_kmh"), ps.get("stop_fixed_sec"),
-                   ps.get("board_sec"), ps.get("alight_sec"))
+                   ps.get("board_sec"), ps.get("alight_sec"), ps.get("stop_fixed_mode") == "once_per_point")
 
 
 @njit(cache=True)
@@ -53,7 +55,7 @@ def ev_dist(r, valley, ev_s, ev_sp, ev_k, a, b):
 
 @njit(cache=True)
 def simulate_route(route, n, r, valley, ev_s, ev_sp, ev_k, ev_E, ev_L, mrt,
-                   cap, t_start, t_end, speed, fixed, board, alight,
+                   cap, t_start, t_end, speed, fixed, board, alight, share,
                    arr, start, dep, load, pdep):
     """経路を前から計算し、配列 arr/start/dep/load（停車の位置ごと）と pdep（予約ごとの乗車の出発）を埋める。
     戻り値：(実行可能か, 総距離 m, 車庫に戻る時刻)。違反があっても最後まで計算する。"""
@@ -71,7 +73,7 @@ def simulate_route(route, n, r, valley, ev_s, ev_sp, ev_k, ev_E, ev_L, mrt,
         s = a if a > ev_E[e] else ev_E[e]
         if s > ev_L[e] + EPS:
             ok = False
-        same = prev >= 0 and d == 0.0
+        same = share and prev >= 0 and d == 0.0
         q = e // 2
         if e % 2 == 0:
             st = board + (0.0 if same else fixed)
@@ -112,7 +114,7 @@ def evaluate(route, reqs: Requests, region: Region, fleet: Fleet):
     pdep = np.zeros(reqs.n)
     ok, dist, back = simulate_route(rt, n, region.r, region.valley, reqs.ev_settlement, reqs.ev_spur, reqs.ev_key,
                                     reqs.ev_E(), reqs.ev_L(), reqs.mrt, fleet.capacity, fleet.t_start, fleet.t_end,
-                                    fleet.speed, fleet.stop_fixed, fleet.board, fleet.alight,
+                                    fleet.speed, fleet.stop_fixed, fleet.board, fleet.alight, fleet.share_stop,
                                     arr, start, dep, load, pdep)
     times = {"arrive": arr.tolist(), "start": start.tolist(), "depart": dep.tolist(),
              "wait": (start - arr).tolist(), "load": load.tolist(), "back": float(back)}

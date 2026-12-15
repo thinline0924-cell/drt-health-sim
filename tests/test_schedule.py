@@ -124,3 +124,13 @@ def test_stop_time_formula() -> None:
     assert times["depart"][0] == pytest.approx(470 + (30 + 3.17) / 60)
     # B降：着 = 出発 + 10分。停車 = (30 + 3.88)/60
     assert times["depart"][1] == pytest.approx(times["start"][1] + (30 + 3.88) / 60)
+
+
+def test_per_event_stop_time() -> None:
+    # stop_fixed_mode = per_event：同じ地点（中心部）で続けて降りても、基本の1分を毎回数える
+    #   A降 出発 487、B降 着 487 → 出発 488（同じ地点でも1分）。B の乗車時間 488−1−471 = 16（降車の開始 487）
+    r = _two_requests()
+    fleet = SC.Fleet(**{**FLEET.__dict__, "share_stop": False})
+    ok, _, _, times = SC.evaluate([RQ.pick(1), RQ.pick(0), RQ.drop(0), RQ.drop(1)], r, G, fleet)
+    assert ok
+    assert times["depart"] == pytest.approx([471, 481, 487, 488])

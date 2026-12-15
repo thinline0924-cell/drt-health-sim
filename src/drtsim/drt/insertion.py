@@ -42,7 +42,7 @@ def forward_slack(n, arr, start, L_route, t_end, back, out):
 
 @njit(cache=True)
 def _feasible(rt, n, i, j, p, dd, q, prev_dep, ld0, dep_v, r, valley, ev_s, ev_sp, ev_k, E, L, mrt, pdep,
-              cap, t_end, speed, fixed, board, alight, tmp_pdep, stamp, sid):
+              cap, t_end, speed, fixed, board, alight, share, tmp_pdep, stamp, sid):
     """経路 rt[:n] に p を位置 i、dd を（元の）位置 j の前に入れた経路が実行可能か。"""
     t = prev_dep
     prev = rt[i - 1] if i > 0 else -1
@@ -62,7 +62,7 @@ def _feasible(rt, n, i, j, p, dd, q, prev_dep, ld0, dep_v, r, valley, ev_s, ev_s
         s = a if a > E[e] else E[e]
         if s > L[e] + EPS:
             return False
-        same = prev >= 0 and d == 0.0
+        same = share and prev >= 0 and d == 0.0
         qq = e // 2
         if e % 2 == 0:
             t = s + board + (0.0 if same else fixed)
@@ -93,7 +93,7 @@ def _feasible(rt, n, i, j, p, dd, q, prev_dep, ld0, dep_v, r, valley, ev_s, ev_s
 
 
 @njit(cache=True)
-def _pushed_too_far(t_prev, d, b, i, dep_v, slack_v, E, L, speed, fixed, board, alight):
+def _pushed_too_far(t_prev, d, b, i, dep_v, slack_v, E, L, speed, fixed, board, alight, share):
     """新しい停車（出発 t_prev）の直後に元の停車 b（位置 i）が来るとき、b が時間枠に遅れるか、
     b の出発の遅れが余裕 slack_v[i] を超えるなら真。"""
     arr_b = t_prev + d / speed
@@ -101,13 +101,13 @@ def _pushed_too_far(t_prev, d, b, i, dep_v, slack_v, E, L, speed, fixed, board, 
     if s_b > L[b] + EPS:
         return True
     st = board if b % 2 == 0 else alight
-    dep_b = s_b + st + (0.0 if d == 0.0 else fixed)
+    dep_b = s_b + st + (0.0 if (share and d == 0.0) else fixed)
     return dep_b - dep_v[i] > slack_v[i] + EPS
 
 
 @njit(cache=True)
 def best_insertion(q, routes, lens, dep, load, slack, pdep, n_veh, r, valley, ev_s, ev_sp, ev_k, E, L, mrt,
-                   cap, t_start, t_end, speed, fixed, board, alight, tmp_pdep, stamp, sid0):
+                   cap, t_start, t_end, speed, fixed, board, alight, share, tmp_pdep, stamp, sid0):
     """予約 q の最良の挿入。戻り値 (増分 m, 車両, i, j, 使った sid)。入らなければ車両 −1。"""
     p, dd = 2 * q, 2 * q + 1
     best = np.inf
@@ -138,7 +138,7 @@ def best_insertion(q, routes, lens, dep, load, slack, pdep, n_veh, r, valley, ev
             # 乗車の出発（i の直後の停車より前は元と同じ）
             ap = prev_dep + dap / speed
             sp = ap if ap > E[p] else E[p]
-            p_dep = sp + board + (0.0 if (i > 0 and dap == 0.0) else fixed)
+            p_dep = sp + board + (0.0 if (share and i > 0 and dap == 0.0) else fixed)
             # j == i：乗車と降車を続けて入れる
             dpd = ev_dist(r, valley, ev_s, ev_sp, ev_k, p, dd)
             ddb = ev_dist(r, valley, ev_s, ev_sp, ev_k, dd, b)
@@ -147,18 +147,18 @@ def best_insertion(q, routes, lens, dep, load, slack, pdep, n_veh, r, valley, ev
             if i < n:
                 ad = p_dep + dpd / speed
                 sd = ad if ad > E[dd] else E[dd]
-                d_dep = sd + alight + (0.0 if dpd == 0.0 else fixed)
-                if _pushed_too_far(d_dep, ddb, b, i, dep_v, slack[v], E, L, speed, fixed, board, alight):
+                d_dep = sd + alight + (0.0 if (share and dpd == 0.0) else fixed)
+                if _pushed_too_far(d_dep, ddb, b, i, dep_v, slack[v], E, L, speed, fixed, board, alight, share):
                     ok_ii = False
             if ok_ii and delta < best - TIE:
                 sid += 1
                 if _feasible(rt, n, i, i, p, dd, q, prev_dep, ld0, dep_v, r, valley, ev_s, ev_sp, ev_k, E, L, mrt,
-                             pdep, cap, t_end, speed, fixed, board, alight, tmp_pdep, stamp, sid):
+                             pdep, cap, t_end, speed, fixed, board, alight, share, tmp_pdep, stamp, sid):
                     best, bv, bi, bj = delta, v, i, i
             if i == n:
                 continue
             dpb = ev_dist(r, valley, ev_s, ev_sp, ev_k, p, b)
-            if _pushed_too_far(p_dep, dpb, b, i, dep_v, slack[v], E, L, speed, fixed, board, alight):
+            if _pushed_too_far(p_dep, dpb, b, i, dep_v, slack[v], E, L, speed, fixed, board, alight, share):
                 continue                        # 乗車を i に入れるだけで後ろが間に合わない
             delta_p = dap + dpb - dab
             for j in range(i + 1, n + 1):
@@ -175,7 +175,7 @@ def best_insertion(q, routes, lens, dep, load, slack, pdep, n_veh, r, valley, ev
                 if delta < best - TIE:
                     sid += 1
                     if _feasible(rt, n, i, j, p, dd, q, prev_dep, ld0, dep_v, r, valley, ev_s, ev_sp, ev_k, E, L,
-                                 mrt, pdep, cap, t_end, speed, fixed, board, alight, tmp_pdep, stamp, sid):
+                                 mrt, pdep, cap, t_end, speed, fixed, board, alight, share, tmp_pdep, stamp, sid):
                         best, bv, bi, bj = delta, v, i, j
     return best, bv, bi, bj, sid
 
@@ -211,7 +211,7 @@ class Dispatcher:
         n = int(self.lens[v])
         ok, dist, back = simulate_route(self.routes[v], n, g.r, g.valley, rq.ev_settlement, rq.ev_spur, rq.ev_key,
                                         self.E, self.L, self.mrt, f.capacity, f.t_start, f.t_end, f.speed,
-                                        f.stop_fixed, f.board, f.alight, self.arr[v], self.start[v], self.dep[v],
+                                        f.stop_fixed, f.board, f.alight, f.share_stop, self.arr[v], self.start[v], self.dep[v],
                                         self.load[v], self.pdep)
         self.dist[v], self.back[v] = dist, back
         rt = self.routes[v, :n]
@@ -237,7 +237,7 @@ class Dispatcher:
         best, v, i, j, self._sid = best_insertion(
             int(q), self.routes, self.lens, self.dep, self.load, self.slack, self.pdep, self.V, g.r, g.valley,
             rq.ev_settlement, rq.ev_spur, rq.ev_key, self.E, self.L, self.mrt, f.capacity, f.t_start, f.t_end,
-            f.speed, f.stop_fixed, f.board, f.alight, self._tmp, self._stamp, self._sid)
+            f.speed, f.stop_fixed, f.board, f.alight, f.share_stop, self._tmp, self._stamp, self._sid)
         if v < 0:
             return False
         rt = self.route(v)
