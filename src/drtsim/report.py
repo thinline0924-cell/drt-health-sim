@@ -3,6 +3,7 @@
 uv run python -m drtsim.report town --seed 1      段階2・3：町と住民
 uv run python -m drtsim.report s0 --seed 1        段階4：現状（S0）
 uv run python -m drtsim.report s5 --seed 1        段階5：S0〜S3 と DRT（--sweep 8,16,32 で台数を変える）
+uv run python -m drtsim.report s5b --seed 1       段階5b：挿入法とタブーサーチの比較、図10
 """
 from __future__ import annotations
 
@@ -65,7 +66,7 @@ def town(ps: Params, seed: int, out: Path) -> dict[str, pd.DataFrame]:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["town", "s0", "s5"])
+    ap.add_argument("what", choices=["town", "s0", "s5", "s5b"])
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--sweep", default="", help="段階5：台数をカンマ区切りで（例 8,16,32）")
     args = ap.parse_args(argv)
@@ -80,6 +81,9 @@ def main(argv: list[str] | None = None) -> int:
     elif args.what == "s0":
         from .simulate import report_s0
         report_s0(ps, args.seed, out)
+    elif args.what == "s5b":
+        from .simulate import report_s5b
+        report_s5b(ps, args.seed, out)
     else:
         from .simulate import report_s5
         sweep = [int(x) for x in args.sweep.split(",") if x.strip()]

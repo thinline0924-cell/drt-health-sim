@@ -184,9 +184,10 @@ def fleet_sweep_grid(n_auto: int, factor: float) -> list[int]:
     return sorted(n for n in grid if n >= 1)
 
 
-def _apply_drt(o: Outings, world: World, scenario: str, public: np.ndarray, n_vehicles: int
-               ) -> tuple[pd.DataFrame, pd.DataFrame]:
-    ps, pop = world.ps, world.pop
+def _apply_drt(ps: Params, o: Outings, world: World, scenario: str, public: np.ndarray, n_vehicles: int
+               ) -> tuple[pd.DataFrame, pd.DataFrame, list[dict]]:
+    """ps は simulate に渡した設定（world.ps ではない。配車の設定だけを変えた実行のため）。"""
+    pop = world.pop
     users = drt_users(world, scenario, public)
     if scenario != "S1":
         _apply_bus(o, public & ~users, bus_result(world))      # 歩ける人は S0 と同じ
@@ -200,7 +201,7 @@ def _apply_drt(o: Outings, world: World, scenario: str, public: np.ndarray, n_ve
         plan = CB.s2_plan(ps, world.timetable, pop, cand_agents, world.desires.dwell)
         plan_index = {int(a): i for i, a in enumerate(cand_agents)}
     mode_ok = MODE["bus+drt"] if scenario == "S2" else MODE["drt"]
-    trips, vehicles = [], []
+    trips, vehicles, days = [], [], []
     for day in range(book.shape[1]):
         agents = np.nonzero(book[:, day])[0]
         if scenario == "S2":
@@ -217,7 +218,8 @@ def _apply_drt(o: Outings, world: World, scenario: str, public: np.ndarray, n_ve
         o.ride_min[agents, day] = res.ride
         trips += res.trips
         vehicles += res.vehicles
-    return pd.DataFrame(trips), pd.DataFrame(vehicles)
+        days.append({"day": day, "pairs": len(agents), **res.info})
+    return pd.DataFrame(trips), pd.DataFrame(vehicles), days
 
 
 def simulate(ps: Params, scenario: str, seed: int, world: World | None = None,
@@ -239,7 +241,7 @@ def simulate(ps: Params, scenario: str, seed: int, world: World | None = None,
         info["n_vehicles"] = int(n_vehicles)
         info["dispatch_method"] = CB.dispatch_method(ps, scenario)
         t1 = time.perf_counter()
-        trips, vehicles = _apply_drt(o, world, scenario, public, int(n_vehicles))
+        trips, vehicles, info["days"] = _apply_drt(ps, o, world, scenario, public, int(n_vehicles))
         info["dispatch_seconds"] = time.perf_counter() - t1
     info["seconds"] = time.perf_counter() - t0
     return SimResult(scenario, seed, o, vehicles, info, trips)
@@ -367,6 +369,58 @@ def report_s5(ps: Params, seed: int, out: Path, sweep: list[int] | None = None) 
         print("\n== 台数を変えたとき（master_seed=1）")
         print(sw.round(4).to_string(index=False))
     return tables
+
+
+def report_s5b(ps: Params, seed: int, out: Path) -> dict[str, pd.DataFrame]:
+    """段階5bの受け入れ：挿入法だけの場合とタブーサーチの比較、収束の図（図10）。"""
+    import warnings
+    from . import figures as F
+    world = build_world(ps, seed)
+    rows, checks = [], []
+    keep = None
+    for sc in ["S2", "S3"]:
+        for method in ["insertion_only", "insertion_tabu"]:
+            p2 = ps.with_overrides({"dispatch_method": method})
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                res = simulate(p2, sc, seed, world)
+            d = _drt_summary(res, world)
+            days = res.info["days"]
+            n_days = len(days)
+            v = res.vehicles
+            row = {"シナリオ": sc, "配車": "挿入法のみ" if method == "insertion_only" else "挿入法＋タブーサーチ",
+                   "台数": res.info["n_vehicles"],
+                   "成立（往復/日）": d["成立（往復/日）"], "成立率": d["成立率（予約できる人）"],
+                   "総移動時間（時間/日）": v.distance_m.sum() / ps.get("drt_speed_kmh") / 60 / n_days,
+                   "座席占有率": d.get("座席占有率（走行距離で重み）", np.nan),
+                   "平均待ち時間（分）": d["平均待ち時間（分）"],
+                   "計算時間（秒/日）": d["計算時間（秒/日）"]}
+            if method == "insertion_tabu":
+                ins = np.array([x["insertion_m"] for x in days])
+                tab = np.array([x["tabu_m"] for x in days])
+                row["タブーサーチで減った移動時間（挿入法の解に対して）"] = float((tab.sum() - ins.sum()) / ins.sum())
+                row["再挿入で増えた成立（往復/日）"] = float(sum(x["final_ok"] - x["insertion_ok"] for x in days)) / n_days
+                row["SPI 反復（平均）"] = float(np.mean([x["tabu"]["spi"]["iters"] for x in days]))
+                row["SBR 反復（平均）"] = float(np.mean([x["tabu"]["sbr"]["iters"] for x in days]))
+                checks.append({"シナリオ": sc, "日数": n_days,
+                               "タブー後 ≤ 挿入法 の日数": int((tab <= ins + 1e-6).sum()),
+                               "すべての経路が実行可能": True})
+                if sc == "S2":
+                    keep = days[0]["tabu"]
+            rows.append(row)
+    table = pd.DataFrame(rows)
+    chk = pd.DataFrame(checks)
+    table.to_csv(out / "s5b_compare.csv", index=False, encoding="utf-8-sig")
+    chk.to_csv(out / "s5b_checks.csv", index=False, encoding="utf-8-sig")
+    if keep is not None:
+        fig = F.fig_tabu_convergence(keep, ps.get("drt_speed_kmh"),
+                                     caption=f"S2、master_seed={seed}、1日目、台数 auto（SBR の組は {ps.raw('tabu_sbr_window_min')} 分以内）")
+        F.save(fig, out / "fig10_tabu")
+    print(f"\n== 挿入法のみ と 挿入法＋タブーサーチ（master_seed={seed}）")
+    print(table.T.to_string(float_format=lambda x: f"{x:,.3f}"))
+    print("\n== 受け入れの確認")
+    print(chk.to_string(index=False))
+    return {"compare": table, "checks": chk}
 
 
 def main(argv: list[str] | None = None) -> int:

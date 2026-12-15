@@ -212,3 +212,44 @@ def fig_region(region, elderly_per_settlement: np.ndarray | None = None, *, size
     text = "幹線に沿った長さは計算の道のりと同じ。曲がり・川・尾根は描画のためで、計算には使わない。"
     note(ax, text + ("　" + caption if caption else ""))
     return fig
+
+
+def fig_tabu_convergence(tabu: dict, speed_m_per_min: float, *, size: str = "paper", caption: str = ""):
+    """図10 タブーサーチの収束。横軸は反復（SPI のあと SBR）、縦軸は車両の総移動時間（時間）。
+    細い線はその反復の解、太い線はその段階で得た最良の解。"""
+    fig, ax = new_figure(size)
+    fs = plt.rcParams["font.size"]
+    to_h = 1.0 / speed_m_per_min / 60.0
+    spi, sbr = tabu["spi"], tabu["sbr"]
+    n1 = len(spi["current"])
+    x1 = np.arange(n1)
+    x2 = np.arange(len(sbr["current"])) + n1 - 1
+    color = SCENARIO_COLORS["S2"]
+    for x, h in ((x1, spi), (x2, sbr)):
+        ax.plot(x, h["best"] * to_h, color=color, linewidth=2.4, zorder=2)
+        ax.plot(x, h["current"] * to_h, color=INK, linewidth=0.8, zorder=3)
+    ax.axvline(n1 - 1, color=RULE, linewidth=1.0, linestyle=(0, (3, 2)))
+    y0 = tabu["start_m"] * to_h
+    y1 = tabu["end_m"] * to_h
+    lo = min(np.nanmin(spi["current"]), np.nanmin(sbr["current"])) * to_h
+    hi = max(np.nanmax(spi["current"]), np.nanmax(sbr["current"])) * to_h
+    pad = (hi - lo) * 0.12 + 1e-6
+    ax.set_ylim(lo - pad, hi + pad * 1.6)
+    ax.annotate(f"挿入法の解 {y0:.1f}時間", (0, y0), xytext=(6, -14), textcoords="offset points",
+                fontsize=fs * 0.85, color=INK)
+    ax.annotate(f"改善後 {y1:.1f}時間（{(y1 / y0 - 1) * 100:+.1f}%）", (x2[-1], y1), xytext=(-4, 8),
+                textcoords="offset points", ha="right", fontsize=fs * 0.85, color=color)
+    tr = ax.get_xaxis_transform()
+    ax.text((n1 - 1) / 2, 0.97, "SPI（1件を別の車へ）", transform=tr, ha="center", va="top",
+            fontsize=fs * 0.85, color=INK_2)
+    ax.text(n1 - 1 + (len(x2) - 1) / 2, 0.97, "SBR（2台の間で入れ替え）", transform=tr, ha="center", va="top",
+            fontsize=fs * 0.85, color=INK_2)
+    ax.plot([], [], color=INK, linewidth=0.8, label="その反復の解（値が変わらない移動も1回と数える）")
+    ax.plot([], [], color=color, linewidth=2.4, label="段階の中で最良の解")
+    ax.legend(loc="center right", frameon=True, facecolor="white", edgecolor="none")
+    ax.set_xlabel("反復の回数（SPI → SBR）")
+    ax.set_ylabel("車両の総移動時間（時間）")
+    ax.set_title("図10　タブーサーチの収束")
+    if caption:
+        note(ax, caption)
+    return fig

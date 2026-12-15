@@ -106,10 +106,76 @@ def _pushed_too_far(t_prev, d, b, i, dep_v, slack_v, E, L, speed, fixed, board, 
 
 
 @njit(cache=True)
+def best_in_vehicle(q, rt, n, dep_v, load_v, slack_v, pdep, r, valley, ev_s, ev_sp, ev_k, E, L, mrt,
+                    cap, t_start, t_end, speed, fixed, board, alight, share, tmp_pdep, stamp, sid0, best0):
+    """予約 q を1台の経路 rt[:n] に入れる最良の位置。best0 より小さい増分だけを探す。
+    戻り値 (増分 m, i, j, 使った sid)。見つからなければ i = −1。"""
+    p, dd = 2 * q, 2 * q + 1
+    best = best0
+    bi, bj = -1, -1
+    sid = sid0
+    for i in range(n + 1):
+        a = rt[i - 1] if i > 0 else -1
+        prev_dep = dep_v[i - 1] if i > 0 else t_start
+        if prev_dep > L[p] + EPS:
+            break
+        dap = ev_dist(r, valley, ev_s, ev_sp, ev_k, a, p)
+        if prev_dep + dap / speed > L[p] + EPS:
+            continue
+        ld0 = load_v[i - 1] if i > 0 else 0
+        if ld0 + 1 > cap:
+            continue
+        b = rt[i] if i < n else -1
+        dab = ev_dist(r, valley, ev_s, ev_sp, ev_k, a, b)
+        # 乗車の出発（i の直後の停車より前は元と同じ）
+        ap = prev_dep + dap / speed
+        sp = ap if ap > E[p] else E[p]
+        p_dep = sp + board + (0.0 if (share and i > 0 and dap == 0.0) else fixed)
+        # j == i：乗車と降車を続けて入れる
+        dpd = ev_dist(r, valley, ev_s, ev_sp, ev_k, p, dd)
+        ddb = ev_dist(r, valley, ev_s, ev_sp, ev_k, dd, b)
+        delta = dap + dpd + ddb - dab
+        ok_ii = True
+        if i < n:
+            ad = p_dep + dpd / speed
+            sd = ad if ad > E[dd] else E[dd]
+            d_dep = sd + alight + (0.0 if (share and dpd == 0.0) else fixed)
+            if _pushed_too_far(d_dep, ddb, b, i, dep_v, slack_v, E, L, speed, fixed, board, alight, share):
+                ok_ii = False
+        if ok_ii and delta < best - TIE:
+            sid += 1
+            if _feasible(rt, n, i, i, p, dd, q, prev_dep, ld0, dep_v, r, valley, ev_s, ev_sp, ev_k, E, L, mrt,
+                         pdep, cap, t_end, speed, fixed, board, alight, share, tmp_pdep, stamp, sid):
+                best, bi, bj = delta, i, i
+        if i == n:
+            continue
+        dpb = ev_dist(r, valley, ev_s, ev_sp, ev_k, p, b)
+        if _pushed_too_far(p_dep, dpb, b, i, dep_v, slack_v, E, L, speed, fixed, board, alight, share):
+            continue                        # 乗車を i に入れるだけで後ろが間に合わない
+        delta_p = dap + dpb - dab
+        for j in range(i + 1, n + 1):
+            if delta_p >= best - TIE:
+                break
+            c = rt[j - 1]
+            if dep_v[j - 1] > L[dd] + EPS:
+                break
+            if load_v[j - 1] + 1 > cap:
+                break
+            e2 = rt[j] if j < n else -1
+            delta = delta_p + ev_dist(r, valley, ev_s, ev_sp, ev_k, c, dd) \
+                + ev_dist(r, valley, ev_s, ev_sp, ev_k, dd, e2) - ev_dist(r, valley, ev_s, ev_sp, ev_k, c, e2)
+            if delta < best - TIE:
+                sid += 1
+                if _feasible(rt, n, i, j, p, dd, q, prev_dep, ld0, dep_v, r, valley, ev_s, ev_sp, ev_k, E, L,
+                             mrt, pdep, cap, t_end, speed, fixed, board, alight, share, tmp_pdep, stamp, sid):
+                    best, bi, bj = delta, i, j
+    return best, bi, bj, sid
+
+
+@njit(cache=True)
 def best_insertion(q, routes, lens, dep, load, slack, pdep, n_veh, r, valley, ev_s, ev_sp, ev_k, E, L, mrt,
                    cap, t_start, t_end, speed, fixed, board, alight, share, tmp_pdep, stamp, sid0):
-    """予約 q の最良の挿入。戻り値 (増分 m, 車両, i, j, 使った sid)。入らなければ車両 −1。"""
-    p, dd = 2 * q, 2 * q + 1
+    """予約 q の最良の挿入（すべての車両）。戻り値 (増分 m, 車両, i, j, 使った sid)。入らなければ車両 −1。"""
     best = np.inf
     bv, bi, bj = -1, -1, -1
     sid = sid0
@@ -120,63 +186,11 @@ def best_insertion(q, routes, lens, dep, load, slack, pdep, n_veh, r, valley, ev
             if empty_done:
                 continue
             empty_done = True
-        rt = routes[v]
-        dep_v = dep[v]
-        for i in range(n + 1):
-            a = rt[i - 1] if i > 0 else -1
-            prev_dep = dep_v[i - 1] if i > 0 else t_start
-            if prev_dep > L[p] + EPS:
-                break
-            dap = ev_dist(r, valley, ev_s, ev_sp, ev_k, a, p)
-            if prev_dep + dap / speed > L[p] + EPS:
-                continue
-            ld0 = load[v, i - 1] if i > 0 else 0
-            if ld0 + 1 > cap:
-                continue
-            b = rt[i] if i < n else -1
-            dab = ev_dist(r, valley, ev_s, ev_sp, ev_k, a, b)
-            # 乗車の出発（i の直後の停車より前は元と同じ）
-            ap = prev_dep + dap / speed
-            sp = ap if ap > E[p] else E[p]
-            p_dep = sp + board + (0.0 if (share and i > 0 and dap == 0.0) else fixed)
-            # j == i：乗車と降車を続けて入れる
-            dpd = ev_dist(r, valley, ev_s, ev_sp, ev_k, p, dd)
-            ddb = ev_dist(r, valley, ev_s, ev_sp, ev_k, dd, b)
-            delta = dap + dpd + ddb - dab
-            ok_ii = True
-            if i < n:
-                ad = p_dep + dpd / speed
-                sd = ad if ad > E[dd] else E[dd]
-                d_dep = sd + alight + (0.0 if (share and dpd == 0.0) else fixed)
-                if _pushed_too_far(d_dep, ddb, b, i, dep_v, slack[v], E, L, speed, fixed, board, alight, share):
-                    ok_ii = False
-            if ok_ii and delta < best - TIE:
-                sid += 1
-                if _feasible(rt, n, i, i, p, dd, q, prev_dep, ld0, dep_v, r, valley, ev_s, ev_sp, ev_k, E, L, mrt,
-                             pdep, cap, t_end, speed, fixed, board, alight, share, tmp_pdep, stamp, sid):
-                    best, bv, bi, bj = delta, v, i, i
-            if i == n:
-                continue
-            dpb = ev_dist(r, valley, ev_s, ev_sp, ev_k, p, b)
-            if _pushed_too_far(p_dep, dpb, b, i, dep_v, slack[v], E, L, speed, fixed, board, alight, share):
-                continue                        # 乗車を i に入れるだけで後ろが間に合わない
-            delta_p = dap + dpb - dab
-            for j in range(i + 1, n + 1):
-                if delta_p >= best - TIE:
-                    break
-                c = rt[j - 1]
-                if dep_v[j - 1] > L[dd] + EPS:
-                    break
-                if load[v, j - 1] + 1 > cap:
-                    break
-                e2 = rt[j] if j < n else -1
-                delta = delta_p + ev_dist(r, valley, ev_s, ev_sp, ev_k, c, dd) \
-                    + ev_dist(r, valley, ev_s, ev_sp, ev_k, dd, e2) - ev_dist(r, valley, ev_s, ev_sp, ev_k, c, e2)
-                if delta < best - TIE:
-                    sid += 1
-                    if _feasible(rt, n, i, j, p, dd, q, prev_dep, ld0, dep_v, r, valley, ev_s, ev_sp, ev_k, E, L,
-                                 mrt, pdep, cap, t_end, speed, fixed, board, alight, share, tmp_pdep, stamp, sid):
-                        best, bv, bi, bj = delta, v, i, j
+        d, i, j, sid = best_in_vehicle(q, routes[v], n, dep[v], load[v], slack[v], pdep, r, valley, ev_s, ev_sp,
+                                       ev_k, E, L, mrt, cap, t_start, t_end, speed, fixed, board, alight, share,
+                                       tmp_pdep, stamp, sid, best)
+        if i >= 0:
+            best, bv, bi, bj = d, v, i, j
     return best, bv, bi, bj, sid
 
 
@@ -267,6 +281,43 @@ class Dispatcher:
         return OK
 
     # ------------------------------------------------------------ 結果
+    def _ctx(self):
+        f, g, rq = self.fleet, self.g, self.reqs
+        geo = (g.r, g.valley, rq.ev_settlement, rq.ev_spur, rq.ev_key, self.E, self.L, self.mrt)
+        prm = (int(f.capacity), float(f.t_start), float(f.t_end), float(f.speed), float(f.stop_fixed),
+               float(f.board), float(f.alight), bool(f.share_stop))
+        return geo, prm
+
+    def improve(self, tenure: int, max_iter: int, no_improve: int, sbr_window: float | None = None,
+                phases: tuple[str, ...] = ("spi", "sbr")) -> dict:
+        """タブーサーチ（SPI のあと SBR）。戻り値は段階ごとの反復回数と総距離の履歴（図10）。"""
+        from . import tabu as TB
+        ids = np.nonzero(self.vehicle_of >= 0)[0].astype(np.int64)
+        out = {"start_m": self.total_distance()}
+        if self.V < 2 or len(ids) == 0:
+            for name in ("spi", "sbr"):
+                out[name] = {"iters": 0, "current": np.array([out["start_m"]]), "best": np.array([out["start_m"]])}
+            out["end_m"] = out["start_m"]
+            return out
+        veh = self.vehicle_of[ids].copy()
+        geo, prm = self._ctx()
+        ptr, part = TB.partner_lists(self.reqs.E_pu[ids], sbr_window)
+        for name, mode in (("spi", TB.SPI), ("sbr", TB.SBR)):
+            if name not in phases:
+                continue
+            cur = np.full(max_iter + 1, np.nan)
+            best = np.full(max_iter + 1, np.nan)
+            it, self._sid = TB.tabu_phase(mode, ids, veh, self.V, self.routes, self.lens, self.arr, self.start,
+                                          self.dep, self.load, self.slack, self.pdep, self.dist, self.back, geo, prm,
+                                          int(tenure), int(max_iter), int(no_improve), ptr, part, self._tmp,
+                                          self._stamp, self._sid, cur, best)
+            out[name] = {"iters": int(it), "current": cur[: it + 1], "best": best[: it + 1]}
+        self.vehicle_of[ids] = veh
+        for v in range(self.V):
+            assert self._recompute(v), "タブーサーチの後の経路が実行可能でない（内部の誤り）"
+        out["end_m"] = self.total_distance()
+        return out
+
     def total_distance(self) -> float:
         return float(self.dist[: self.V].sum())
 

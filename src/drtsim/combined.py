@@ -8,7 +8,6 @@
 from __future__ import annotations
 
 import math
-import warnings
 from dataclasses import dataclass
 
 import numpy as np
@@ -62,11 +61,7 @@ def s2_plan(ps: Params, tt: FR.Timetable, pop, agents: np.ndarray, dwell: float)
 
 
 def dispatch_method(ps: Params, scenario: str) -> str:
-    m = ps.get("s1_dispatch_method") if scenario == "S1" else ps.get("dispatch_method")
-    if m == "insertion_tabu":
-        warnings.warn("タブーサーチは段階5bで実装する。いまは挿入法だけで解く", stacklevel=2)
-        m = "insertion_only"
-    return m
+    return ps.get("s1_dispatch_method") if scenario == "S1" else ps.get("dispatch_method")
 
 
 @dataclass
@@ -76,6 +71,7 @@ class DayResult:
     ride: np.ndarray         # 乗車時間（分）。成立のときだけ
     trips: list[dict]        # 予約ごとの記録（成立した予約）
     vehicles: list[dict]     # 車両ごとの記録
+    info: dict               # 配車の経過（挿入法の後の総距離、タブーサーチの履歴、再挿入の件数）
 
 
 def run_day(ps: Params, scenario: str, world, fleet: Fleet, day: int, agents: np.ndarray,
@@ -111,21 +107,39 @@ def run_day(ps: Params, scenario: str, world, fleet: Fleet, day: int, agents: np
     # 手順1：最初の候補の行きの EPT の早い順、同じなら住民ID の小さい順
     first_ept = np.array([reqs.E_pu[row[0][0]] if row else np.inf for row in pairs])
     order = np.lexsort((agents, first_ept))
+    def place(idx):
+        last = IN.NO_DRT
+        for cand in pairs[idx]:
+            last = disp.insert_pair(cand[0], cand[1])
+            if last == IN.OK:
+                return cand, last
+        return None, last
+
+    last_st = [IN.NO_DRT] * n
     for idx in order:
-        row = pairs[idx]
-        if not row:
+        if pairs[idx]:
+            chosen[idx], last_st[idx] = place(idx)
+    info = {"insertion_m": disp.total_distance(), "insertion_ok": int(sum(c is not None for c in chosen))}
+    if dispatch_method(ps, scenario) == "insertion_tabu":
+        win = ps.get("tabu_sbr_window_min")
+        info["tabu"] = disp.improve(int(ps.get("tabu_tenure")), int(ps.get("tabu_max_iter")),
+                                    int(ps.get("tabu_no_improve")), None if win is None else float(win))
+        info["tabu_m"] = disp.total_distance()
+        # 断られた予約の組を、早い順にもう一度挿入法で入れる（SPEC 9.2節）
+        for idx in order:
+            if pairs[idx] and chosen[idx] is None:
+                chosen[idx], last_st[idx] = place(idx)
+    info["final_m"] = disp.total_distance()
+    info["final_ok"] = int(sum(c is not None for c in chosen))
+    for idx in range(n):
+        if not pairs[idx]:
             continue
-        for cand in row:
-            st = disp.insert_pair(cand[0], cand[1])
-            if st == IN.OK:
-                chosen[idx] = cand
-                break
         if chosen[idx] is not None:
             status[idx] = ST_OK
         elif scenario == "S2":
             status[idx] = ST_NO_FEEDER
         else:
-            status[idx] = ST_NO_DRT if st == IN.NO_DRT else ST_NO_RETURN_DRT
+            status[idx] = ST_NO_DRT if last_st[idx] == IN.NO_DRT else ST_NO_RETURN_DRT
 
     tm = disp.request_times()
     wait, ride = np.full(n, np.nan), np.full(n, np.nan)
@@ -158,7 +172,7 @@ def run_day(ps: Params, scenario: str, world, fleet: Fleet, day: int, agents: np
                           else float(tm["pickup"][q] - reqs.t[q]),
                           "vehicle": int(disp.vehicle_of[q]), "bus_up": k, "bus_down": m})
     vehicles = [{"day": day, **row} for row in disp.vehicle_stats()]
-    return DayResult(status, wait, ride, trips, vehicles)
+    return DayResult(status, wait, ride, trips, vehicles, info)
 
 
 def n_vehicles_from_R(R: float, per_vehicle: float) -> int:

@@ -230,3 +230,18 @@ def test_fleet_sweep_grid() -> None:
     # auto が8の倍数でないときも auto と上限を含む
     g = S.fleet_sweep_grid(13, 3)
     assert 13 in g and g[-1] == 39 and g[:4] == [1, 2, 4, 8]
+
+
+def test_dispatch_settings_come_from_simulate_args() -> None:
+    # 町は基本の設定で作り、配車の設定だけ変えて走らせる（段階5b の比較のため）
+    ps = load_params(overrides={"population_total": 1500, "n_days": 2})
+    w = S.build_world(ps, 1)
+    a = _run_ps(ps.with_overrides({"dispatch_method": "insertion_only"}), w)
+    b = _run_ps(ps.with_overrides({"dispatch_method": "insertion_tabu"}), w)
+    assert "tabu" not in a.info["days"][0] and "tabu" in b.info["days"][0]
+
+
+def _run_ps(ps, world):
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        return S.simulate(ps, "S3", 1, world, n_vehicles=3)
