@@ -373,7 +373,7 @@ drt:
     value: 30
     unit: min
     source: "本研究の決め方（PLAN 3章13、段階5bで測定）。SBR で入れ替えを調べる予約の組を、乗車の時間枠の開始の差が30分以内のものに限る。すべての組を調べると S3 で1日80秒かかる。master_seed=1 の1日分で、総距離の差は約1%、成立数の差は1件"
-    status: provisional
+    status: adopted
     range: null
   tabu_tenure:
     value: 10
