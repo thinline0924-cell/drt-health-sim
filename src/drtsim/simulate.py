@@ -4,11 +4,12 @@
 2. 日ごとに、中心部への希望を8章の規則で判定する
 3. 外出の記録（住民 × 日）を返す。歩数・医療費は health.py で後処理する
 
-段階4では S0 を実装する。S1〜S3 は段階5で加える。
+S0 は路線バス（fixed_route.py）、S1〜S3 は DRT（combined.py、drt/）で判定する。
 """
 from __future__ import annotations
 
 import argparse
+import json
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -16,7 +17,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from . import combined as CB
 from . import fixed_route as FR
+from .drt.schedule import Fleet
 from .demand import Desires, build_desires
 from .params import Params, load_params
 from .population import SELF, Population, build_population
@@ -25,9 +28,12 @@ from .region import Region, build_region
 SCENARIOS = ["S0", "S1", "S2", "S3"]
 MODES = ["none", "car", "family", "bus", "drt", "bus+drt", "walk_local"]
 MODE = {m: i for i, m in enumerate(MODES)}
-REASONS = ["", "too_far", "no_return", "cannot_book", "no_drt", "no_return_drt", "no_feeder"]
+REASONS = ["", "too_far", "no_return", "cannot_book", "no_drt", "no_return_drt", "no_feeder", "no_feeder_time"]
 REASON = {r: i for i, r in enumerate(REASONS)}
 _BUS_REASON = {FR.OK: REASON[""], FR.TOO_FAR: REASON["too_far"], FR.NO_RETURN: REASON["no_return"]}
+_DRT_REASON = {CB.ST_OK: REASON[""], CB.ST_NO_DRT: REASON["no_drt"], CB.ST_NO_RETURN_DRT: REASON["no_return_drt"],
+               CB.ST_NO_FEEDER: REASON["no_feeder"], CB.ST_NO_RETURN: REASON["no_return"],
+               CB.ST_NO_FEEDER_TIME: REASON["no_feeder_time"]}
 
 
 @dataclass
@@ -91,6 +97,7 @@ class SimResult:
     outings: Outings
     vehicles: pd.DataFrame = field(default_factory=pd.DataFrame)
     info: dict = field(default_factory=dict)
+    trips: pd.DataFrame = field(default_factory=pd.DataFrame)   # DRT の予約ごとの記録（S1〜S3）
 
 
 def _private_and_local(world: World) -> tuple[Outings, np.ndarray]:
@@ -129,18 +136,105 @@ def bus_result(world: World) -> FR.BusResult:
     return FR.judge_bus(world.timetable, pop.settlement, pop.spur, pop.max_walk, world.desires.dwell)
 
 
-def simulate(ps: Params, scenario: str, seed: int, world: World | None = None) -> SimResult:
+def drt_users(world: World, scenario: str, public: np.ndarray) -> np.ndarray:
+    """DRTで判定する（住民, 日）の印（SPEC 9.2節「運行の条件」）。S1 は公共交通の対象者すべて、
+    S2・S3 はそのうち枝道が歩ける距離を超える人。can_book の偽の人も含む（理由 cannot_book になる）。"""
+    if scenario == "S1":
+        return public.copy()
+    far = world.pop.spur > world.pop.max_walk
+    return public & far[:, None]
+
+
+def expected_requests(world: World, scenario: str) -> float:
+    """1日あたりのDRT予約の見込み件数（片道）＝ 予約できる対象者の中心部への希望の2倍の1日平均。"""
+    _, public = _private_and_local(world)
+    sel = drt_users(world, scenario, public) & world.pop.can_book[:, None]
+    return 2.0 * float(sel.sum()) / sel.shape[1]
+
+
+_AUTO_CACHE: dict[tuple, dict] = {}
+
+
+def auto_vehicles(ps: Params, scenario: str, seeds: tuple[int, ...] = (1, 2, 3, 4, 5)) -> dict:
+    """n_vehicles が auto のときの台数。R は master_seed 1〜5 の平均（SPEC 9.2節）。
+    S2 と S3 は対象者が同じなので同じ台数になる。"""
+    group = "S1" if scenario == "S1" else "S2S3"
+    key = (group, json.dumps(ps.overrides, sort_keys=True, default=str), seeds)
+    if key not in _AUTO_CACHE:
+        Rs = [expected_requests(build_world(ps, s), "S1" if group == "S1" else "S2") for s in seeds]
+        R = float(np.mean(Rs))
+        _AUTO_CACHE[key] = {"R": R, "R_by_seed": Rs,
+                            "n_vehicles": CB.n_vehicles_from_R(R, ps.get("drt_requests_per_vehicle"))}
+    return _AUTO_CACHE[key]
+
+
+def resolve_n_vehicles(ps: Params, scenario: str) -> tuple[int, dict]:
+    nv = ps.get("n_vehicles")
+    if nv == "auto":
+        info = auto_vehicles(ps, scenario)
+        return info["n_vehicles"], info
+    return int(nv), {}
+
+
+def _apply_drt(o: Outings, world: World, scenario: str, public: np.ndarray, n_vehicles: int
+               ) -> tuple[pd.DataFrame, pd.DataFrame]:
+    ps, pop = world.ps, world.pop
+    users = drt_users(world, scenario, public)
+    if scenario != "S1":
+        _apply_bus(o, public & ~users, bus_result(world))      # 歩ける人は S0 と同じ
+    nob = users & ~pop.can_book[:, None]
+    o.reason[nob] = REASON["cannot_book"]
+    book = users & pop.can_book[:, None]
+    fleet = Fleet.from_params(ps, n_vehicles)
+    plan, plan_index = None, None
+    if scenario == "S2":
+        cand_agents = np.nonzero(book.any(axis=1))[0]
+        plan = CB.s2_plan(ps, world.timetable, pop, cand_agents, world.desires.dwell)
+        plan_index = {int(a): i for i, a in enumerate(cand_agents)}
+    mode_ok = MODE["bus+drt"] if scenario == "S2" else MODE["drt"]
+    trips, vehicles = [], []
+    for day in range(book.shape[1]):
+        agents = np.nonzero(book[:, day])[0]
+        if scenario == "S2":
+            pre = np.array([plan.status[plan_index[int(a)]] for a in agents], np.int8)
+            for a, st in zip(agents[pre != CB.ST_OK], pre[pre != CB.ST_OK]):
+                o.reason[a, day] = _DRT_REASON[int(st)]
+            agents = agents[pre == CB.ST_OK]
+        res = CB.run_day(ps, scenario, world, fleet, day, agents, plan, plan_index)
+        ok = res.status == CB.ST_OK
+        o.success[agents, day] = ok
+        o.mode[agents, day] = np.where(ok, mode_ok, MODE["none"])
+        o.reason[agents, day] = [_DRT_REASON[int(s)] for s in res.status]
+        o.wait_min[agents, day] = res.wait
+        o.ride_min[agents, day] = res.ride
+        trips += res.trips
+        vehicles += res.vehicles
+    return pd.DataFrame(trips), pd.DataFrame(vehicles)
+
+
+def simulate(ps: Params, scenario: str, seed: int, world: World | None = None,
+             n_vehicles: int | None = None) -> SimResult:
+    """n_vehicles を渡すと、params の値（auto を含む）の代わりにその台数を使う（台数の実験、図7）。"""
     if scenario not in SCENARIOS:
         raise ValueError(f"シナリオは {SCENARIOS} のどれかです")
     world = world or build_world(ps, seed)
     t0 = time.perf_counter()
     o, public = _private_and_local(world)
+    info: dict = {}
+    trips = vehicles = pd.DataFrame()
     if scenario == "S0":
         _apply_bus(o, public, bus_result(world))
-        vehicles = pd.DataFrame()
     else:
-        raise NotImplementedError("S1〜S3 は段階5で実装する")
-    return SimResult(scenario, seed, o, vehicles, {"seconds": time.perf_counter() - t0})
+        if n_vehicles is None:
+            n_vehicles, auto = resolve_n_vehicles(ps, scenario)
+            info.update({f"auto_{k}": v for k, v in auto.items()})
+        info["n_vehicles"] = int(n_vehicles)
+        info["dispatch_method"] = CB.dispatch_method(ps, scenario)
+        t1 = time.perf_counter()
+        trips, vehicles = _apply_drt(o, world, scenario, public, int(n_vehicles))
+        info["dispatch_seconds"] = time.perf_counter() - t1
+    info["seconds"] = time.perf_counter() - t0
+    return SimResult(scenario, seed, o, vehicles, info, trips)
 
 
 # ------------------------------------------------------------------ 段階4の報告
@@ -181,6 +275,92 @@ def report_s0(ps: Params, seed: int, out: Path) -> dict[str, pd.DataFrame]:
     return {"summary": summary, "reasons": reasons, "wait": wait_tab}
 
 
+def _drt_summary(res: SimResult, world: World) -> dict:
+    o = res.outings
+    _, public = _private_and_local(world)
+    users = drt_users(world, res.scenario, public)
+    book = users & world.pop.can_book[:, None]
+    ok = (o.mode == MODE["drt"]) | (o.mode == MODE["bus+drt"])
+    days = o.want.shape[1]
+    v = res.vehicles
+    row = {"シナリオ": res.scenario, "台数": res.info.get("n_vehicles"),
+           "R（auto の見込み、片道/日）": res.info.get("auto_R", np.nan),
+           "DRT対象の希望（往復/日）": users.sum() / days, "うち予約できる（往復/日）": book.sum() / days,
+           "成立（往復/日）": ok.sum() / days, "成立率（予約できる人）": ok.sum() / max(1, book.sum()),
+           "平均待ち時間（分）": float(np.nanmean(o.wait_min[ok])) if ok.any() else np.nan,
+           "平均乗車時間（分、往復）": float(np.nanmean(o.ride_min[ok])) if ok.any() else np.nan}
+    for r in ["cannot_book", "no_drt", "no_return_drt", "no_feeder", "no_feeder_time", "no_return"]:
+        row[f"不成立：{r}（/日）"] = float((users & (o.reason == REASON[r])).sum()) / days
+    if not v.empty:
+        row["総走行距離（km/日）"] = v.distance_m.sum() / 1000 / days
+        row["空車距離の割合"] = v.empty_m.sum() / max(1.0, v.distance_m.sum())
+        used = v[v.passengers > 0]
+        row["座席占有率（走行距離で重み）"] = float((used.occupancy * used.distance_m).sum() / max(1.0, used.distance_m.sum()))
+        row["平均運行時間（分/台・日、使った車両）"] = float(used.operating_min.mean()) if len(used) else 0.0
+    row["計算時間（秒/28日）"] = res.info.get("dispatch_seconds", res.info["seconds"])
+    row["計算時間（秒/日）"] = row["計算時間（秒/28日）"] / days
+    return row
+
+
+def report_s5(ps: Params, seed: int, out: Path, sweep: list[int] | None = None) -> dict[str, pd.DataFrame]:
+    """段階5の受け入れ：S0〜S3 の閉じこもりの割合と、DRT の台数・R・成立率・待ち時間・計算時間。"""
+    import warnings
+    from . import health as H
+    world = build_world(ps, seed)
+    pop = world.pop
+    rows, drt_rows = [], []
+    for sc in SCENARIOS:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            res = simulate(ps, sc, seed, world)
+        res.outings.to_frame().to_parquet(out / f"outings_{sc}.parquet")
+        if not res.vehicles.empty:
+            res.vehicles.to_parquet(out / f"vehicles_{sc}.parquet")
+            res.trips.to_parquet(out / f"drt_trips_{sc}.parquet")
+        n = H.outing_days(res.outings.success)
+        nc = H.center_days(res.outings.success, res.outings.center)
+        for p in ["A", "D", "B", "C", "計"]:
+            sel = np.ones(pop.n, bool) if p == "計" else pop.persona == p
+            rows.append({"シナリオ": sc, "住民像": p, "人数": int(sel.sum()),
+                         "閉じこもりの割合": float(H.closed_in(n[sel]).mean()),
+                         "閉じこもりの人数": int(H.closed_in(n[sel]).sum()),
+                         "週あたり外出日数": float(H.weekly_outings(n[sel]).mean()),
+                         "中心部への週あたり外出日数": float(H.weekly_outings(nc[sel]).mean())})
+        if sc != "S0":
+            drt_rows.append(_drt_summary(res, world))
+    closed = pd.DataFrame(rows)
+    drt = pd.DataFrame(drt_rows).set_index("シナリオ").T
+    closed.to_csv(out / "s5_closed_in.csv", index=False, encoding="utf-8-sig")
+    drt.to_csv(out / "s5_drt.csv", encoding="utf-8-sig")
+    tables = {"closed_in": closed, "drt": drt}
+    print(f"\n== S0〜S3 の閉じこもり（master_seed={seed}、配車：挿入法のみ）")
+    print(closed.pivot(index="住民像", columns="シナリオ", values="閉じこもりの割合").loc[["A", "D", "B", "C", "計"]].round(4).to_string())
+    print("\n== 中心部への週あたり外出日数")
+    print(closed.pivot(index="住民像", columns="シナリオ", values="中心部への週あたり外出日数").loc[["A", "D", "B", "C", "計"]].round(2).to_string())
+    print("\n== DRT")
+    print(drt.to_string(float_format=lambda x: f"{x:,.3f}"))
+    if sweep:
+        srows = []
+        for sc in ["S2", "S3"]:
+            for nv in sweep:
+                with warnings.catch_warnings():
+                    warnings.simplefilter("ignore")
+                    res = simulate(ps, sc, seed, world, n_vehicles=nv)
+                n = H.outing_days(res.outings.success)
+                d = _drt_summary(res, world)
+                srows.append({"シナリオ": sc, "台数": nv, "成立率": d["成立率（予約できる人）"],
+                              "閉じこもり（C）": float(H.closed_in(n[pop.persona == "C"]).mean()),
+                              "閉じこもり（全体）": float(H.closed_in(n).mean()),
+                              "座席占有率": d.get("座席占有率（走行距離で重み）", np.nan),
+                              "秒/28日": d["計算時間（秒/28日）"]})
+        sw = pd.DataFrame(srows)
+        sw.to_csv(out / "s5_fleet_sweep.csv", index=False, encoding="utf-8-sig")
+        tables["sweep"] = sw
+        print("\n== 台数を変えたとき（master_seed=1）")
+        print(sw.round(4).to_string(index=False))
+    return tables
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--scenario", default="S0", choices=SCENARIOS)
@@ -193,6 +373,7 @@ def main(argv: list[str] | None = None) -> int:
     res.outings.to_frame().to_parquet(out / "outings.parquet")
     if not res.vehicles.empty:
         res.vehicles.to_parquet(out / "vehicles.parquet")
+        res.trips.to_parquet(out / "drt_trips.parquet")
     print(f"出力：{out}（{res.info['seconds']:.1f}秒）")
     return 0
 
