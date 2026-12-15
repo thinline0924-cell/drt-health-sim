@@ -29,11 +29,13 @@ def test_objective_is_zero_only_at_target() -> None:
 
 
 def test_search_improves_on_initial_value() -> None:
+    # 初期値は params.yaml の書き戻し前の値（0.1、0.8、5.0）に固定する。
+    # params.yaml の値は、キャリブレーションを実行すると最適値に置き換わるため使わない。
     ps = load_params()
     preps = [C.prepare(ps, s) for s in (1, 2)]
     target = ps.get("target_outing_freq")
     th = ps.get("bin_thresholds_days_in_28")
-    init = C.mean_shares(preps, ps.get("theta_low_share"), ps.get("theta_mean"), ps.get("theta_conc"), th)
+    init = C.mean_shares(preps, 0.1, 0.8, 5.0, th)
     best = C.search(preps, target, th, ps.get("theta_low_share_bounds"), ps.get("theta_mean_bounds"),
                     ps.get("theta_conc_bounds"), coarse=(5, 8, 6))
     assert best.err <= C.sse(init, target)
