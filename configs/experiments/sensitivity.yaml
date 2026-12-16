@@ -1,0 +1,75 @@
+# 一つずつ動かす感度分析（SPEC 12.3節）と、DRT の台数の実験（図7）
+#
+# 各行は、基本値から一つだけを動かす。S0・S2・S3 を master_seed 1〜10 で回し、S2−S0 と S3−S0 の差を記録する。
+# DRT の台数は、基本値で決めた auto の台数に固定する（SPEC 12.3節）。
+#
+# 項目の意味：
+#   param        動かすパラメータ（params.yaml の名前）
+#   values       動かす値。辞書のときは label（図と表に出す名前）と value を書く
+#   recalibrate  true なら、S0 のキャリブレーションをやり直してから回す（12.3節の「必要」）
+#   only         この行で回すシナリオ。書かないものは基本の結果を使う（値が影響しないシナリオ）
+#   keep_tabu    true なら、配車の方法を挿入法だけに切り替えたとき（--method insertion）もタブーサーチで回す
+#
+# 歩数・医療費の行（health の項目）は交通の計算を変えないため、基本の結果から計算し直すだけで、追加の計算はない。
+name: sensitivity
+seeds: [1, 10]
+scenarios: [S0, S2, S3]
+
+rows:
+  - param: vehicle_capacity
+    values: [4, 9]
+  - param: spur_max_m
+    values: [500, 1500]
+    recalibrate: true
+  - param: p_cannot_walk_500m
+    values:
+      - label: "75歳以上 0.5"
+        value: {age_65_69: 0.2, age_70_74: 0.2, age_75_79: 0.5, age_80_84: 0.5, age_85_plus: 0.5}
+      - label: "75歳以上 0.7"
+        value: {age_65_69: 0.2, age_70_74: 0.2, age_75_79: 0.7, age_80_84: 0.7, age_85_plus: 0.7}
+    recalibrate: true
+  - param: car_shares
+    values:
+      - {label: "送迎が多い", value: family_upper}
+      - {label: "全国", value: national}
+    recalibrate: true
+  - param: q_family
+    values: [0.0, 0.6]
+    recalibrate: true
+  - param: p_center
+    values: [0.41, 0.80]
+    recalibrate: true
+  - param: p_cannot_book
+    values: [0.0, 0.3]
+  - param: bus_trips_per_day
+    values: [2, 6]
+  - param: n_valleys
+    values: [3, 6]
+  - param: r_max_km
+    values: [25, 40]
+  - param: time_window_min
+    values: [5, 30]
+  - param: transfer_buffer_min
+    values: [0, 10]
+    only: [S0, S2]          # 乗り継ぎの余裕は S3 に関係しない
+  - param: drt_shift_end
+    values: ["18:00", "20:00"]
+  - param: stop_fixed_mode
+    values: [{label: "一人ごとに数える", value: per_event}]
+  - param: dispatch_method
+    values: [{label: "挿入法のみ", value: insertion_only}]
+    keep_tabu: true
+  - param: tabu_tenure
+    values: [5, 50]
+    keep_tabu: true
+  - param: steps_out
+    values: [{label: "5,865歩", value: 5865}]
+  - param: steps_out_persona_c
+    values: [{label: "3,000歩", value: 3000}, {label: "4,000歩", value: 4000}]
+  - param: access_baseline
+    values: [{label: "徒歩の平均を引く", value: mean_s0_bus}]
+
+# DRT の台数（図7、感度分析の n_vehicles の行）。1台から auto の台数 × fleet_sweep_max_factor まで
+fleet:
+  seeds: [1, 10]
+  scenarios: [S2, S3]

@@ -327,3 +327,427 @@ def fig_representatives(reps, records, *, scenarios=("S0", "S1", "S2", "S3"), si
     if caption:
         note(axes[-1], caption)
     return fig
+
+
+# ------------------------------------------------------------------ 実験の図（図3〜8、11）
+# 入力は results.py の run_summary（1行1実行）と、そこから作った表。点は seed の平均、線は 2.5%〜97.5% 点。
+
+GROUP_LABEL = {"A": "A 車を\n運転する", "D": "D 家族が\n送迎する", "B": "B バス停まで\n歩ける", "C": "C バス停まで\n歩けない",
+               "計": "全体"}
+
+
+def _ci(x):
+    x = np.asarray(x, float)
+    x = x[~np.isnan(x)]
+    if len(x) == 0:
+        return np.nan, np.nan, np.nan
+    return float(x.mean()), float(np.quantile(x, 0.025)), float(np.quantile(x, 0.975))
+
+
+def _dot_panel(ax, base, col_of, groups, scenarios, scale=1.0, fmt="{:.1f}"):
+    """住民像（横）× シナリオ（色）の点と区間。"""
+    width = 0.72
+    off = np.linspace(-width / 2, width / 2, len(scenarios))
+    fs = plt.rcParams["font.size"]
+    for i, g in enumerate(groups):
+        for k, sc in enumerate(scenarios):
+            d = base[base["シナリオ"] == sc]
+            if d.empty:
+                continue
+            m, lo, hi = _ci(d[col_of(g)] * scale)
+            x = i + off[k]
+            ax.plot([x, x], [lo, hi], color=SCENARIO_COLORS[sc], linewidth=1.4, solid_capstyle="butt")
+            ax.plot(x, m, "o", color=SCENARIO_COLORS[sc], markersize=4.2, markeredgecolor="white", markeredgewidth=0.6)
+    ax.set_xticks(range(len(groups)), [GROUP_LABEL[g] for g in groups])
+    ax.grid(axis="x", visible=False)
+    for i in range(1, len(groups)):
+        ax.axvline(i - 0.5, color=GRID, linewidth=0.8)
+
+
+def _scenario_legend(ax, scenarios, loc="upper left", **kw):
+    for sc in scenarios:
+        ax.plot([], [], "o", color=SCENARIO_COLORS[sc], label=SCENARIO_LABELS[sc], markersize=4.5)
+    ax.legend(loc=loc, ncol=len(scenarios), handletextpad=0.3, columnspacing=1.0, **kw)
+
+
+def fig_closed_in(base, *, size="paper", caption=""):
+    """図3 閉じこもりの人の割合（上）と、中心部への週あたり外出日数（下）。住民像別、S0〜S3。"""
+    (w, h), scale = SIZES[size]
+    apply_style(scale)
+    fig, (a1, a2) = plt.subplots(2, 1, figsize=(w, h * 1.55), sharex=True)
+    groups = PERSONA_ORDER + ["計"]
+    scs = [s for s in ["S0", "S1", "S2", "S3"] if s in set(base["シナリオ"])]
+    _dot_panel(a1, base, lambda g: "閉じこもりの割合" if g == "計" else f"閉じこもりの割合_{g}", groups, scs, 100)
+    _dot_panel(a2, base, lambda g: "中心部への週あたり外出日数" if g == "計" else f"中心部への週あたり外出日数_{g}",
+               groups, scs)
+    a1.set_ylabel("閉じこもりの人の割合（%）")
+    a2.set_ylabel("中心部への外出（日/週）")
+    a1.set_ylim(bottom=0)
+    a2.set_ylim(bottom=0)
+    _scenario_legend(a1, scs, loc="lower left", bbox_to_anchor=(0, 1.0))
+    a1.set_title("図3　閉じこもりの人の割合と、中心部へ行けた日数", pad=24)
+    fig.tight_layout()
+    if caption:
+        note(a2, caption)
+    return fig
+
+
+def fig_escaped(base, *, size="paper", caption=""):
+    """図4 閉じこもりから抜け出した人数（上向き）と、閉じこもりになった人数（下向き）。住民像で積み上げる。"""
+    fig, ax = new_figure(size)
+    scs = [s for s in ["S1", "S2", "S3"] if s in set(base["シナリオ"])]
+    x = np.arange(len(scs))
+    fs = plt.rcParams["font.size"]
+    up = np.zeros(len(scs))
+    dn = np.zeros(len(scs))
+    for p in PERSONA_ORDER:
+        e = np.array([base[base["シナリオ"] == s][f"抜け出した人数_{p}"].mean() for s in scs])
+        b = np.array([base[base["シナリオ"] == s][f"なった人数_{p}"].mean() for s in scs])
+        ax.bar(x, e, 0.52, bottom=up, color=PERSONA_COLORS[p], label=PERSONA_LABELS[p], edgecolor="white", linewidth=0.5)
+        ax.bar(x, -b, 0.52, bottom=-dn, color=PERSONA_COLORS[p], edgecolor="white", linewidth=0.5, alpha=0.55)
+        up += e
+        dn += b
+    for i, s in enumerate(scs):
+        d = base[base["シナリオ"] == s]
+        m, lo, hi = _ci(d["閉じこもりから抜け出した人数"])
+        ax.plot([i, i], [lo, hi], color=INK, linewidth=0.9)
+        ax.text(i + 0.3, up[i], f"{up[i]:.1f}人", va="center", ha="left", fontsize=fs * 0.85)
+        if dn[i] > 0.05:
+            ax.text(i + 0.3, -dn[i], f"−{dn[i]:.1f}人", va="center", ha="left", fontsize=fs * 0.85, color=INK_2)
+    ax.axhline(0, color=INK_2, linewidth=0.8)
+    ax.set_xticks(x, [SCENARIO_LABELS[s] for s in scs])
+    ax.grid(axis="x", visible=False)
+    ax.set_ylabel("人数（上：抜け出した、下：なった）")
+    ax.legend(loc="upper left", ncol=2, fontsize=fs * 0.8)
+    ax.set_ylim(min(-1, -dn.max() * 1.4), max(up.max() * 1.45, 1))
+    ax.set_title("図4　閉じこもりから抜け出した人数と、閉じこもりになった人数")
+    if caption:
+        note(ax, caption)
+    return fig
+
+
+def fig_saving_dist(per_agent, *, size="paper", caption=""):
+    """図5 1人あたり年間医療費抑制額の分布（住民像別、係数0.065）。per_agent は（住民像, シナリオ, 額）の表。"""
+    fig, ax = new_figure(size)
+    scs = [s for s in ["S1", "S2", "S3"] if s in set(per_agent["シナリオ"])]
+    width = 0.62
+    off = np.linspace(-width / 2, width / 2, len(scs)) if len(scs) > 1 else [0.0]
+    for i, p in enumerate(PERSONA_ORDER):
+        for k, sc in enumerate(scs):
+            v = per_agent[(per_agent["住民像"] == p) & (per_agent["シナリオ"] == sc)]["額"].to_numpy() / 1e4
+            if len(v) == 0:
+                continue
+            q = np.quantile(v, [0.1, 0.25, 0.5, 0.75, 0.9])
+            x = i + off[k]
+            c = SCENARIO_COLORS[sc]
+            ax.plot([x, x], [q[0], q[4]], color=c, linewidth=0.9)
+            ax.add_patch(plt.Rectangle((x - 0.07, q[1]), 0.14, max(q[3] - q[1], 1e-3), facecolor=c, edgecolor="none",
+                                       alpha=0.85))
+            ax.plot(x, v.mean(), "D", color="white", markeredgecolor=INK, markersize=3.6, markeredgewidth=0.7)
+    ax.axhline(0, color=INK_2, linewidth=0.8)
+    ax.set_xticks(range(len(PERSONA_ORDER)), [GROUP_LABEL[p] for p in PERSONA_ORDER])
+    ax.grid(axis="x", visible=False)
+    for i in range(1, len(PERSONA_ORDER)):
+        ax.axvline(i - 0.5, color=GRID, linewidth=0.8)
+    ax.set_ylabel("1人あたり年間医療費抑制額（万円）")
+    for sc in scs:
+        ax.plot([], [], "s", color=SCENARIO_COLORS[sc], label=SCENARIO_LABELS[sc])
+    ax.plot([], [], "D", color="white", markeredgecolor=INK, label="平均")
+    ax.legend(loc="upper left", ncol=4, handletextpad=0.3, columnspacing=1.0)
+    ax.set_title("図5　1人あたり年間医療費抑制額の分布（係数0.065）")
+    if caption:
+        note(ax, caption + "。箱は25〜75%、線は10〜90%")
+    return fig
+
+
+def fig_town_saving(base, coefs, *, size="paper", caption=""):
+    """図6 町全体の年間医療費抑制額。係数4通り × S1〜S3。基本の係数と下限の係数は桁が違うため2段に分ける。"""
+    (w, h), scale = SIZES[size]
+    apply_style(scale)
+    fig, axes = plt.subplots(1, 2, figsize=(w, h), gridspec_kw={"width_ratios": [1, 1]})
+    scs = [s for s in ["S1", "S2", "S3"] if s in set(base["シナリオ"])]
+    fs = plt.rcParams["font.size"]
+    for ax, kind in zip(axes, ["基本", "下限"]):
+        cs = [c for k, c in coefs if k == kind]
+        width = 0.8 / len(scs)
+        for k, sc in enumerate(scs):
+            d = base[base["シナリオ"] == sc]
+            for i, c in enumerate(cs):
+                m, lo, hi = _ci(d[f"医療費抑制額_{c}_計"] / 1e4)
+                x = i + (k - (len(scs) - 1) / 2) * width
+                ax.bar(x, m, width * 0.9, color=SCENARIO_COLORS[sc], label=SCENARIO_LABELS[sc] if i == 0 else None)
+                ax.plot([x, x], [lo, hi], color=INK, linewidth=0.8)
+                ax.text(x, max(hi, m) + 0.01 * abs(ax.get_ylim()[1]), f"{m:,.0f}", ha="center", va="bottom",
+                        fontsize=fs * 0.7)
+        ax.set_xticks(range(len(cs)), [f"係数 {c}" for c in cs])
+        ax.grid(axis="x", visible=False)
+        ax.axhline(0, color=INK_2, linewidth=0.8)
+        ax.set_title(f"{kind}の係数", fontsize=fs, loc="left", fontweight="normal", color=INK_2)
+        ax.margins(y=0.15)
+    axes[0].set_ylabel("町全体の年間医療費抑制額（万円）")
+    axes[0].legend(loc="upper left", fontsize=fs * 0.82)
+    fig.suptitle("図6　町全体の年間医療費抑制額", x=0.01, ha="left", fontweight="bold", fontsize=fs * 1.08)
+    fig.tight_layout()
+    if caption:
+        note(axes[0], caption)
+    return fig
+
+
+def fig_fleet(ft, n_auto, *, size="paper", caption=""):
+    """図7 DRT の台数と、予約の成立率（上）・閉じこもりの割合（下）。S2・S3。auto の台数に縦線。"""
+    (w, h), scale = SIZES[size]
+    apply_style(scale)
+    fig, (a1, a2) = plt.subplots(2, 1, figsize=(w, h * 1.45), sharex=True)
+    fs = plt.rcParams["font.size"]
+    for sc in ["S2", "S3"]:
+        d = ft[ft["シナリオ"] == sc].sort_values("台数")
+        if d.empty:
+            continue
+        c = SCENARIO_COLORS[sc]
+        for ax, col, sc_ in ((a1, "成立率", 100), (a2, "閉じこもりの割合_C", 100)):
+            ax.fill_between(d["台数"], d[col + "_lo"] * sc_, d[col + "_hi"] * sc_, color=c, alpha=0.15, linewidth=0)
+            ax.plot(d["台数"], d[col] * sc_, "-o", color=c, markersize=3, linewidth=1.4, label=SCENARIO_LABELS[sc])
+    for ax in (a1, a2):
+        ax.axvline(n_auto, color=INK_2, linewidth=0.9, linestyle=(0, (3, 2)))
+    a1.text(n_auto, 1.0, f" 基本の台数 {n_auto}台", transform=a1.get_xaxis_transform(), va="top", ha="left",
+            fontsize=fs * 0.82, color=INK_2)
+    a1.set_ylabel("予約の成立率（%）")
+    a1.set_ylim(0, 102)
+    a2.set_ylabel("住民像Cの閉じこもりの割合（%）")
+    a2.set_xlabel("DRT の台数")
+    a1.legend(loc="lower right")
+    a1.set_title("図7　DRT の台数と、予約の成立率・閉じこもりの割合")
+    fig.tight_layout()
+    if caption:
+        note(a2, caption)
+    return fig
+
+
+def fig_tornado(st, scenario, *, size="paper", caption="", number="8"):
+    """図8 感度分析のトルネード図。左：閉じこもりの割合の変化、右：町全体の医療費抑制額。
+    棒は基本値からのずれ（下限側・上限側）。並びは医療費の振れ幅の大きい順。"""
+    d = st[st["シナリオ"] == scenario]
+    base = d[d["設定"] == "base10"]
+    if base.empty:
+        return None
+    b_ci = float(base["閉じこもりの割合の変化（ポイント）"].iloc[0])
+    b_sv = float(base["町全体の医療費抑制額（万円/年）"].iloc[0])
+    rows = []
+    for p, g in d[d["設定"] != "base10"].groupby("パラメータ", sort=False):
+        rows.append({"param": p, "labels": list(g["値"]), "ci": list(g["閉じこもりの割合の変化（ポイント）"] - b_ci),
+                     "sv": list(g["町全体の医療費抑制額（万円/年）"] - b_sv)})
+    rows.sort(key=lambda r: max(abs(v) for v in r["sv"]))
+    (w, h), scale = SIZES[size]
+    apply_style(scale)
+    fig, axes = plt.subplots(1, 2, figsize=(w, max(h, 0.26 * len(rows) + 1.2)), sharey=True)
+    fs = plt.rcParams["font.size"]
+    y = np.arange(len(rows))
+    for ax, key, base_v, unit in ((axes[0], "ci", b_ci, "ポイント"), (axes[1], "sv", b_sv, "万円/年")):
+        vals = np.array([v for r in rows for v in r[key]], float)
+        span = float(np.nanmax(np.abs(vals))) if np.isfinite(vals).any() else 1.0
+        span = span if span > 0 else 1.0
+        for i, r in enumerate(rows):
+            n_v = len(r[key])
+            for j, (v, lab) in enumerate(zip(r[key], r["labels"])):
+                if not np.isfinite(v):
+                    continue
+                col = TORNADO_COLORS[j]
+                yy = i if n_v == 1 else i + (j - 0.5) * 0.36
+                ax.barh(yy, v, 0.34 if n_v > 1 else 0.5, color=col)
+                ax.text(v + (0.03 if v >= 0 else -0.03) * span, yy, lab, va="center",
+                        ha="left" if v >= 0 else "right", fontsize=fs * 0.62, color=INK_2)
+        ax.axvline(0, color=INK, linewidth=0.9)
+        ax.grid(axis="y", visible=False)
+        ax.set_xlim(-span * 1.7, span * 1.7)
+        ax.set_xlabel(f"基本値からのずれ（{unit}）")
+    axes[0].set_yticks(y, [PARAM_LABELS.get(r["param"], r["param"]) for r in rows])
+    axes[0].set_title(f"閉じこもりの割合の変化\n（基本 {b_ci:+.2f} ポイント）", fontsize=fs * 0.9, fontweight="normal")
+    axes[1].set_title(f"町全体の医療費抑制額\n（基本 {b_sv:,.0f} 万円/年、係数0.065）", fontsize=fs * 0.9,
+                      fontweight="normal")
+    fig.suptitle(f"図{number}　感度分析（{SCENARIO_LABELS[scenario]} − S0）", x=0.01, ha="left", fontweight="bold",
+                 fontsize=fs * 1.08)
+    from matplotlib.patches import Patch
+    axes[1].legend(handles=[Patch(color=TORNADO_COLORS[0], label="下限側の値"),
+                            Patch(color=TORNADO_COLORS[1], label="上限側の値")],
+                   loc="lower right", fontsize=fs * 0.75)
+    fig.tight_layout()
+    if caption:
+        note(axes[0], caption)
+    return fig
+
+
+TORNADO_COLORS = ["#6F8FCF", "#D2602C"]
+
+PARAM_LABELS = {
+    "vehicle_capacity": "車両の定員", "spur_max_m": "枝道の最大長", "p_cannot_walk_500m": "500m歩けない割合",
+    "car_shares": "車の利用の割合", "q_family": "家族の送迎の確率", "p_center": "中心部へ行く割合",
+    "p_cannot_book": "予約できない割合", "bus_trips_per_day": "路線バスの便数", "n_valleys": "幹線の数",
+    "r_max_km": "中心部からの最遠距離", "time_window_min": "時間枠", "transfer_buffer_min": "乗り継ぎの余裕",
+    "drt_shift_end": "DRTの運行の終わり", "stop_fixed_mode": "停車時間の数え方", "dispatch_method": "配車の方法",
+    "tabu_tenure": "タブー期間", "steps_out": "外出日の歩数", "steps_out_persona_c": "住民像Cの外出日の歩数",
+    "access_baseline": "徒歩の歩数の扱い", "n_vehicles": "DRTの台数",
+}
+
+
+def fig_s2_s3(items, *, size="paper", caption=""):
+    """図11 フィーダー型（S2）と補完型（S3）の比較。items は（見出し, 単位, S2 の値, S3 の値, 書式）の並び。"""
+    (w, h), scale = SIZES[size]
+    apply_style(scale)
+    n = len(items)
+    fig, axes = plt.subplots(1, n, figsize=(w, h * 0.85))
+    fs = plt.rcParams["font.size"]
+    for ax, (title, unit, v2, v3, fmt) in zip(axes, items):
+        vals = [v2, v3]
+        ax.bar([0, 1], [0 if v is None or np.isnan(v) else v for v in vals], 0.62,
+               color=[SCENARIO_COLORS["S2"], SCENARIO_COLORS["S3"]])
+        top = np.nanmax([v if v is not None else np.nan for v in vals] + [1e-9])
+        for x, v in zip([0, 1], vals):
+            txt = "届かない" if v is None or np.isnan(v) else fmt.format(v)
+            ax.text(x, (0 if v is None or np.isnan(v) else v) + top * 0.03, txt, ha="center", va="bottom",
+                    fontsize=fs * 0.78)
+        ax.set_xticks([0, 1], ["S2", "S3"])
+        ax.set_yticks([])
+        ax.spines["left"].set_visible(False)
+        ax.grid(False)
+        ax.set_ylim(0, top * 1.25)
+        ax.set_title(f"{title}\n（{unit}）", fontsize=fs * 0.78, fontweight="normal", loc="center")
+    fig.suptitle("図11　フィーダー型（S2）と補完型（S3）の比較", x=0.01, ha="left", fontweight="bold",
+                 fontsize=fs * 1.08)
+    fig.tight_layout()
+    if caption:
+        note(axes[0], caption)
+    return fig
+
+
+def experiment_figures(folder, rs, st, ft, figs, tables) -> list[str]:
+    """実験のフォルダに図1〜11と表1を出す。そろっていない図は飛ばす。"""
+    import json as _json
+    import pandas as _pd
+    from .experiment import load_groups
+    from .params import load_params
+    from .population import settlement_counts
+    from .simulate import build_world
+    from . import health as H
+    from . import outcomes as OC
+    made = []
+    ps = load_params()
+    base = rs[rs["実験"] == "base"]
+    seeds = sorted(base["master_seed"].unique()) if len(base) else []
+    cap = f"master_seed {seeds[0]}〜{seeds[-1]}" if seeds else ""
+    groups = {g.name: g for g in load_groups(folder)}
+    ps_b = load_params(overrides=groups["base"].overrides) if "base" in groups else ps
+    # 図1・表1（master_seed=1 の町）
+    world = build_world(ps_b, 1)
+    save(fig_region(world.region, settlement_counts(world.pop, world.region.n_settlements), caption="master_seed=1"),
+         figs / "fig1_region")
+    made.append("1")
+    OC.table1(world).to_csv(tables / "table1_personas.csv", encoding="utf-8-sig")
+    # 図2（キャリブレーション：いまの値で S0 を seed 1〜5 回す）
+    from .calibrate import Best, calibration_table, fig_calibration, verify
+    cs = list(range(1, int(ps.get("n_seeds_calibration")) + 1))
+    per_seed = verify(ps, cs)
+    best = Best(ps.get("theta_low_share"), ps.get("theta_mean"), ps.get("theta_conc"), float("nan"), {})
+    ct = calibration_table(best, per_seed, ps.get("target_outing_freq"), ps.get("tolerance_pt"))
+    ct.to_csv(tables / "calibration.csv", index=False, encoding="utf-8-sig")
+    save(fig_calibration(ct, caption=f"master_seed {cs[0]}〜{cs[-1]}"), figs / "fig2_calibration")
+    made.append("2")
+    if len(base):
+        n_by = base.groupby("シナリオ")["master_seed"].nunique().to_dict()
+        cap_n = "、".join(f"{k} {v}回" for k, v in sorted(n_by.items()))
+        save(fig_closed_in(base, caption=f"{cap_n}。点は平均、線は2.5〜97.5%点"), figs / "fig3_closed_in")
+        save(fig_escaped(base, caption=f"{cap_n}の平均。線は全体の2.5〜97.5%点"), figs / "fig4_escaped")
+        save(fig_town_saving(base, H.coefficients(ps), caption=f"{cap_n}。棒は平均、線は2.5〜97.5%点"),
+             figs / "fig6_town_saving")
+        made += ["3", "4", "6"]
+        # 図5：住民ごとの額（基本実験、すべての seed をまとめる）
+        from .results import Store, _steps, _w_bar
+        from .experiment import job_key
+        store = Store(folder)
+        g = groups["base"]
+        recs = []
+        for s in seeds:
+            k0, _ = job_key(ps, "S0", int(s), g.overrides, None)
+            if not store.done(k0):
+                continue
+            a0 = store.arrays(k0)
+            wb = _w_bar(ps_b, a0)
+            s0 = _steps(ps_b, a0, wb)
+            for sc in ["S1", "S2", "S3"]:
+                k = g.jobs.get(f"{sc}/{s}")
+                if k and store.done(k):
+                    sav = H.yearly_saving(_steps(ps_b, store.arrays(k), wb), s0, 0.065)
+                    recs.append(_pd.DataFrame({"住民像": a0.persona, "シナリオ": sc, "額": sav}))
+        if recs:
+            save(fig_saving_dist(_pd.concat(recs), caption=f"{cap_n}の住民をまとめた分布"), figs / "fig5_saving_dist")
+            made.append("5")
+        # 図9：代表者（master_seed=1）
+        k0, _ = job_key(ps, "S0", 1, g.overrides, None)
+        if store.done(k0) and all(g.jobs.get(f"{sc}/1") and store.done(g.jobs[f"{sc}/1"]) for sc in ["S1", "S2", "S3"]):
+            res = {}
+            for sc in ["S0", "S1", "S2", "S3"]:
+                a = store.arrays(k0 if sc == "S0" else g.jobs[f"{sc}/1"])
+                res[sc] = SimpleNS(outings=SimpleNS(want=a.want, center=a.center, success=a.success, mode=a.mode,
+                                                    reason=a.reason, walk_m=a.walk_m.astype(float)))
+            m = OC.metrics(ps_b, world, res)
+            reps = OC.representatives(world, m.n_out["S0"])
+            rt = OC.representative_table(world, reps, res, m)
+            rec = OC.representative_records(world, reps, res)
+            rt.to_csv(tables / "representatives.csv", index=False, encoding="utf-8-sig")
+            rec.to_csv(tables / "representative_days.csv", index=False, encoding="utf-8-sig")
+            save(fig_representatives(rt, rec, caption="master_seed=1。右の数字は28日間に中心部へ行けた日数"),
+                 figs / "fig9_representatives")
+            made.append("9")
+        # 図10：タブーサーチの収束（S2、master_seed=1、1日目）
+        k = g.jobs.get("S2/1")
+        if k and store.done(k) and "tabu_day0" in store.meta(k):
+            t = store.meta(k)["tabu_day0"]
+            tabu = {"start_m": t["start_m"], "end_m": t["end_m"],
+                    **{ph: {kk: np.asarray(v, float) for kk, v in t[ph].items()} for ph in ("spi", "sbr")}}
+            nv = store.meta(k)["n_vehicles"]
+            save(fig_tabu_convergence(tabu, ps.get("drt_speed_kmh"),
+                                      caption=f"S2、master_seed=1、1日目、{nv}台（SBR の組は {ps.raw('tabu_sbr_window_min')} 分以内）"),
+                 figs / "fig10_tabu")
+            made.append("10")
+    n_auto = None
+    if len(ft):
+        from .simulate import auto_vehicles
+        n_auto = auto_vehicles(ps, "S2")["n_vehicles"]
+        meth = "、".join(sorted(set(ft["配車"])))
+        save(fig_fleet(ft, n_auto, caption=f"master_seed 1〜{int(ft['回数'].max())}（配車：{meth}）。帯は2.5〜97.5%点"),
+             figs / "fig7_fleet")
+        made.append("7")
+    if len(st):
+        for sc, num in (("S3", "8"), ("S2", "8b")):
+            meth = "、".join(sorted(set(st[st["シナリオ"] == sc]["配車"].dropna())))
+            nn = int(st[st["シナリオ"] == sc]["回数"].max()) if len(st[st["シナリオ"] == sc]) else 0
+            f = fig_tornado(st, sc, number=num, caption=f"master_seed 1〜{nn} の平均（配車：{meth}）")
+            if f is not None:
+                save(f, figs / f"fig{num}_tornado_{sc}")
+                made.append(num)
+    if len(base) and set(["S2", "S3"]) <= set(base["シナリオ"]):
+        b2, b3 = base[base["シナリオ"] == "S2"], base[base["シナリオ"] == "S3"]
+        need2 = need3 = np.nan
+        target = float(b3["成立率"].mean())
+        if len(ft):
+            from .results import vehicles_needed
+            need2 = vehicles_needed(ft, target, "S2")
+            need3 = vehicles_needed(ft, target, "S3")
+        items = [
+            ("同じ台数での成立率", f"{int(b3['台数'].iloc[0])}台、%", b2["成立率"].mean() * 100, b3["成立率"].mean() * 100,
+             "{:.1f}%"),
+            ("S3 と同じ成立率に\n必要な台数", f"成立率 {target * 100:.0f}%", need2, need3, "{:.0f}台"),
+            ("DRTの総走行距離", "km/日", b2["総走行距離（km/日）"].mean(), b3["総走行距離（km/日）"].mean(), "{:,.0f}"),
+            ("住民像Cの\n閉じこもりの割合", "%", b2["閉じこもりの割合_C"].mean() * 100, b3["閉じこもりの割合_C"].mean() * 100,
+             "{:.1f}%"),
+            ("住民像Cの1人あたり\n医療費抑制額", "円/年、係数0.065", b2["1人あたり抑制額_C"].mean(),
+             b3["1人あたり抑制額_C"].mean(), "{:,.0f}"),
+        ]
+        save(fig_s2_s3(items, caption=f"基本実験の平均（{cap}）。必要な台数は図7の台数の実験から直線で補った値"),
+             figs / "fig11_s2_s3")
+        made.append("11")
+    return made
+
+
+class SimpleNS:
+    def __init__(self, **kw):
+        self.__dict__.update(kw)
