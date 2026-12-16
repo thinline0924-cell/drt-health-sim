@@ -206,17 +206,11 @@ def run_job(job: dict, runs_dir: str) -> tuple[str, float]:
         res = simulate(ps, j.scenario, j.seed, world, j.n_vehicles)
     o, pop = res.outings, world.pop
     out = Path(runs_dir)
-    np.savez_compressed(
-        out / f"{j.key}.npz",
-        want=o.want, center=o.center, success=o.success, mode=o.mode, reason=o.reason,
-        walk_m=o.walk_m.astype(np.float32), wait_min=o.wait_min.astype(np.float32),
-        ride_min=o.ride_min.astype(np.float32),
-        persona=pop.persona.astype("U1"), is_old=pop.is_old, walk_speed=pop.walk_speed.astype(np.float32),
-        can_book=pop.can_book, car=pop.car, spur=pop.spur.astype(np.float32),
-        max_walk=pop.max_walk.astype(np.float32), age_class=pop.age_class,
-        road_m=world.region.r[pop.settlement].astype(np.float32))
+    save_arrays(out / f"{j.key}.npz", j.scenario, o.want, o.center, o.success, o.mode, o.reason, o.walk_m,
+                pop, world.region.r[pop.settlement], keep_reason=(j.phase == 0))
     info = {k: v for k, v in res.info.items() if k != "days"}
-    meta: dict[str, Any] = {**asdict(j), "seconds": time.perf_counter() - t0, "info": info}
+    meta: dict[str, Any] = {**asdict(j), "seconds": time.perf_counter() - t0, "info": info,
+                            "s0_key": job_key(load_params(), "S0", j.seed, j.overrides, None)[0]}
     if j.scenario != "S0":
         meta["drt"] = {k: (None if isinstance(v, float) and np.isnan(v) else v)
                        for k, v in _drt_summary(res, world).items()}
@@ -231,6 +225,45 @@ def run_job(job: dict, runs_dir: str) -> tuple[str, float]:
     tmp.write_text(json.dumps(meta, ensure_ascii=False, default=_json_default), encoding="utf-8")
     tmp.replace(out / f"{j.key}.json")      # json があれば「済み」。書きかけを済みと見なさない
     return j.key, meta["seconds"]
+
+
+def save_arrays(path: Path, scenario: str, want, center, success, mode, reason, walk_m, pop, road_m,
+                keep_reason: bool = True) -> None:
+    """1回の実行の記録を小さく保存する（1件 20KB ほど。GitHub に置けるように）。
+    町・住民・希望はシナリオによらないので、S0 の記録にだけ入れる（ほかは S0 から補う）。
+    徒歩の距離は 0.1m 単位の整数にする（枝道は最大でも数 km なので収まる）。待ち時間・乗車時間は json の要約に入っている。"""
+    assert np.array_equal(success, mode != 0)          # 成立した日だけ手段がある。成立は手段から戻せる
+    arrs = {"mode": mode.astype(np.int8), "walk_dm": np.round(np.asarray(walk_m, float) * 10).astype(np.uint16)}
+    if keep_reason:                                     # 不成立の理由は基本実験だけ（図9と表に使う）
+        arrs["reason"] = reason.astype(np.int8)
+    if scenario == "S0":
+        arrs.update(want=want, center=center, persona=pop.persona.astype("U1"), is_old=pop.is_old,
+                    walk_speed=pop.walk_speed.astype(np.float32), can_book=pop.can_book, car=pop.car.astype(np.int8),
+                    spur=pop.spur.astype(np.float32), max_walk=pop.max_walk.astype(np.float32),
+                    age_class=pop.age_class.astype(np.int8), road_m=np.asarray(road_m, np.float32))
+    np.savez_compressed(path, **arrs)
+
+
+def pack_folder(folder: Path) -> int:
+    """古い形（大きい記録）の runs を小さい形に直す。直した件数を返す。"""
+    ps = load_params()
+    n = 0
+    for jp in sorted((folder / "runs").glob("*.json")):
+        meta = json.loads(jp.read_text(encoding="utf-8"))
+        z = np.load(jp.with_suffix(".npz"))
+        if "success" not in z.files and "s0_key" in meta:
+            continue
+        a = {k: z[k] for k in z.files}
+        pop = SimpleNamespace(persona=a.get("persona"), is_old=a.get("is_old"), walk_speed=a.get("walk_speed"),
+                              can_book=a.get("can_book"), car=a.get("car"), spur=a.get("spur"),
+                              max_walk=a.get("max_walk"), age_class=a.get("age_class"))
+        walk = a["walk_m"] if "walk_m" in a else a["walk_dm"] / 10.0
+        save_arrays(jp.with_suffix(".npz"), meta["scenario"], a.get("want"), a.get("center"), a["success"],
+                    a["mode"], a["reason"], walk, pop, a.get("road_m"), keep_reason=meta.get("phase", 0) == 0)
+        meta["s0_key"] = job_key(ps, "S0", meta["seed"], meta["overrides"], None)[0]
+        jp.write_text(json.dumps(meta, ensure_ascii=False, default=_json_default), encoding="utf-8")
+        n += 1
+    return n
 
 
 def _json_default(x):

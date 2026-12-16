@@ -35,8 +35,18 @@ class Store:
 
     @lru_cache(maxsize=256)
     def arrays(self, key: str) -> SimpleNamespace:
+        """1回の実行の記録。町・住民・希望（S0 の記録にだけある）は、同じ設定・seed の S0 から補う。"""
         z = np.load(self.runs / f"{key}.npz")
-        return SimpleNamespace(**{k: z[k] for k in z.files})
+        a = {k: z[k] for k in z.files}
+        if "walk_dm" in a:
+            a["walk_m"] = a.pop("walk_dm").astype(float) / 10.0
+        if "success" not in a:
+            a["success"] = a["mode"] != 0
+        if "persona" not in a:
+            s0 = self.arrays(self.meta(key)["s0_key"])
+            for k, v in vars(s0).items():
+                a.setdefault(k, v)
+        return SimpleNamespace(**a)
 
     @lru_cache(maxsize=4096)
     def meta(self, key: str) -> dict:
