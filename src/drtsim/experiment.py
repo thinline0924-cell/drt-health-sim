@@ -362,6 +362,7 @@ def run(method: str, n_jobs: int, parts: tuple[str, ...], new: bool, seed_limit:
     print(f"ジョブ：全部で {len(jobs)}、済み {len(jobs) - len(todo)}、残り {len(todo)}（並列 {n_jobs}）", flush=True)
     if not todo:
         return folder
+    keep_awake()
     warmup()
     times: dict[str, list[float]] = {}
     guess = estimates or {}
@@ -395,6 +396,19 @@ def _short(j: Job) -> str:
     if j.n_vehicles is not None:
         s = (s + ", " if s else "") + f"{j.n_vehicles}台"
     return f"（{s}）" if s else ""
+
+
+def keep_awake() -> None:
+    """Windows で、計算中に PC がスリープしないようにする（画面は消えてよい）。計算が終わると元に戻る。"""
+    if sys.platform != "win32":
+        return
+    try:
+        import ctypes
+        ES_CONTINUOUS, ES_SYSTEM_REQUIRED = 0x80000000, 0x00000001
+        ctypes.windll.kernel32.SetThreadExecutionState(ES_CONTINUOUS | ES_SYSTEM_REQUIRED)
+        print("計算のあいだ、PC がスリープしないようにしました（ふたを閉じると止まることがあります）", flush=True)
+    except Exception:
+        pass
 
 
 def warmup() -> None:
