@@ -1,0 +1,1 @@
+{"key": "61c6e9c836f53b56", "scenario": "S0", "seed": 8, "overrides": {"population.p_cannot_book": 0.3}, "n_vehicles": null, "keep_history": false, "phase": 1, "seconds": 0.09684582900081296, "info": {"seconds": 0.012072616998921148}, "s0_key": "61c6e9c836f53b56"}
