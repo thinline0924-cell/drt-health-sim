@@ -407,19 +407,25 @@ def fig_escaped(base, *, size="paper", caption=""):
         ax.bar(x, -b, 0.52, bottom=-dn, color=PERSONA_COLORS[p], edgecolor="white", linewidth=0.5, alpha=0.55)
         up += e
         dn += b
+    top = 1.0
     for i, s in enumerate(scs):
         d = base[base["シナリオ"] == s]
         m, lo, hi = _ci(d["閉じこもりから抜け出した人数"])
-        ax.plot([i, i], [lo, hi], color=INK, linewidth=0.9)
-        ax.text(i + 0.3, up[i], f"{up[i]:.1f}人", va="center", ha="left", fontsize=fs * 0.85)
+        xw = i + 0.34
+        ax.plot([xw, xw], [lo, hi], color=INK_2, linewidth=0.9)
+        ax.plot([xw - 0.03, xw + 0.03], [lo, lo], color=INK_2, linewidth=0.9)
+        ax.plot([xw - 0.03, xw + 0.03], [hi, hi], color=INK_2, linewidth=0.9)
+        ax.text(xw + 0.05, up[i], f"{up[i]:.1f}人", va="center", ha="left", fontsize=fs * 0.85)
         if dn[i] > 0.05:
             ax.text(i + 0.3, -dn[i], f"−{dn[i]:.1f}人", va="center", ha="left", fontsize=fs * 0.85, color=INK_2)
+        top = max(top, hi, up[i])
     ax.axhline(0, color=INK_2, linewidth=0.8)
     ax.set_xticks(x, [SCENARIO_LABELS[s] for s in scs])
     ax.grid(axis="x", visible=False)
     ax.set_ylabel("人数（上：抜け出した、下：なった）")
     ax.legend(loc="upper left", ncol=2, fontsize=fs * 0.8)
-    ax.set_ylim(min(-1, -dn.max() * 1.4), max(up.max() * 1.45, 1))
+    ax.set_xlim(-0.5, len(scs) - 0.2)
+    ax.set_ylim(min(-1, -dn.max() * 1.4), top * 1.45)
     ax.set_title("図4　閉じこもりから抜け出した人数と、閉じこもりになった人数")
     if caption:
         note(ax, caption)
@@ -596,13 +602,14 @@ def fig_s2_s3(items, *, size="paper", caption=""):
     n = len(items)
     fig, axes = plt.subplots(1, n, figsize=(w, h * 0.85))
     fs = plt.rcParams["font.size"]
-    for ax, (title, unit, v2, v3, fmt) in zip(axes, items):
+    for ax, (title, unit, v2, v3, fmt, *rest) in zip(axes, items):
+        empty_text = rest[0] if rest else "—"
         vals = [v2, v3]
         ax.bar([0, 1], [0 if v is None or np.isnan(v) else v for v in vals], 0.62,
                color=[SCENARIO_COLORS["S2"], SCENARIO_COLORS["S3"]])
         top = np.nanmax([v if v is not None else np.nan for v in vals] + [1e-9])
         for x, v in zip([0, 1], vals):
-            txt = "届かない" if v is None or np.isnan(v) else fmt.format(v)
+            txt = (empty_text if v is None or np.isnan(v) else fmt.format(v))
             ax.text(x, (0 if v is None or np.isnan(v) else v) + top * 0.03, txt, ha="center", va="bottom",
                     fontsize=fs * 0.78)
         ax.set_xticks([0, 1], ["S2", "S3"])
@@ -655,7 +662,7 @@ def experiment_figures(folder, rs, st, ft, figs, tables) -> list[str]:
         n_by = base.groupby("シナリオ")["master_seed"].nunique().to_dict()
         cap_n = "、".join(f"{k} {v}回" for k, v in sorted(n_by.items()))
         save(fig_closed_in(base, caption=f"{cap_n}。点は平均、線は2.5〜97.5%点"), figs / "fig3_closed_in")
-        save(fig_escaped(base, caption=f"{cap_n}の平均。線は全体の2.5〜97.5%点"), figs / "fig4_escaped")
+        save(fig_escaped(base, caption=f"{cap_n}の平均。右の線は抜け出した人数の2.5〜97.5%点"), figs / "fig4_escaped")
         save(fig_town_saving(base, H.coefficients(ps), caption=f"{cap_n}。棒は平均、線は2.5〜97.5%点"),
              figs / "fig6_town_saving")
         made += ["3", "4", "6"]
@@ -735,7 +742,8 @@ def experiment_figures(folder, rs, st, ft, figs, tables) -> list[str]:
         items = [
             ("同じ台数での成立率", f"{int(b3['台数'].iloc[0])}台、%", b2["成立率"].mean() * 100, b3["成立率"].mean() * 100,
              "{:.1f}%"),
-            ("S3 と同じ成立率に\n必要な台数", f"成立率 {target * 100:.0f}%", need2, need3, "{:.0f}台"),
+            ("S3 と同じ成立率に\n必要な台数", f"成立率 {target * 100:.0f}%", need2, need3, "{:.0f}台",
+             "上限まで届かない" if len(ft) else "台数の実験の後"),
             ("DRTの総走行距離", "km/日", b2["総走行距離（km/日）"].mean(), b3["総走行距離（km/日）"].mean(), "{:,.0f}"),
             ("住民像Cの\n閉じこもりの割合", "%", b2["閉じこもりの割合_C"].mean() * 100, b3["閉じこもりの割合_C"].mean() * 100,
              "{:.1f}%"),
