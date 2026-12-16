@@ -114,7 +114,8 @@ def build_plan(ps: Params, base_cfg: dict, sens_cfg: dict, method: str, calib: d
     groups: list[Group] = []
     jobs: dict[str, Job] = {}
 
-    def add(g: Group, scen: list[str], base_group: Group | None = None, reuse: tuple[str, ...] = ()):
+    def add(g: Group, scen: list[str], base_group: Group | None = None, reuse: tuple[str, ...] = (),
+            register: bool = True):
         if extra:
             g.overrides = {**extra, **g.overrides}
         for sc in scen:
@@ -125,11 +126,12 @@ def build_plan(ps: Params, base_cfg: dict, sens_cfg: dict, method: str, calib: d
                 nv = g.n_vehicles if g.n_vehicles is not None else n_auto.get(sc)
                 key, eff = job_key(ps, sc, s, g.overrides, nv)
                 g.jobs[f"{sc}/{s}"] = key
-                if key not in jobs:
+                if register and key not in jobs:
                     jobs[key] = Job(key, sc, s, eff, None if sc == "S0" else nv,
                                     keep_history=(g.kind == "base" and s == 1 and sc in ("S2", "S3")),
                                     phase={"base": 0, "sensitivity": 1, "fleet": 2}[g.kind])
-        groups.append(g)
+        if register:
+            groups.append(g)
 
     def done(g: Group) -> bool:
         return all((runs / f"{k}.json").exists() for k in g.jobs.values())
@@ -141,11 +143,12 @@ def build_plan(ps: Params, base_cfg: dict, sens_cfg: dict, method: str, calib: d
             add(g, scen, base_group, reuse)
             return g
         trial = Group(**{**asdict(g), "jobs": {}})
-        add(trial, scen, base_group, reuse)
-        groups.pop()
+        add(trial, scen, base_group, reuse, register=False)
         if done(trial):
+            trial.jobs = {}
+            trial.overrides = g.overrides
             trial.method = "insertion_tabu"
-            groups.append(trial)
+            add(trial, scen, base_group, reuse)
             return trial
         g.overrides = {**g.overrides, "dispatch_method": "insertion_only"}
         g.method = "insertion_only"
@@ -333,8 +336,8 @@ def _cls(j: Job, ps: Params) -> str:
 
 
 def default_jobs() -> int:
-    """並列の数：論理コアの数 − 1（最低1）。メモリは1プロセス 0.5GB 程度。"""
-    return max(1, (os.cpu_count() or 2) - 1)
+    """並列の数：論理コアの数の半分（ノートPCの 4コア8スレッドなら 4）。メモリは1プロセス 0.5GB 程度。"""
+    return max(1, (os.cpu_count() or 2) // 2)
 
 
 def run(method: str, n_jobs: int, parts: tuple[str, ...], new: bool, seed_limit: int | None,

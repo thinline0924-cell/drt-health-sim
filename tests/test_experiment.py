@@ -72,3 +72,13 @@ def test_insertion_method_uses_finished_tabu_results(tmp_path) -> None:
     g2 = {x.name: x for x in groups2}
     assert g2["time_window_min=30"].method == "insertion_tabu"
     assert g2["time_window_min=5"].method == "insertion_only"
+
+
+def test_insertion_method_does_not_add_tabu_jobs(tmp_path) -> None:
+    """挿入法に切り替えたとき、まだ済んでいないタブーサーチのジョブを計画に入れない。"""
+    ps, groups, jobs = _plan(tmp_path, method="insertion")
+    g = {x.name: x for x in groups}
+    used = {k for x in groups for k in x.jobs.values()}
+    assert set(jobs) == used
+    tabu_tw, _ = E.job_key(ps, "S3", 1, {"time_window_min": 30}, jobs[g["base"].jobs["S3/1"]].n_vehicles)
+    assert tabu_tw not in jobs
