@@ -25,6 +25,7 @@
 - テスト：`uv run pytest`
 - 1回の実行：`uv run python -m drtsim.simulate --scenario S0 --seed 1`
 - 実験：`uv run python -m drtsim.experiment run`（止めても同じコマンドで続きから。見積もりは `estimate`、表と図だけは `figures`）
+- 画面：`uv run python -m drtsim.app`（Windows は start.bat。http://127.0.0.1:8765/）
 - キャリブレーション：`uv run python -m drtsim.calibrate configs/experiments/calibrate.yaml`
 - パラメータ一覧：`uv run python -m drtsim.params --list`
 

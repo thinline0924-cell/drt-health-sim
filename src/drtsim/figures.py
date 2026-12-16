@@ -626,6 +626,29 @@ def fig_s2_s3(items, *, size="paper", caption=""):
     return fig
 
 
+def s2_s3_items(base, ft) -> list[tuple]:
+    """図11の項目（見出し, 単位, S2 の値, S3 の値, 書式[, 空のときの文字]）。"""
+    b2, b3 = base[base["シナリオ"] == "S2"], base[base["シナリオ"] == "S3"]
+    need2 = need3 = np.nan
+    target = float(b3["成立率"].mean())
+    if len(ft):
+        from .results import vehicles_needed
+        need2 = vehicles_needed(ft, target, "S2")
+        need3 = vehicles_needed(ft, target, "S3")
+    items = [
+        ("同じ台数での成立率", f"{int(b3['台数'].iloc[0])}台、%", b2["成立率"].mean() * 100, b3["成立率"].mean() * 100,
+         "{:.1f}%"),
+        ("S3 と同じ成立率に\n必要な台数", f"成立率 {target * 100:.0f}%", need2, need3, "{:.0f}台",
+         "上限まで届かない" if len(ft) else "台数の実験の後"),
+        ("DRTの総走行距離", "km/日", b2["総走行距離（km/日）"].mean(), b3["総走行距離（km/日）"].mean(), "{:,.0f}"),
+        ("住民像Cの\n閉じこもりの割合", "%", b2["閉じこもりの割合_C"].mean() * 100, b3["閉じこもりの割合_C"].mean() * 100,
+         "{:.1f}%"),
+        ("住民像Cの1人あたり\n医療費抑制額", "円/年、係数0.065", b2["1人あたり抑制額_C"].mean(),
+         b3["1人あたり抑制額_C"].mean(), "{:,.0f}"),
+    ]
+    return items
+
+
 def experiment_figures(folder, rs, st, ft, figs, tables) -> list[str]:
     """実験のフォルダに図1〜11と表1を出す。そろっていない図は飛ばす。"""
     import json as _json
@@ -732,24 +755,7 @@ def experiment_figures(folder, rs, st, ft, figs, tables) -> list[str]:
                 save(f, figs / f"fig{num}_tornado_{sc}")
                 made.append(num)
     if len(base) and set(["S2", "S3"]) <= set(base["シナリオ"]):
-        b2, b3 = base[base["シナリオ"] == "S2"], base[base["シナリオ"] == "S3"]
-        need2 = need3 = np.nan
-        target = float(b3["成立率"].mean())
-        if len(ft):
-            from .results import vehicles_needed
-            need2 = vehicles_needed(ft, target, "S2")
-            need3 = vehicles_needed(ft, target, "S3")
-        items = [
-            ("同じ台数での成立率", f"{int(b3['台数'].iloc[0])}台、%", b2["成立率"].mean() * 100, b3["成立率"].mean() * 100,
-             "{:.1f}%"),
-            ("S3 と同じ成立率に\n必要な台数", f"成立率 {target * 100:.0f}%", need2, need3, "{:.0f}台",
-             "上限まで届かない" if len(ft) else "台数の実験の後"),
-            ("DRTの総走行距離", "km/日", b2["総走行距離（km/日）"].mean(), b3["総走行距離（km/日）"].mean(), "{:,.0f}"),
-            ("住民像Cの\n閉じこもりの割合", "%", b2["閉じこもりの割合_C"].mean() * 100, b3["閉じこもりの割合_C"].mean() * 100,
-             "{:.1f}%"),
-            ("住民像Cの1人あたり\n医療費抑制額", "円/年、係数0.065", b2["1人あたり抑制額_C"].mean(),
-             b3["1人あたり抑制額_C"].mean(), "{:,.0f}"),
-        ]
+        items = s2_s3_items(base, ft)
         save(fig_s2_s3(items, caption=f"基本実験の平均（{cap}）。必要な台数は図7の台数の実験から直線で補った値"),
              figs / "fig11_s2_s3")
         made.append("11")

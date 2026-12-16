@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DRT健康シミュレーター</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <button class="round" id="menu-open" aria-label="メニューを開く" aria-expanded="false" aria-controls="drawer">
+      <svg width="16" height="10" viewBox="0 0 16 10" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M0 1h16M0 9h16"/></svg>
+    </button>
+    <div class="brand">
+      <span class="brand-name">DRT健康シミュレーター</span>
+      <span class="brand-sub">過疎地の閉じこもりと医療費の推計</span>
+    </div>
+    <label class="folder">実験
+      <select class="sel" id="folder"></select>
+    </label>
+  </header>
+
+  <nav class="tabs-wrap" aria-label="画面の切り替え">
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" data-tab="town">町と住民</button>
+      <button class="tab" role="tab" data-tab="run">シナリオ実行</button>
+      <button class="tab" role="tab" data-tab="results">結果</button>
+      <button class="tab" role="tab" data-tab="sens">感度分析</button>
+      <button class="tab" role="tab" data-tab="export">図の書き出し</button>
+      <button class="tab" role="tab" data-tab="params">設定値</button>
+    </div>
+  </nav>
+
+  <main class="main">
+    <!-- 結果 -->
+    <section class="view" id="view-results" hidden>
+      <div class="filters">
+        <label class="fl">主に見るシナリオ
+          <select class="sel" id="f-sc">
+            <option value="S3">S3 補完型</option>
+            <option value="S2">S2 フィーダー型</option>
+            <option value="S1">S1 DRT全面</option>
+          </select>
+        </label>
+        <label class="fl">住民像
+          <select class="sel" id="f-persona">
+            <option value="">全員</option>
+            <option value="A">A 車を運転する</option>
+            <option value="B">B バス停まで歩ける</option>
+            <option value="C">C バス停まで歩けない</option>
+            <option value="D">D 家族が送迎する</option>
+          </select>
+        </label>
+        <label class="fl">医療費の係数
+          <select class="sel" id="f-coef">
+            <option value="0.065">基本 0.065 円／歩</option>
+            <option value="0.072">基本 0.072 円／歩</option>
+            <option value="0.0015">下限 0.0015 円／歩</option>
+            <option value="0.0044">下限 0.0044 円／歩</option>
+          </select>
+        </label>
+        <label class="fl">ばらつきの表示
+          <select class="sel" id="f-ci">
+            <option value="1">町の95%の幅を出す</option>
+            <option value="0">出さない</option>
+          </select>
+        </label>
+      </div>
+      <div id="results-body"></div>
+    </section>
+
+    <!-- 図の書き出し -->
+    <section class="view" id="view-export" hidden>
+      <div class="export">
+        <aside class="figlist" aria-label="図を選ぶ">
+          <span class="cap">図を選ぶ</span>
+          <div id="figlist"></div>
+        </aside>
+        <div class="preview-col">
+          <h1 class="h1" id="fig-title"></h1>
+          <div class="frame" id="frame">
+            <img id="fig-img" alt="">
+            <div class="busy" id="fig-busy" hidden>描いています…</div>
+          </div>
+          <p class="note" id="fig-note"></p>
+        </div>
+        <aside class="opts">
+          <label class="fl">大きさ
+            <select class="sel" id="o-size">
+              <option value="slide_full">スライド全面（16:9）</option>
+              <option value="slide_half">スライドの半分</option>
+              <option value="paper">論文（A4の幅）</option>
+            </select>
+          </label>
+          <label class="fl">形式
+            <select class="sel" id="o-fmt">
+              <option value="png">PNG（画像）</option>
+              <option value="svg">SVG（拡大しても粗くならない）</option>
+              <option value="pdf">PDF</option>
+            </select>
+          </label>
+          <a class="btn primary" id="o-save" href="#">保存する</a>
+          <button class="btn" id="o-copy">コピーしてスライドに貼る</button>
+          <p class="note" id="o-msg" role="status"></p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- まだの画面 -->
+    <section class="view" id="view-later" hidden>
+      <div class="later">
+        <span class="later-title" id="later-title"></span>
+        <span class="note">この画面は次の段階で作ります。</span>
+        <button class="btn" data-go="results">結果にもどる</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" hidden aria-label="メニュー">
+  <button class="round" id="menu-close" aria-label="メニューを閉じる">
+    <svg width="12" height="12" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M1 1l10 10M11 1L1 11"/></svg>
+  </button>
+  <button class="dlink" data-go="run">新しい実験</button>
+  <button class="dlink" data-go="run">計算を続ける</button>
+  <button class="dlink" id="open-folder">結果のフォルダを開く</button>
+  <button class="dlink" data-go="export">図の書き出し</button>
+  <div class="grow"></div>
+  <span class="note" id="engine">計算エンジンにつながっています</span>
+</aside>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
