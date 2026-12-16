@@ -34,8 +34,8 @@ def test_s0_key_ignores_drt_and_health(tmp_path) -> None:
 def test_health_rows_reuse_base_runs(tmp_path) -> None:
     ps, groups, jobs = _plan(tmp_path)
     g = {x.name: x for x in groups}
-    assert g["steps_out=5865"].jobs == g["base10"].jobs
-    assert g["access_baseline=mean_s0_bus"].jobs == g["base10"].jobs
+    assert g["steps_out=5,865歩"].jobs == g["base10"].jobs
+    assert g["access_baseline=徒歩の平均を引く"].jobs == g["base10"].jobs
 
 
 def test_only_rows_reuse_base_for_other_scenarios(tmp_path) -> None:
