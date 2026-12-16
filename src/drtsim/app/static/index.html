@@ -109,13 +109,102 @@
       </div>
     </section>
 
-    <!-- まだの画面 -->
-    <section class="view" id="view-later" hidden>
-      <div class="later">
-        <span class="later-title" id="later-title"></span>
-        <span class="note">この画面は次の段階で作ります。</span>
-        <button class="btn" data-go="results">結果にもどる</button>
+    <!-- 町と住民 -->
+    <section class="view" id="view-town" hidden>
+      <div class="cols">
+        <section class="col wide">
+          <div class="h2row"><h2 class="h2">仮想の町</h2><button class="link" data-fig="fig1_region">図1として書き出す</button></div>
+          <div class="frame map"><img id="town-map" alt="仮想の町の地図（master_seed=1）"></div>
+          <p class="note">master_seed=1 の町。丸の大きさは集落の高齢者の数。町の作り方（乱数）を変えると、集落の位置と人の住み方が変わります。</p>
+        </section>
+        <section class="col">
+          <div class="facts" id="town-facts"></div>
+
+        </section>
       </div>
+      <section class="col">
+        <h2 class="h2">住民像の人数</h2>
+        <div class="t-wrap" id="town-personas"></div>
+        <p class="note">65歳以上の住民。DRTの対象は、車がなく（家族の送迎もなく）枝道が歩ける距離より長い人。</p>
+      </section>
+      <section class="col">
+        <div class="h2row"><h2 class="h2">住民像ごとの代表の4人</h2><button class="link" data-fig="fig9_representatives">図9として書き出す</button></div>
+        <div class="t-wrap" id="town-reps"></div>
+        <p class="note">4週間（28日）のうち中心部へ行けた日数。代表は master_seed=1 の町から、決まった手順で1人ずつ選んでいます。</p>
+      </section>
+    </section>
+
+    <!-- シナリオ実行 -->
+    <section class="view" id="view-run" hidden>
+      <div class="cols">
+        <section class="col">
+          <h2 class="h2">まとめて回す実験</h2>
+          <div class="parts" id="run-parts"></div>
+          <p class="status" id="run-status" role="status"></p>
+          <div class="filters two">
+            <label class="fl">回す部分
+              <select class="sel" id="r-parts">
+                <option value="all">すべて（基本・感度分析・台数）</option>
+                <option value="base">基本の実験だけ</option>
+                <option value="sensitivity">感度分析だけ</option>
+                <option value="fleet">台数の実験だけ</option>
+              </select>
+            </label>
+            <label class="fl">配車の方法
+              <select class="sel" id="r-method">
+                <option value="tabu">挿入法＋タブー探索</option>
+                <option value="insertion">挿入法のみ（速い）</option>
+              </select>
+            </label>
+            <label class="fl">並列の数
+              <select class="sel" id="r-jobs"></select>
+            </label>
+          </div>
+          <label class="check"><input type="checkbox" id="r-new">新しいフォルダで最初から回す</label>
+          <div class="row-btns">
+            <button class="btn primary" id="r-start">計算を始める（続きから）</button>
+            <button class="btn" id="r-stop">止める</button>
+            <button class="btn" id="r-estimate">時間を見積もる</button>
+          </div>
+          <p class="note">止めても、もう一度「計算を始める」を押すと続きから回ります。黒い窓を閉じると計算も止まります。</p>
+        </section>
+        <section class="col wide">
+          <h2 class="h2">計算の記録</h2>
+          <pre class="log" id="run-log">まだ計算を始めていません。</pre>
+          <div class="h2row"><h2 class="h2">表と図</h2></div>
+          <p class="note" id="run-summary"></p>
+          <div class="row-btns"><button class="btn" id="r-figures">表と図を作り直す</button></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- 感度分析 -->
+    <section class="view" id="view-sens" hidden>
+      <div class="filters">
+        <label class="fl">シナリオ
+          <select class="sel" id="s-sc"><option value="S3">S3 補完型 − S0</option><option value="S2">S2 フィーダー型 − S0</option></select>
+        </label>
+        <label class="fl">見る指標
+          <select class="sel" id="s-metric">
+            <option value="sv">町全体の医療費抑制額</option>
+            <option value="ci">閉じこもりの割合の変化</option>
+          </select>
+        </label>
+        <label class="fl">並び
+          <select class="sel" id="s-order"><option value="swing">振れ幅の大きい順</option><option value="spec">設定の順</option></select>
+        </label>
+      </div>
+      <div id="sens-body"></div>
+    </section>
+
+    <!-- 設定値 -->
+    <section class="view" id="view-params" hidden>
+      <div class="filters">
+        <label class="fl">分類<select class="sel" id="p-sec"></select></label>
+        <label class="fl">状態<select class="sel" id="p-status"></select></label>
+        <label class="fl">さがす<input class="sel input" id="p-q" type="search" placeholder="名前や出典の言葉"></label>
+      </div>
+      <div id="params-body"></div>
     </section>
   </main>
 </div>

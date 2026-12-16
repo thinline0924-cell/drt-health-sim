@@ -13,6 +13,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, quote, urlparse
 
 from . import data as D
+from .runner import RUNNER
 
 STATIC = Path(__file__).resolve().parent / "static"
 
@@ -35,7 +36,7 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def _json(self, obj, status: int = 200):
-        self._send(json.dumps(obj, ensure_ascii=False, allow_nan=False).encode("utf-8"),
+        self._send(json.dumps(obj, ensure_ascii=False, allow_nan=False, default=str).encode("utf-8"),
                    "application/json; charset=utf-8", status)
 
     # ---------------------------------------------------------------- GET
@@ -51,6 +52,16 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(D.folders())
             if u.path == "/api/results":
                 return self._json(D.results(D.folder_path(q.get("folder"))))
+            if u.path == "/api/progress":
+                return self._json(D.progress(D.folder_path(q.get("folder"))))
+            if u.path == "/api/town":
+                return self._json(D.town(D.folder_path(q.get("folder"))))
+            if u.path == "/api/sensitivity":
+                return self._json(D.sensitivity(D.folder_path(q.get("folder"))))
+            if u.path == "/api/params":
+                return self._json(D.params())
+            if u.path == "/api/job":
+                return self._json(RUNNER.status())
             if u.path == "/api/figures":
                 return self._json(D.figure_list(D.folder_path(q.get("folder"))))
             if u.path == "/api/figure":
@@ -77,6 +88,16 @@ class Handler(BaseHTTPRequestHandler):
                 if os.name == "nt":
                     os.startfile(p)  # type: ignore[attr-defined]  # エクスプローラーで開く
                 return self._json({"ok": True, "path": str(p)})
+            if u.path == "/api/job/start":
+                n = int(self.headers.get("Content-Length") or 0)
+                b = json.loads(self.rfile.read(n) or b"{}") if n else {}
+                folder = D.folder_path(b["folder"]).name if b.get("folder") else ""
+                return self._json(RUNNER.start(str(b.get("what", "")), parts=str(b.get("parts", "all")),
+                                               method=str(b.get("method", "tabu")), jobs=int(b.get("jobs", 2)),
+                                               new=bool(b.get("new")),
+                                               folder=str(D.OUTPUTS / folder) if folder else ""))
+            if u.path == "/api/job/stop":
+                return self._json(RUNNER.stop())
             self._json({"error": "見つかりません"}, 404)
         except ValueError as e:
             self._json({"error": str(e)}, 400)

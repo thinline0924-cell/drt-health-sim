@@ -191,3 +191,92 @@ def _draw(folder: Path, key: str, size: str):
         return F.fig_s2_s3(F.s2_s3_items(base, ft), size=size,
                            caption=f"基本実験の平均（master_seed {seeds[0]}〜{seeds[-1]}）。必要な台数は図7の台数の実験から直線で補った値")
     raise ValueError("この図は描き直せません")
+
+
+# ------------------------------------------------------------------ 進み具合
+
+KIND_NAMES = {"base": "基本の実験", "sensitivity": "感度分析", "fleet": "台数の実験"}
+
+
+def progress(folder: Path) -> dict:
+    """部分ごとの済み／全部の件数と、最後に結果を保存した時刻。"""
+    st = folder / "state.json"
+    if not st.exists():
+        return {"parts": [], "done": 0, "total": 0, "last_saved": None}
+    s = json.loads(st.read_text(encoding="utf-8"))
+    runs = folder / "runs"
+    seen: set[str] = set()
+    parts = []
+    for kind in ("base", "sensitivity", "fleet"):
+        keys = {k for g in s.get("groups", []) if g.get("kind") == kind for k in g.get("jobs", {}).values()} - seen
+        seen |= keys
+        if keys:
+            done = sum(1 for k in keys if (runs / f"{k}.json").exists())
+            parts.append({"kind": kind, "name": KIND_NAMES[kind], "done": done, "total": len(keys)})
+    last = max((p.stat().st_mtime for p in runs.glob("*.json")), default=None) if runs.exists() else None
+    summ = folder / "run_summary.csv"
+    return {"parts": parts, "done": sum(p["done"] for p in parts), "total": sum(p["total"] for p in parts),
+            "last_saved": last, "summary_time": summ.stat().st_mtime if summ.exists() else None,
+            "method": s.get("method", "")}
+
+
+# ------------------------------------------------------------------ 町と住民
+
+def _records(p: Path) -> list[dict]:
+    if not p.exists():
+        return []
+    t = pd.read_csv(p, encoding="utf-8-sig")
+    return [{k: (_num(v) if isinstance(v, float) else v) for k, v in r.items()} for r in t.to_dict("records")]
+
+
+def town(folder: Path) -> dict:
+    from ..params import load_params
+    ps = load_params()
+    facts = [("人口", f"{int(ps.get('population_total')):,}人"), ("集落", f"{int(ps.get('n_settlements'))}か所"),
+             ("面積", f"{ps.get('area_km2'):,.0f}km²"), ("シミュレーションの日数", f"{int(ps.get('n_days'))}日")]
+    return {"facts": [{"label": a, "value": b} for a, b in facts],
+            "personas": _records(folder / "tables" / "table1_personas.csv"),
+            "reps": _records(folder / "tables" / "representatives.csv")}
+
+
+# ------------------------------------------------------------------ 感度分析
+
+def sensitivity(folder: Path) -> dict:
+    from ..figures import PARAM_LABELS
+    from ..results import sensitivity_table
+    rs = load_rs(folder)
+    st = sensitivity_table(rs) if len(rs) else pd.DataFrame()
+    rows = [] if st.empty else [{k: (_num(v) if isinstance(v, float) else v) for k, v in r.items()}
+                                for r in st.to_dict("records")]
+    for r in rows:
+        r["名前"] = PARAM_LABELS.get(r.get("パラメータ"), r.get("パラメータ") or "")
+    part = next((p for p in progress(folder)["parts"] if p["kind"] == "sensitivity"), None)
+    return {"rows": rows, "progress": part}
+
+
+# ------------------------------------------------------------------ 設定値
+
+SECTION_NAMES = {"run": "実行の条件", "region": "仮想の町", "population": "住民", "demand": "外出の希望",
+                 "fixed_route": "路線バス", "drt": "DRT", "calibration": "キャリブレーション",
+                 "health": "歩数と医療費", "validation": "検証"}
+STATUS_NAMES = {"adopted": "出典の値", "provisional": "暫定", "assumed": "仮定", "calibrated": "キャリブレーション",
+                "tbd": "未定"}
+
+
+def params() -> dict:
+    import yaml
+    raw = yaml.safe_load((ROOT / "configs" / "params.yaml").read_text(encoding="utf-8"))
+    sections = []
+    for sec, items in raw.items():
+        if sec == "meta" or not isinstance(items, dict):
+            continue
+        rows = []
+        for key, it in items.items():
+            if not isinstance(it, dict) or "value" not in it:
+                continue
+            rows.append({"key": key, "value": it.get("value"), "unit": it.get("unit") or "",
+                         "source": it.get("source") or "", "status": it.get("status") or "",
+                         "range": it.get("range")})
+        sections.append({"key": sec, "name": SECTION_NAMES.get(sec, sec), "items": rows})
+    return {"version": str((raw.get("meta") or {}).get("version", "")), "sections": sections,
+            "status_names": STATUS_NAMES}

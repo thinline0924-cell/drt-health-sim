@@ -16,7 +16,7 @@ def outputs(tmp_path, monkeypatch):
     d = tmp_path / "20261216_022104_experiment"
     (d / "runs").mkdir(parents=True)
     (d / "tables").mkdir()
-    state = {"params": "x", "method": "tabu", "groups": [{"name": "base", "jobs": {"S0/1": "k1", "S3/1": "k2"}}]}
+    state = {"params": "x", "method": "tabu", "groups": [{"name": "base", "kind": "base", "jobs": {"S0/1": "k1", "S3/1": "k2"}}]}
     (d / "state.json").write_text(json.dumps(state), encoding="utf-8")
     (d / "runs" / "k1.json").write_text("{}", encoding="utf-8")
     pd.DataFrame([
@@ -63,3 +63,30 @@ def test_server_answers_json_and_static(outputs):
         assert e.value.code == 404
     finally:
         srv.shutdown()
+
+
+def test_progress_by_part(outputs):
+    pr = D.progress(outputs)
+    assert pr["parts"] == [{"kind": "base", "name": "基本の実験", "done": 1, "total": 2}]
+    assert (pr["done"], pr["total"]) == (1, 2)
+
+
+def test_params_sections_have_items():
+    p = D.params()
+    names = [s["name"] for s in p["sections"]]
+    assert "DRT" in names and "歩数と医療費" in names
+    n_days = next(it for s in p["sections"] for it in s["items"] if it["key"] == "n_days")
+    assert n_days["value"] == 28 and n_days["status"] == "adopted"
+
+
+def test_sensitivity_without_summary_is_empty(outputs):
+    assert D.sensitivity(outputs)["rows"] == []
+
+
+def test_runner_rejects_unknown_job():
+    from drtsim.app.runner import Runner
+    r = Runner()
+    with pytest.raises(ValueError):
+        r.start("rm")
+    st = r.status()
+    assert st["running"] is False and st["lines"] == []

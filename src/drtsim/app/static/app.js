@@ -5,7 +5,7 @@ const $ = (s) => document.querySelector(s);
 const SC_NAME = { S0: "S0 現状", S1: "S1 全面", S2: "S2 フィーダー", S3: "S3 補完" };
 const SC_LONG = { S1: "S1 DRT全面", S2: "S2 フィーダー", S3: "S3 補完型" };
 const TAB_NAME = { town: "町と住民", run: "シナリオ実行", results: "結果", sens: "感度分析", export: "図の書き出し", params: "設定値" };
-const READY = new Set(["results", "export"]);
+const VIEWS = ["town", "run", "results", "sens", "export", "params"];
 
 const state = { folder: "", results: null, figs: [], fig: "fig6_town_saving" };
 
@@ -46,12 +46,14 @@ const q = (o) => new URLSearchParams(o).toString();
 function showTab(name) {
   if (!TAB_NAME[name]) name = "results";
   document.querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
-  $("#view-results").hidden = name !== "results";
-  $("#view-export").hidden = name !== "export";
-  $("#view-later").hidden = READY.has(name);
-  $("#later-title").textContent = TAB_NAME[name];
+  VIEWS.forEach((v) => { $("#view-" + v).hidden = v !== name; });
+  state.tab = name;
   if (location.hash !== "#" + name) history.replaceState(null, "", "#" + name);
   if (name === "export") loadFigures();
+  if (name === "town") loadTown();
+  if (name === "run") pollRun();
+  if (name === "sens") loadSens();
+  if (name === "params") loadParams();
 }
 function menu(open) {
   $("#drawer").hidden = !open;
@@ -63,6 +65,8 @@ document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () 
 document.addEventListener("click", (e) => {
   const go = e.target.closest("[data-go]");
   if (go) { menu(false); showTab(go.dataset.go); }
+  const fg = e.target.closest("[data-fig]");
+  if (fg) { state.fig = fg.dataset.fig; showTab("export"); }
 });
 $("#menu-open").addEventListener("click", () => menu(true));
 $("#menu-close").addEventListener("click", () => menu(false));
@@ -88,8 +92,9 @@ async function loadFolders() {
 $("#folder").addEventListener("change", () => {
   state.folder = $("#folder").value;
   state.figs = [];
+  state.town = state.sens = null;
   loadResults();
-  if (!$("#view-export").hidden) loadFigures();
+  showTab(state.tab);
 });
 
 // ------------------------------------------------------------------ 結果
@@ -217,7 +222,6 @@ function renderResults() {
   $("#results-body").innerHTML = html;
   $("#t-csv").addEventListener("click", () => saveTable(rows, sc, p));
   $("#t-copy").addEventListener("click", () => copyTable(rows));
-  document.querySelectorAll("[data-fig]").forEach((b) => b.addEventListener("click", () => { state.fig = b.dataset.fig; showTab("export"); }));
 }
 
 function nice(x) {
@@ -314,7 +318,228 @@ $("#o-copy").addEventListener("click", async () => {
   }
 });
 
+// ------------------------------------------------------------------ 町と住民
+const P_LABEL = { A: "A 車を運転する", B: "B バス停まで歩ける", C: "C バス停まで歩けない", D: "D 家族が送迎する" };
+const CAR = { self_drive: "自分で運転", family: "家族の送迎", none: "なし" };
+const REASON = {
+  too_far: "バス停が遠くて歩けない", no_feeder: "フィーダーが取れない", no_drt: "DRTが取れない",
+  cannot_book: "予約ができない", no_return: "帰りの便がない", no_return_drt: "帰りのDRTがない",
+  no_feeder_time: "乗り継ぎに間に合わない",
+};
+const reasonText = (r) => (r ? String(r).split("、").map((x) => {
+  const [k, n] = x.split("×");
+  return `${REASON[k] || k}${n ? ` ${n}回` : ""}`;
+}).join("、") : "");
+
+async function loadTown() {
+  $("#town-map").src = "/api/figure?" + q({ folder: state.folder, key: "fig1_region", size: "slide_half", fmt: "png" });
+  if (state.town) return;
+  try {
+    state.town = await api("/api/town?" + q({ folder: state.folder }));
+  } catch (e) {
+    $("#town-personas").innerHTML = `<p class="note">${esc(e.message)}</p>`;
+    return;
+  }
+  const T = state.town;
+  const tot = T.personas.find((r) => r.persona === "計");
+  const facts = tot ? [...T.facts, { label: "65歳以上", value: F.int(tot["計"]) + "人" },
+    { label: "DRTの対象", value: F.int((tot["DRTの対象（予約できる）"] || 0) + (tot["DRTの対象（予約できない）"] || 0)) + "人" }] : T.facts;
+  $("#town-facts").innerHTML = facts.map((f) => `<div class="fact"><span class="note">${esc(f.label)}</span><b>${esc(f.value)}</b></div>`).join("");
+  if (T.personas.length) {
+    const head = `<tr><th scope="col" style="text-align:left">住民像</th><th scope="col">65〜74歳</th><th scope="col">75歳以上</th><th scope="col">計</th><th scope="col">割合</th><th scope="col">DRTの対象</th></tr>`;
+    const body = T.personas.map((r) => {
+      const tot = r.persona === "計";
+      const drt = (r["DRTの対象（予約できる）"] || 0) + (r["DRTの対象（予約できない）"] || 0);
+      return `<tr${tot ? ' class="hl"' : ""}><th scope="row"${tot ? ' style="font-weight:700"' : ""}>${esc(P_LABEL[r.persona] || r.persona)}</th>
+        <td>${F.int(r["前期（65〜74歳）"])}</td><td>${F.int(r["後期（75歳以上）"])}</td><td>${F.int(r["計"])}</td>
+        <td>${F.pct1(r["割合"])}</td><td>${drt ? F.int(drt) + "人" : "—"}${drt ? `<span class="ci">うち予約できない ${F.int(r["DRTの対象（予約できない）"])}人</span>` : ""}</td></tr>`;
+    }).join("");
+    $("#town-personas").innerHTML = `<table class="t"><thead>${head}</thead><tbody>${body}</tbody></table>`;
+  } else {
+    $("#town-personas").innerHTML = `<p class="note">表1がまだできていません。「シナリオ実行」の「表と図を作り直す」で作れます。</p>`;
+  }
+  if (T.reps.length) {
+    const scs = ["S0", "S1", "S2", "S3"];
+    const head = `<tr><th scope="col" style="text-align:left;width:22%">住民像</th><th scope="col">年齢</th><th scope="col">中心部まで</th><th scope="col">枝道／歩ける距離</th><th scope="col">車</th>${scs.map((s) => `<th scope="col">${SC_NAME[s]}</th>`).join("")}</tr>`;
+    const body = T.reps.map((r) => `<tr><th scope="row"><b>${esc(P_LABEL[r["住民像"]] || r["住民像"])}</b><span class="ci">住民ID ${r["住民ID"]}</span></th>
+      <td>${esc(String(r["年齢階級"]).replace("以上", "歳以上").replace(/〜(\d+)$/, "〜$1歳"))}</td><td>${nf(1).format(r["中心部までの道路距離（km）"])}km</td>
+      <td>${F.int(r["枝道の長さ（m）"])}m／${F.int(r["歩ける距離（m）"])}m</td><td>${CAR[r["車の利用"]] || esc(r["車の利用"])}</td>
+      ${scs.map((s) => `<td><b>${F.int(r["中心部への外出日数 " + s])}日</b><span class="ci">${esc(reasonText(r["行けなかった理由 " + s]))}</span></td>`).join("")}</tr>`).join("");
+    $("#town-reps").innerHTML = `<table class="t"><thead>${head}</thead><tbody>${body}</tbody></table>`;
+  } else {
+    $("#town-reps").innerHTML = `<p class="note">代表の4人の表がまだできていません。</p>`;
+  }
+}
+
+// ------------------------------------------------------------------ シナリオ実行
+let runTimer = null;
+const ago = (t) => {
+  const m = Math.round((Date.now() / 1000 - t) / 60);
+  return m < 1 ? "1分以内" : m < 60 ? `${m}分前` : `${Math.floor(m / 60)}時間${m % 60}分前`;
+};
+const clock = (t) => { const d = new Date(t * 1000); return `${d.getMonth() + 1}月${d.getDate()}日 ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
+const dur = (s) => { const m = Math.floor(s / 60); return m < 60 ? `${m}分${Math.floor(s % 60)}秒` : `${Math.floor(m / 60)}時間${m % 60}分`; };
+
+async function pollRun() {
+  clearTimeout(runTimer);
+  let job, pr;
+  try {
+    [job, pr] = await Promise.all([api("/api/job"), api("/api/progress?" + q({ folder: state.folder }))]);
+  } catch (e) {
+    $("#run-status").textContent = e.message;
+    return;
+  }
+  const sel = $("#r-jobs");
+  if (!sel.options.length) {
+    for (let n = 1; n <= job.cpu; n++) sel.add(new Option(n === Math.max(1, Math.floor(job.cpu / 2)) ? `${n}（おすすめ）` : String(n), n));
+    sel.value = String(Math.max(1, Math.floor(job.cpu / 2)));
+  }
+  $("#run-parts").innerHTML = pr.parts.map((p) => `<div class="part"><div class="part-top"><b>${p.name}</b><span>${F.int(p.done)} / ${F.int(p.total)} 件</span></div>
+    <div class="meter"><i style="width:${p.total ? (p.done / p.total) * 100 : 0}%"></i></div></div>`).join("")
+    || `<p class="note">この実験のフォルダには、まだ計算の予定がありません。</p>`;
+  const st = $("#run-status");
+  st.classList.toggle("on", job.running);
+  const recent = pr.last_saved && Date.now() / 1000 - pr.last_saved < 600;
+  state.otherRunning = !job.running && recent && pr.done < pr.total;
+  if (job.running) st.textContent = `${job.what_name}の最中（${dur(Date.now() / 1000 - job.started)}）`;
+  else if (pr.total && pr.done >= pr.total) st.textContent = "この実験はすべて済んでいます";
+  else if (recent) st.textContent = `別の窓で計算が動いているようです（最後の保存 ${ago(pr.last_saved)}）`;
+  else st.textContent = job.what && job.code != null ? `${job.what_name}が終わりました${job.code ? "（途中で止まりました）" : ""}` : "止まっています";
+  ["#r-start", "#r-estimate", "#r-figures"].forEach((b) => { $(b).disabled = job.running; });
+  $("#r-stop").disabled = !job.running;
+  if (job.lines.length) $("#run-log").textContent = job.lines.join("\n");
+  $("#run-summary").textContent = pr.summary_time
+    ? `表と図を最後に作ったのは ${clock(pr.summary_time)}。${pr.last_saved > pr.summary_time ? "そのあと計算が進んでいるので、作り直すと新しい結果が入ります。" : ""}`
+    : "まだ表と図を作っていません。";
+  if (state.wasRunning && !job.running) { state.figs = []; state.town = state.sens = null; loadResults(); loadFolders().catch(() => {}); }
+  state.wasRunning = job.running;
+  if (state.tab === "run" || job.running) runTimer = setTimeout(pollRun, 3000);
+}
+async function startJob(what) {
+  try {
+    const r = await fetch("/api/job/start", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ what, parts: $("#r-parts").value, method: $("#r-method").value, jobs: Number($("#r-jobs").value),
+        new: $("#r-new").checked, folder: what === "figures" ? state.folder : "" }),
+    });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error);
+  } catch (e) {
+    $("#run-status").textContent = e.message;
+    return;
+  }
+  pollRun();
+}
+$("#r-start").addEventListener("click", () => {
+  if (state.otherRunning && !confirm("別の窓で計算が動いているようです。同時に回すと同じ計算を二重にします。それでも始めますか？")) return;
+  startJob("run");
+});
+$("#r-estimate").addEventListener("click", () => startJob("estimate"));
+$("#r-figures").addEventListener("click", () => startJob("figures"));
+$("#r-stop").addEventListener("click", async () => { await fetch("/api/job/stop", { method: "POST" }); pollRun(); });
+
+// ------------------------------------------------------------------ 感度分析
+const S_COLORS = ["#6F8FCF", "#D2602C"];
+async function loadSens() {
+  if (!state.sens) {
+    $("#sens-body").innerHTML = `<p class="note">読み込んでいます…</p>`;
+    try { state.sens = await api("/api/sensitivity?" + q({ folder: state.folder })); } catch (e) {
+      $("#sens-body").innerHTML = `<p class="note">${esc(e.message)}</p>`; return;
+    }
+  }
+  renderSens();
+}
+["#s-sc", "#s-metric", "#s-order"].forEach((s) => $(s).addEventListener("change", renderSens));
+function renderSens() {
+  const S = state.sens, sc = $("#s-sc").value, m = $("#s-metric").value;
+  const key = m === "sv" ? "町全体の医療費抑制額（万円/年）" : "閉じこもりの割合の変化（ポイント）";
+  const fmt = m === "sv" ? (v) => nf(0).format(v) + "万円" : (v) => (v > 0 ? "+" : "") + nf(2).format(v) + "pt";
+  const dfmt = m === "sv" ? (v) => (v > 0 ? "+" : v < 0 ? "−" : "±") + nf(0).format(Math.abs(v)) : (v) => (v > 0 ? "+" : v < 0 ? "−" : "±") + nf(2).format(Math.abs(v));
+  const rows = S.rows.filter((r) => r["シナリオ"] === sc);
+  const base = rows.find((r) => r["設定"] === "base10");
+  const p = S.progress;
+  if (!base) {
+    $("#sens-body").innerHTML = `<div class="empty"><span class="h2">感度分析の結果はまだありません</span>
+      <span class="note">${p ? `感度分析は ${F.int(p.done)} / ${F.int(p.total)} 件まで済んでいます。` : ""}計算が進んだら「シナリオ実行」の「表と図を作り直す」を押すと、ここに出ます。</span>
+      <button class="btn" data-go="run">シナリオ実行へ</button></div>`;
+    return;
+  }
+  const groups = [];
+  rows.filter((r) => r["設定"] !== "base10").forEach((r) => {
+    let g = groups.find((x) => x.param === r["パラメータ"]);
+    if (!g) groups.push((g = { param: r["パラメータ"], name: r["名前"], vals: [] }));
+    g.vals.push({ label: r["値"], v: r[key], d: r[key] - base[key], meth: r["配車"], n: r["回数"] });
+  });
+  if ($("#s-order").value === "swing") groups.sort((a, b) => Math.max(...b.vals.map((x) => Math.abs(x.d || 0))) - Math.max(...a.vals.map((x) => Math.abs(x.d || 0))));
+  const span = Math.max(1e-9, ...groups.flatMap((g) => g.vals.map((x) => Math.abs(x.d || 0))));
+  const W = (d) => (Math.abs(d) / span) * 50;
+  const body = groups.map((g) => `<div class="srow"><span class="sname">${esc(g.name)}</span><div class="svals">${g.vals.map((x, j) => {
+    const left = x.d < 0 ? 50 - W(x.d) : 50;
+    const bar = x.v == null ? "" : `<i class="b" style="left:${left}%;width:${W(x.d)}%;background:${S_COLORS[g.vals.length > 1 ? j : 1]}"></i>`;
+    return `<div class="sv"><span class="lab">${esc(x.label)}</span><div class="strack"><i class="mid"></i>${bar}</div>
+      <span class="num">${x.v == null ? "—" : fmt(x.v)}<small>${x.v == null ? "" : dfmt(x.d)}</small></span></div>`;
+  }).join("")}</div></div>`).join("");
+  const done = p ? `感度分析は ${F.int(p.done)} / ${F.int(p.total)} 件まで済んだ時点の結果です。` : "";
+  $("#sens-body").innerHTML = `<div class="kpis">
+      <div class="kpi"><span class="k-label">基本の値（${sc} − S0、seed 1〜${F.int(base["回数"])}）</span>
+        <span class="k-val">${m === "sv" ? nf(0).format(base[key]) + '<span class="k-unit">万円</span>' : (base[key] > 0 ? "+" : "") + nf(2).format(base[key]) + '<span class="k-unit">ポイント</span>'}</span>
+        <span class="k-sub">${m === "sv" ? "町全体の医療費抑制額（年、係数0.065）" : "閉じこもりの割合の変化"}</span></div>
+    </div>
+    <section class="col">
+      <div class="h2row"><h2 class="h2">設定を変えたときのずれ</h2><button class="link" data-fig="${sc === "S3" ? "fig8_tornado_S3" : "fig8b_tornado_S2"}">${sc === "S3" ? "図8" : "図8b"}として書き出す</button></div>
+      <div class="legend"><span><i style="background:${S_COLORS[0]}"></i>下限側の値</span><span><i style="background:${S_COLORS[1]}"></i>上限側の値</span><span>縦の線が基本の値。右の数字は基本からのずれ</span></div>
+      <div class="sens">${body}</div>
+      <p class="note">${done}</p>
+    </section>`;
+}
+
+// ------------------------------------------------------------------ 設定値
+async function loadParams() {
+  if (!state.params) {
+    try { state.params = await api("/api/params"); } catch (e) { $("#params-body").innerHTML = `<p class="note">${esc(e.message)}</p>`; return; }
+    const P = state.params;
+    $("#p-sec").innerHTML = `<option value="">すべて</option>` + P.sections.map((s) => `<option value="${s.key}">${esc(s.name)}</option>`).join("");
+    $("#p-status").innerHTML = `<option value="">すべて</option>` + Object.entries(P.status_names).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join("");
+  }
+  renderParams();
+}
+["#p-sec", "#p-status"].forEach((s) => $(s).addEventListener("change", renderParams));
+$("#p-q").addEventListener("input", renderParams);
+const UNIT = { ratio: "", count: "", clock: "", none: "", option: "", min: "分", "step/day": "歩/日", m: "m", km: "km", iteration: "回",
+  "yen/step/day": "円/歩", "s/person": "秒/人", person: "人", "km/h": "km/h", day: "日", vehicle: "台", "trip/direction/day": "便/日（片道）",
+  "step/min": "歩/分", s: "秒", "request/vehicle/day": "件/台/日", percentage_point: "ポイント", "m/s": "m/秒", km2: "km²" };
+function compact(v) {
+  if (v == null) return "—";
+  if (Array.isArray(v)) return v.map(compact).join("、");
+  if (typeof v === "object") return Object.entries(v).map(([k, x]) => `${k}：${typeof x === "object" && x ? "（" + compact(x) + "）" : x}`).join("、");
+  return String(v);
+}
+function showValue(v, unit) {
+  if (v == null) return "—";
+  if (typeof v === "object") return `<span class="obj">${esc(compact(v))}</span>`;
+  const u = UNIT[unit] ?? unit;
+  return esc(typeof v === "number" ? nf(Number.isInteger(v) ? 0 : Math.min(4, (String(v).split(".")[1] || "").length)).format(v) : v) + (u ? ` <span class="note">${esc(u)}</span>` : "");
+}
+function renderParams() {
+  const P = state.params; if (!P) return;
+  const sec = $("#p-sec").value, stt = $("#p-status").value, word = $("#p-q").value.trim().toLowerCase();
+  const html = P.sections.filter((s) => !sec || s.key === sec).map((s) => {
+    const items = s.items.filter((it) => (!stt || it.status === stt) && (!word || (it.key + it.source).toLowerCase().includes(word)));
+    if (!items.length) return "";
+    const body = items.map((it) => `<tr><th scope="row"><span class="key">${esc(it.key)}</span></th>
+      <td class="v">${showValue(it.value, it.unit)}</td>
+      <td><span class="chip ${it.status}">${esc(P.status_names[it.status] || it.status)}</span></td>
+      <td class="src">${esc(it.source)}${it.range ? `<br>感度分析の範囲：${esc(Array.isArray(it.range) && it.range.length === 2 && it.range.every((x) => typeof x === "number") ? it.range.join("〜") : compact(it.range))}` : ""}</td></tr>`).join("");
+    return `<h2 class="sec-h">${esc(s.name)}</h2><div class="t-wrap"><table class="t pt"><thead><tr>
+      <th scope="col" style="width:18%">名前</th><th scope="col" style="width:26%;text-align:right">値</th><th scope="col" style="width:12%">状態</th><th scope="col">出典</th></tr></thead><tbody>${body}</tbody></table></div>`;
+  }).join("");
+  $("#params-body").innerHTML = (html || `<p class="note">合う設定値がありません。</p>`) +
+    `<p class="note">configs/params.yaml（${esc(P.version)}）。値を変えるときはこのファイルを書き換えて、実験を新しいフォルダで回し直します。</p>`;
+}
+
 // ------------------------------------------------------------------ はじめ
+window.addEventListener("hashchange", () => showTab(location.hash.slice(1)));
+
 (async function start() {
   try {
     await loadFolders();
