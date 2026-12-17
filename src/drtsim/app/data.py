@@ -151,6 +151,7 @@ def _draw(folder: Path, key: str, size: str):
     from .. import figures as F
     from .. import health as H
     from ..params import load_params
+    from ..experiment import calibration_flags
     from ..results import fleet_table, sensitivity_table
 
     ps = load_params()
@@ -177,7 +178,7 @@ def _draw(folder: Path, key: str, size: str):
         return F.fig_fleet(ft, n_auto, size=size,
                            caption=f"master_seed 1〜{int(ft['回数'].max())}（配車：{meth}）。帯は2.5〜97.5%点")
     if key.startswith("fig8"):
-        st = sensitivity_table(rs)
+        st = sensitivity_table(rs, calibration_flags(folder))
         sc, num = ("S3", "8") if key == "fig8_tornado_S3" else ("S2", "8b")
         d = st[st["シナリオ"] == sc]
         meth = "、".join(sorted(set(d["配車"].dropna())))
@@ -243,9 +244,10 @@ def town(folder: Path) -> dict:
 
 def sensitivity(folder: Path) -> dict:
     from ..figures import PARAM_LABELS
+    from ..experiment import calibration_flags
     from ..results import sensitivity_table
     rs = load_rs(folder)
-    st = sensitivity_table(rs) if len(rs) else pd.DataFrame()
+    st = sensitivity_table(rs, calibration_flags(folder)) if len(rs) else pd.DataFrame()
     rows = [] if st.empty else [{k: (_num(v) if isinstance(v, float) else v) for k, v in r.items()}
                                 for r in st.to_dict("records")]
     for r in rows:

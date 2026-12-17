@@ -432,6 +432,18 @@ calibration:
     source: "本研究の決め方（探索範囲）"
     status: adopted
     range: null
+  theta_conc_bounds_retry:
+    value: [0.5, 500]
+    unit: none
+    source: "本研究の決め方（感度分析のやり直しで許容差に収まらないとき、広げて探し直す範囲。12/17）"
+    status: adopted
+    range: null
+  theta_mean_bounds_retry:
+    value: [0.3, 0.999]
+    unit: ratio
+    source: "本研究の決め方（同上）"
+    status: adopted
+    range: null
 
 # ---------------------------------------------------------------- M8 歩数・医療費
 health:

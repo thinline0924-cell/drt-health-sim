@@ -116,9 +116,14 @@ def to_bytes(fig, fmt: str = "svg") -> bytes:
 
 
 def note(ax, text: str) -> None:
-    """図の下に出典・条件を小さく書く（master_seed・シナリオ・上書き）。"""
+    """図の下に出典・条件を小さく書く（master_seed・シナリオ・上書き）。
+    軸の目盛りや見出しと重ならないよう、書いた行数の分だけ図の下の余白を広げる。"""
+    fs = plt.rcParams["font.size"] * 0.75
+    fig = ax.figure
+    need = (text.count("\n") + 1) * fs * 1.3 / 72 / fig.get_figheight()
+    fig.subplots_adjust(bottom=min(0.45, fig.subplotpars.bottom + need))
     ax.annotate(text, xy=(0, 0), xycoords="figure fraction", xytext=(6, 4), textcoords="offset points",
-                fontsize=plt.rcParams["font.size"] * 0.75, color=INK_2, ha="left", va="bottom")
+                fontsize=fs, color=INK_2, ha="left", va="bottom")
 
 
 # ------------------------------------------------------------------ 図1 仮想の町の模式図
@@ -540,7 +545,9 @@ def fig_tornado(st, scenario, *, size="paper", caption="", number="8"):
     b_sv = float(base["町全体の医療費抑制額（万円/年）"].iloc[0])
     rows = []
     for p, g in d[d["設定"] != "base10"].groupby("パラメータ", sort=False):
-        rows.append({"param": p, "labels": list(g["値"]), "ci": list(g["閉じこもりの割合の変化（ポイント）"] - b_ci),
+        ref = list(g["参考"]) if "参考" in g else [False] * len(g)
+        rows.append({"param": p, "labels": [f"{v}※" if r else str(v) for v, r in zip(g["値"], ref)],
+                     "ci": list(g["閉じこもりの割合の変化（ポイント）"] - b_ci),
                      "sv": list(g["町全体の医療費抑制額（万円/年）"] - b_sv)})
     rows.sort(key=lambda r: max(abs(v) for v in r["sv"]))
     (w, h), scale = SIZES[size]
@@ -577,6 +584,9 @@ def fig_tornado(st, scenario, *, size="paper", caption="", number="8"):
                             Patch(color=TORNADO_COLORS[1], label="上限側の値")],
                    loc="lower right", fontsize=fs * 0.75)
     fig.tight_layout()
+    if "参考" in d and d["参考"].any():
+        ref = "※ 外出の頻度のキャリブレーションが許容差（±3ポイント）に収まらなかった設定（参考値）"
+        caption = f"{caption}\n{ref}" if caption else ref
     if caption:
         note(axes[0], caption)
     return fig

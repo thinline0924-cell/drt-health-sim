@@ -282,12 +282,49 @@ def _json_default(x):
 
 
 def _calib_one(name: str, overrides: dict, seeds: list[int]) -> tuple[str, dict]:
+    """やり直しのキャリブレーション。許容差（tolerance_pt）に収まらなければ、探す範囲を広げて探し直し、
+    外れの小さい方を使う。それでも収まらない設定は pass = False（表と図で「※参考」とする）。"""
     from .calibrate import calibrate
-    ps = load_params(overrides=overrides)
-    best, per_seed = calibrate(ps, seeds)
-    return name, {"theta_low_share": float(best.pi0), "theta_mean": float(best.mu), "theta_conc": float(best.kappa),
-                  "err": float(best.err), "shares": {k: float(per_seed[k].mean()) for k in
-                                                     ["daily", "every_2_3_days", "weekly", "rarely"]}}
+
+    def once(ov: dict) -> dict:
+        ps = load_params(overrides=ov)
+        best, per_seed = calibrate(ps, seeds)
+        tgt = ps.get("target_outing_freq")
+        shares = {k: float(per_seed[k].mean()) for k in ["daily", "every_2_3_days", "weekly", "rarely"]}
+        worst = max(abs(shares[k] - tgt[k]) * 100 for k in tgt)
+        return {"theta_low_share": float(best.pi0), "theta_mean": float(best.mu), "theta_conc": float(best.kappa),
+                "err": float(best.err), "shares": shares, "worst_pt": float(worst),
+                "pass": bool(worst <= float(ps.get("tolerance_pt")) + 1e-9)}
+
+    res = once(overrides)
+    res["retried"] = False
+    if not res["pass"]:
+        ps = load_params(overrides=overrides)
+        wide = once({**overrides, "theta_conc_bounds": ps.get("theta_conc_bounds_retry"),
+                     "theta_mean_bounds": ps.get("theta_mean_bounds_retry")})
+        wide["retried"] = True
+        if wide["worst_pt"] < res["worst_pt"]:
+            res = wide
+        else:
+            res["retried"] = True
+    return name, res
+
+
+def calibration_flags(folder: Path) -> dict[str, bool]:
+    """やり直しのキャリブレーションが許容差に収まったか（設定の名前 → 真偽）。古い結果で印がないものは数え直す。"""
+    path = folder / "calibration.json"
+    if not path.exists():
+        return {}
+    have = json.loads(path.read_text(encoding="utf-8"))
+    ps = load_params()
+    tgt, tol = ps.get("target_outing_freq"), float(ps.get("tolerance_pt"))
+    out = {}
+    for k, v in have.items():
+        if "pass" in v:
+            out[k] = bool(v["pass"])
+        else:
+            out[k] = max(abs(v["shares"][b] - tgt[b]) * 100 for b in tgt) <= tol + 1e-9
+    return out
 
 
 def calibrations(ps: Params, sens_cfg: dict, folder: Path, n_jobs: int) -> dict[str, dict]:
@@ -309,7 +346,8 @@ def calibrations(ps: Params, sens_cfg: dict, folder: Path, n_jobs: int) -> dict[
         print(f"キャリブレーションのやり直し：{len(todo)} 件（1件 1〜2分）", flush=True)
         for name, res in Parallel(n_jobs=n_jobs)(delayed(_calib_one)(n, o, seeds) for n, o in todo):
             have[name] = res
-            print(f"  {name}：π0={res['theta_low_share']:.4f} μ={res['theta_mean']:.4f} κ={res['theta_conc']:.2f}",
+            mark = "" if res["pass"] else f"（許容差に収まらない：最大 {res['worst_pt']:.1f} ポイント → 参考扱い）"
+            print(f"  {name}：π0={res['theta_low_share']:.4f} μ={res['theta_mean']:.4f} κ={res['theta_conc']:.2f}{mark}",
                   flush=True)
         path.write_text(json.dumps(have, ensure_ascii=False, indent=1), encoding="utf-8")
     return {k: {kk: v[kk] for kk in ("theta_low_share", "theta_mean", "theta_conc")} for k, v in have.items()}

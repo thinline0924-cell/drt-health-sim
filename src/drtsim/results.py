@@ -173,8 +173,10 @@ def base_table(rs: pd.DataFrame) -> pd.DataFrame:
     return t.pivot(index="指標", columns="シナリオ", values="平均").reindex(cols) if len(t) else t, t
 
 
-def sensitivity_table(rs: pd.DataFrame) -> pd.DataFrame:
-    """感度分析：S2−S0・S3−S0 の閉じこもりの割合の変化と町全体の医療費抑制額（係数0.065）の、seed の平均。"""
+def sensitivity_table(rs: pd.DataFrame, flags: dict[str, bool] | None = None) -> pd.DataFrame:
+    """感度分析：S2−S0・S3−S0 の閉じこもりの割合の変化と町全体の医療費抑制額（係数0.065）の、seed の平均。
+    flags（設定の名前 → キャリブレーションが許容差に収まったか）で収まらなかった行は「参考」を真にする。"""
+    flags = flags or {}
     s = rs[(rs["実験"] == "sensitivity") & rs["シナリオ"].isin(["S2", "S3"])]
     rows = []
     for (name, sc), d in s.groupby(["設定", "シナリオ"], sort=False):
@@ -183,7 +185,8 @@ def sensitivity_table(rs: pd.DataFrame) -> pd.DataFrame:
                      "閉じこもりの割合の変化（ポイント）": d["閉じこもりの割合の変化"].mean() * 100,
                      "町全体の医療費抑制額（万円/年）": d[f"医療費抑制額_{COEF_MAIN}_計"].mean() / 1e4,
                      "成立率": pd.to_numeric(d["成立率"], errors="coerce").mean(),
-                     "閉じこもりの割合": d["閉じこもりの割合"].mean()})
+                     "閉じこもりの割合": d["閉じこもりの割合"].mean(),
+                     "参考": not flags.get(name, True)})
     return pd.DataFrame(rows)
 
 
@@ -232,7 +235,8 @@ def make_all(folder: Path) -> None:
     if len(long):
         wide.to_csv(tables / "base_summary.csv", encoding="utf-8-sig")
         long.to_csv(tables / "base_summary_ci.csv", index=False, encoding="utf-8-sig")
-    st = sensitivity_table(rs)
+    from .experiment import calibration_flags
+    st = sensitivity_table(rs, calibration_flags(folder))
     st.to_csv(tables / "sensitivity.csv", index=False, encoding="utf-8-sig")
     ft = fleet_table(rs)
     ft.to_csv(tables / "fleet.csv", index=False, encoding="utf-8-sig")

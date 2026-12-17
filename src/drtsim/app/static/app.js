@@ -468,7 +468,7 @@ function renderSens() {
   rows.filter((r) => r["設定"] !== "base10").forEach((r) => {
     let g = groups.find((x) => x.param === r["パラメータ"]);
     if (!g) groups.push((g = { param: r["パラメータ"], name: r["名前"], vals: [] }));
-    g.vals.push({ label: r["値"], v: r[key], d: r[key] - base[key], meth: r["配車"], n: r["回数"] });
+    g.vals.push({ label: r["値"] + (r["参考"] ? "※" : ""), v: r[key], d: r[key] - base[key], meth: r["配車"], n: r["回数"] });
   });
   if ($("#s-order").value === "swing") groups.sort((a, b) => Math.max(...b.vals.map((x) => Math.abs(x.d || 0))) - Math.max(...a.vals.map((x) => Math.abs(x.d || 0))));
   const span = Math.max(1e-9, ...groups.flatMap((g) => g.vals.map((x) => Math.abs(x.d || 0))));
@@ -479,7 +479,8 @@ function renderSens() {
     return `<div class="sv"><span class="lab">${esc(x.label)}</span><div class="strack"><i class="mid"></i>${bar}</div>
       <span class="num">${x.v == null ? "—" : fmt(x.v)}<small>${x.v == null ? "" : dfmt(x.d)}</small></span></div>`;
   }).join("")}</div></div>`).join("");
-  const done = p ? `感度分析は ${F.int(p.done)} / ${F.int(p.total)} 件まで済んだ時点の結果です。` : "";
+  const done = (p ? `感度分析は ${F.int(p.done)} / ${F.int(p.total)} 件まで済んだ時点の結果です。` : "") +
+    (rows.some((r) => r["参考"]) ? "※ は、外出の頻度のキャリブレーションが許容差（±3ポイント）に収まらなかった設定で、参考値です。" : "");
   $("#sens-body").innerHTML = `<div class="kpis">
       <div class="kpi"><span class="k-label">基本の値（${sc} − S0、seed 1〜${F.int(base["回数"])}）</span>
         <span class="k-val">${m === "sv" ? nf(0).format(base[key]) + '<span class="k-unit">万円</span>' : (base[key] > 0 ? "+" : "") + nf(2).format(base[key]) + '<span class="k-unit">ポイント</span>'}</span>
