@@ -1,0 +1,650 @@
+meta:
+  version: '2026-12-15'
+  spec: docs/SPEC.md
+run:
+  n_days:
+    value: 28
+    unit: day
+    source: 本研究の設定。閉じこもり（週1回未満）を4週間で判定するため（SPEC 3章）
+    status: adopted
+    range: null
+  n_seeds_base:
+    value: 30
+    unit: count
+    source: 本研究の設定（SPEC 12.2節）
+    status: adopted
+    range: null
+  n_seeds_sensitivity:
+    value: 10
+    unit: count
+    source: 本研究の設定（SPEC 12.3節）
+    status: adopted
+    range: null
+  n_seeds_s1:
+    value: 10
+    unit: count
+    source: 本研究の設定。S1（比較用）は予約が多く計算が重いため、基本実験の繰り返しを10回とする（SPEC 12.2節）
+    status: adopted
+    range: null
+  n_seeds_calibration:
+    value: 5
+    unit: count
+    source: 本研究の設定（SPEC 10.2節）
+    status: adopted
+    range: null
+region:
+  population_total:
+    value: 13185
+    unit: person
+    source: 過疎地域の人口11,668,630人 ÷ 885市町村（総務省 令和6年度版 過疎対策の現況、令和2年国勢調査）https://www.soumu.go.jp/main_content/001065428.pdf
+    status: adopted
+    range: null
+  area_km2:
+    value: 270
+    unit: km2
+    source: 238,675km2 ÷ 885（同上）。木構造の道路網では距離の計算に使わない。記述用
+    status: adopted
+    range: null
+  n_settlements:
+    value: 71
+    unit: count
+    source: 過疎地域の集落63,237 ÷ 885市町村（総務省 2020 集落の現況把握調査 最終報告）https://www.soumu.go.jp/main_content/000678496.pdf
+    status: provisional
+    range: null
+  dist_to_center_bins_km:
+    value:
+    - low: 0
+      high: 5
+      share: 0.305
+    - low: 5
+      high: 10
+      share: 0.223
+    - low: 10
+      high: 20
+      share: 0.263
+    - low: 20
+      high: null
+      share: 0.201
+    unit: km
+    source: 集落から役場までの距離の分布（総務省 2020 集落の現況把握調査 最終報告）。合計0.992のため正規化する
+    status: adopted
+    range: null
+  r_min_km:
+    value: 0.5
+    unit: km
+    source: 調査中：本研究の仮定。中心部と同じ地点に集落を置かないための下限
+    status: assumed
+    range:
+    - 0.2
+    - 1.0
+  r_max_km:
+    value: 30
+    unit: km
+    source: 調査中：本研究の仮定。統計の20km以上の区間に上限がないため
+    status: assumed
+    range:
+    - 25
+    - 40
+  n_valleys:
+    value: 4
+    unit: count
+    source: 調査中：本研究の仮定。谷筋（幹線）の本数
+    status: assumed
+    range:
+    - 3
+    - 6
+population:
+  elderly_share:
+    value: 0.397
+    unit: ratio
+    source: 過疎地域の65歳以上の割合（総務省 令和6年度版 過疎対策の現況、令和2年国勢調査）
+    status: adopted
+    range: null
+  age_shares:
+    value:
+      age_65_69: 0.229
+      age_70_74: 0.229
+      age_75_79: 0.173
+      age_80_84: 0.155
+      age_85_plus: 0.214
+    unit: ratio
+    source: 総務省 令和4年度版 過疎対策の現況（令和2年国勢調査）https://www.soumu.go.jp/main_content/000944363.pdf
+      。65〜74歳の二等分は本研究の仮定（調査中）
+    status: provisional
+    range: null
+  walk_speed_mps:
+    value:
+      age_65_69: 1.03
+      age_70_74: 0.86
+      age_75_79: 0.86
+      age_80_84: 0.5
+      age_85_plus: 0.5
+    unit: m/s
+    source: 国土交通省都市局（2017）歩行量（歩数）調査のガイドライン 図5-6（2011 プローブパーソン調査、グラフ読み取り）
+    status: provisional
+    range: null
+  p_cannot_walk_500m:
+    value:
+      age_65_69: 0.2
+      age_70_74: 0.2
+      age_75_79: 0.6
+      age_80_84: 0.6
+      age_85_plus: 0.6
+    unit: ratio
+    source: 75歳以上：国土交通省 平成22年全国都市交通特性調査（堀出 2023で引用）の「過半数」から設定。75歳未満：調査中
+    status: assumed
+    range:
+      age_75_plus:
+      - 0.5
+      - 0.7
+      age_under_75:
+      - 0.1
+      - 0.3
+  max_walk_lower_m:
+    value: 100
+    unit: m
+    source: 調査中：本研究の仮定。500mを歩けない人の歩ける距離の下限
+    status: assumed
+    range:
+    - 50
+    - 200
+  max_walk_upper_m:
+    value: 1500
+    unit: m
+    source: 調査中：本研究の仮定。牧野ら（札幌市、平均74.0歳、47名）で1km以上歩ける人が33名であったことを参考にする
+    status: assumed
+    range:
+    - 1000
+    - 2000
+  car_shares:
+    value:
+      age_65_69:
+        self_drive: 0.808
+        family: 0.051
+        none: 0.141
+      age_70_74:
+        self_drive: 0.72
+        family: 0.065
+        none: 0.215
+      age_75_79:
+        self_drive: 0.621
+        family: 0.115
+        none: 0.264
+      age_80_84:
+        self_drive: 0.472
+        family: 0.179
+        none: 0.349
+      age_85_plus:
+        self_drive: 0.221
+        family: 0.339
+        none: 0.44
+    unit: ratio
+    source: 内閣府（2023）令和5年度 高齢者の住宅と生活環境に関する調査 問30（n=2,677、複数回答、町村 n=261）図表2-4-3-2 https://www8.cao.go.jp/kourei/ishiki/r05/html/chapter2_4.html
+      から上の式で算出
+    status: provisional
+    range:
+      family_upper:
+        age_65_69:
+          self_drive: 0.808
+          family: 0.192
+          none: 0.0
+        age_70_74:
+          self_drive: 0.72
+          family: 0.233
+          none: 0.047
+        age_75_79:
+          self_drive: 0.621
+          family: 0.305
+          none: 0.074
+        age_80_84:
+          self_drive: 0.472
+          family: 0.339
+          none: 0.189
+        age_85_plus:
+          self_drive: 0.221
+          family: 0.435
+          none: 0.344
+      national:
+        age_65_69:
+          self_drive: 0.667
+          family: 0.081
+          none: 0.252
+        age_70_74:
+          self_drive: 0.551
+          family: 0.095
+          none: 0.354
+        age_75_79:
+          self_drive: 0.439
+          family: 0.157
+          none: 0.404
+        age_80_84:
+          self_drive: 0.299
+          family: 0.219
+          none: 0.482
+        age_85_plus:
+          self_drive: 0.119
+          family: 0.358
+          none: 0.523
+  p_cannot_book:
+    value: 0.1
+    unit: ratio
+    source: 調査中：本研究の仮定。予約の手段（電話かアプリか）は区別せず、予約という手続きができない人の割合
+    status: assumed
+    range:
+    - 0.0
+    - 0.3
+  spur_max_m:
+    value: 1000
+    unit: m
+    source: 過疎地域のバス停までの距離の統計は見つからない。国土交通省の交通空白の指標（バス停から500m以内の居住人口）https://www.mlit.go.jp/sogoseisaku/transport/content/001892145.pdf
+      の500mを分布の中央に置く（SPEC 17.2節）
+    status: assumed
+    range:
+    - 500
+    - 1500
+  theta_mean:
+    value: 0.9531
+    unit: ratio
+    source: S0 の外出頻度分布を藤田ら（2004）に合わせて決める（SPEC 10.2節）。この値は初期値
+    status: calibrated
+    range: null
+  theta_low_share:
+    value: 0.0742
+    unit: ratio
+    source: S0 の外出頻度分布を藤田ら（2004）に合わせて決める（SPEC 10.2節、17.9節）。外出しない層の割合。この値は初期値
+    status: calibrated
+    range: null
+  theta_low_max:
+    value: 0.1
+    unit: ratio
+    source: 調査中：本研究の仮定。外出しない層の外出しやすさ θ を U(0, この値) から抜き出す（SPEC 17.9節）
+    status: assumed
+    range: null
+  theta_conc:
+    value: 49.4205
+    unit: none
+    source: 同上。この値は初期値
+    status: calibrated
+    range: null
+demand:
+  p_center:
+    value: 0.63
+    unit: ratio
+    source: 内閣府（2023）令和5年度 高齢者の住宅と生活環境に関する調査 問28（外出する主な目的、複数回答、町村 n=261）https://www8.cao.go.jp/kourei/ishiki/r05/zentai/pdf/2_4_1.pdf
+      から算出（SPEC 17.5節）。複数回答の割合であり外出回数の割合ではない
+    status: provisional
+    range:
+    - 0.41
+    - 0.8
+  dep_time_min:
+    value: 08:00
+    unit: clock
+    source: 調査中：本研究の仮定。高齢者の外出は午前に多い。DRTで中心部へ直接行く場合（S1、S3）の乗車希望時刻に使う
+    status: assumed
+    range: null
+  dep_time_max:
+    value: '11:00'
+    unit: clock
+    source: 調査中：本研究の仮定
+    status: assumed
+    range:
+    - '10:00'
+    - '13:00'
+  dwell_min:
+    value: 179
+    unit: min
+    source: 富山市（2020）公共交通で中心商業地区を訪れた人の滞在時間 https://tohokatsu.city.toyama.lg.jp/wp-content/uploads/2024/03/monitoring.pdf
+    status: adopted
+    range:
+    - 120
+    - 240
+  q_family:
+    value: 0.3
+    unit: ratio
+    source: 調査中：本研究の仮定。家族の送迎が使える人が、その日に送迎してもらえる確率
+    status: assumed
+    range:
+    - 0.0
+    - 0.6
+fixed_route:
+  bus_trips_per_day:
+    value: 4
+    unit: trip/direction/day
+    source: 過疎地域の平均の統計は見つからない。事例：支線 1日4便、コミュニティバス 4〜6便、デマンド交通 5〜6便（総務省 2022 地域公共交通の確保等に関する実態調査
+      https://www.soumu.go.jp/main_content/000789182.pdf）。国土交通省の交通空白の指標は1日6本未満の路線の停留所を除く（片道か往復かは記載なし）。上限を6とする（SPEC
+      17.3節）
+    status: assumed
+    range:
+    - 2
+    - 6
+  bus_first_dep:
+    value: 07:00
+    unit: clock
+    source: 調査中：本研究の仮定
+    status: assumed
+    range: null
+  bus_last_dep:
+    value: '17:00'
+    unit: clock
+    source: 調査中：本研究の仮定
+    status: assumed
+    range: null
+  bus_speed_kmh:
+    value: 30
+    unit: km/h
+    source: 調査中：本研究の仮定（山間部の路線バスの表定速度）
+    status: assumed
+    range:
+    - 20
+    - 40
+drt:
+  n_vehicles:
+    value: auto
+    unit: vehicle
+    source: 森地ら（2022）の石岡市の設定（9台で237件成立）から求めた1台あたりの件数で決める（SPEC 9.2節、17.4節）
+    status: provisional
+    range:
+    - 1
+    - auto
+  fleet_sweep_max_factor:
+    value: 3
+    unit: none
+    source: 本研究の決め方（12/15）。S2 は auto の台数では成立率が低いため、図7の台数の上限を auto の3倍にし、同じ成立率に必要な台数で
+      S2 と S3 を比べる（SPEC 9.2節、17.4節）
+    status: adopted
+    range: null
+  drt_requests_per_vehicle:
+    value: 26.3
+    unit: request/vehicle/day
+    source: 森地ら（2022）237件 ÷ 9台 https://www.jttri.or.jp/members/journal/assets/no80_report03.pdf
+      。本文は片道か往復かを明示しないが、予約を乗車地点と降車地点の組として定めているため片道1回の乗車と解釈する（SPEC 17.4節）
+    status: provisional
+    range: null
+  vehicle_capacity:
+    value: 7
+    unit: person
+    source: 調査中：本研究の仮定（10人乗り未満のワゴン車）
+    status: assumed
+    range:
+    - 4
+    - 9
+  drt_shift_start:
+    value: 07:30
+    unit: clock
+    source: 調査中：本研究の仮定
+    status: assumed
+    range: null
+  drt_shift_end:
+    value: '19:30'
+    unit: clock
+    source: 調査中：本研究の仮定。S2 で最終の下り便（17:00）で帰る人を、最も遠い集落（30km）まで送って車庫へ戻れる時刻（SPEC 17.8節）
+    status: assumed
+    range:
+    - '18:00'
+    - '20:00'
+  drt_speed_kmh:
+    value: 30
+    unit: km/h
+    source: 調査中：本研究の仮定。bus_speed_kmh と同じにする
+    status: assumed
+    range:
+    - 20
+    - 40
+  time_window_min:
+    value: 10
+    unit: min
+    source: Diana & Dessouky (2004) Transportation Research Part B 38(6):539-557
+    status: adopted
+    range:
+    - 5
+    - 30
+  mrt_a:
+    value: 1.3
+    unit: none
+    source: Diana & Dessouky (2004)：MRT = 1.3 × 直行の乗車時間 + 10分
+    status: adopted
+    range: null
+  mrt_b:
+    value: 10
+    unit: min
+    source: 同上
+    status: adopted
+    range: null
+  stop_fixed_sec:
+    value: 30
+    unit: s
+    source: 調査中：本研究の仮定（停車の基本の時間）
+    status: assumed
+    range:
+    - 15
+    - 60
+  stop_fixed_mode:
+    value: once_per_point
+    unit: option
+    source: 本研究の決め方（12/15、PLAN 3章12）。once_per_point：同じ地点で続けて乗り降りするとき、停車の基本の時間を最初の1回だけ数える（ドアを開けるのは1回）。per_event：一人ごとに数える（感度分析）
+    status: adopted
+    range:
+    - once_per_point
+    - per_event
+  board_sec:
+    value: 3.17
+    unit: s/person
+    source: 宇佐美・元田・金澤（2005）第25回交通工学研究発表会論文報告集 269-272（盛岡市の実測、高齢者の乗車時間）
+    status: provisional
+    range: null
+  alight_sec:
+    value: 3.88
+    unit: s/person
+    source: 宇佐美・元田・金澤（2005）同上（高齢者の降車時間）
+    status: provisional
+    range: null
+  transfer_buffer_min:
+    value: 5
+    unit: min
+    source: 調査中：本研究の仮定。S2 でDRTを降りてから路線バスに乗るまでの余裕
+    status: assumed
+    range:
+    - 0
+    - 10
+  dispatch_method:
+    value: insertion_tabu
+    unit: option
+    source: 森地ら（2022）の手順（挿入法で初期解、タブーサーチで改善）。S2・S3 と V5 に使う。insertion_only は比較用
+    status: adopted
+    range:
+    - insertion_only
+    - insertion_tabu
+  s1_dispatch_method:
+    value: insertion_only
+    unit: option
+    source: 本研究の決め方。S1（比較用）は予約が1日あたり千件を超える見込みでタブーサーチの計算が終わらないため、挿入法だけで解く（SPEC 9.2節）
+    status: adopted
+    range: null
+  tabu_sbr_window_min:
+    value: 30
+    unit: min
+    source: 本研究の決め方（PLAN 3章13、段階5bで測定）。SBR で入れ替えを調べる予約の組を、乗車の時間枠の開始の差が30分以内のものに限る。すべての組を調べると
+      S3 で1日80秒かかる。master_seed=1 の1日分で、総距離の差は約1%、成立数の差は1件
+    status: adopted
+    range: null
+  tabu_tenure:
+    value: 10
+    unit: iteration
+    source: 本研究の仮定。森地ら（2022）の本文に記載なし。Lau & Liang（2001）は50。範囲の上限をその値にした
+    status: assumed
+    range:
+    - 5
+    - 50
+  tabu_max_iter:
+    value: 500
+    unit: iteration
+    source: 本研究の仮定。同上。収束の図（SPEC 14章の図10）で十分か確かめる
+    status: assumed
+    range:
+    - 200
+    - 1000
+  tabu_no_improve:
+    value: 100
+    unit: iteration
+    source: 本研究の仮定。同上
+    status: assumed
+    range:
+    - 50
+    - 200
+calibration:
+  target_outing_freq:
+    value:
+      daily: 0.763
+      every_2_3_days: 0.131
+      weekly: 0.037
+      rarely: 0.069
+    unit: ratio
+    source: 藤田ら（2004）日本公衆衛生雑誌 51(3):168-180（新潟県与板町、65歳以上1,544人）
+    status: adopted
+    range: null
+  bin_thresholds_days_in_28:
+    value:
+      daily: 22
+      every_2_3_days: 8
+      weekly: 4
+    unit: day
+    source: 本研究の決め方（SPEC 10.2節）。論文に明記する
+    status: adopted
+    range: null
+  tolerance_pt:
+    value: 3
+    unit: percentage_point
+    source: 本研究の決め方（SPEC 13章 V4）
+    status: adopted
+    range: null
+  theta_mean_bounds:
+    value:
+    - 0.3
+    - 0.99
+    unit: ratio
+    source: 本研究の決め方（探索範囲）
+    status: adopted
+    range: null
+  theta_low_share_bounds:
+    value:
+    - 0
+    - 0.2
+    unit: ratio
+    source: 本研究の決め方（探索範囲）
+    status: adopted
+    range: null
+  theta_conc_bounds:
+    value:
+    - 0.5
+    - 50
+    unit: none
+    source: 本研究の決め方（探索範囲）
+    status: adopted
+    range: null
+  theta_conc_bounds_retry:
+    value:
+    - 0.5
+    - 500
+    unit: none
+    source: 本研究の決め方（感度分析のやり直しで許容差に収まらないとき、広げて探し直す範囲。12/17）
+    status: adopted
+    range: null
+  theta_mean_bounds_retry:
+    value:
+    - 0.3
+    - 0.999
+    unit: ratio
+    source: 本研究の決め方（同上）
+    status: adopted
+    range: null
+health:
+  steps_out:
+    value: 7000
+    unit: step/day
+    source: 国土交通省（2017）ガイドライン。岐阜市・高石市の外出日の歩数の中央値
+    status: adopted
+    range:
+    - 5865
+    - 7000
+  steps_out_persona_c:
+    value: none
+    unit: step/day
+    source: 調査中：住民像Cの外出日の歩数の出典は見つかっていない。12/11の出張ゼミでの指摘による仮定（SPEC 11.1節・17.7節）
+    status: assumed
+    range:
+    - 3000
+    - 4000
+  steps_nonout:
+    value: 1717
+    unit: step/day
+    source: 国土交通省（2017）ガイドライン。同上の非外出日の中央値
+    status: adopted
+    range: null
+  steps_per_min:
+    value: 100
+    unit: step/min
+    source: 国土交通省（2017）ガイドライン（10分＝1,000歩の換算）
+    status: adopted
+    range: null
+  access_baseline:
+    value: zero
+    unit: option
+    source: 本研究の決め方（SPEC 11.1節）。zero：外出日は手段によらず7,000歩で、バスの日だけ徒歩の分を足す（基本、12/15）。mean_s0_bus：公共交通の日に
+      S0 のバス利用者の徒歩の平均を引く（感度分析）
+    status: adopted
+    range:
+    - zero
+    - mean_s0_bus
+  med_coef_base:
+    value:
+    - 0.065
+    - 0.072
+    unit: yen/step/day
+    source: 国土交通省（2017）ガイドライン 表4-2（0.045〜0.061円を2014年の医療費水準に補正）
+    status: adopted
+    range: null
+  med_coef_lower:
+    value:
+    - 0.0015
+    - 0.0044
+    unit: yen/step/day
+    source: 国土交通省（2017）ガイドライン（特定疾病の発症リスクから算出）。基本の係数と足し合わせない
+    status: adopted
+    range: null
+validation:
+  morichi_2022_conditions:
+    value:
+      city: 石岡市
+      vehicles:
+        depot1:
+          count: 5
+          capacity: 8
+        depot2:
+          count: 4
+          capacity: 12
+      start: 08:00
+      end:
+        '18:30': 5
+        '17:30': 3
+        '16:30': 1
+      break_min: 60
+      time_window_min: 30
+      service_time_min: 0
+      requests: 275
+      served: 237
+      seat_occupancy: 0.19
+      mean_deviation_min: 8.4
+      total_km: 1441.1
+      unclear: 最大乗車時間に関わる 1.7 と 15分。本文の式が抽出できず確認できない。V5 では本研究の MRT の式を使い、そのことを論文に書く
+    unit: none
+    source: 森地・尹・堀口（2022）運輸政策研究 Vol.24、27-34 https://www.jttri.or.jp/members/journal/assets/no80_report03.pdf
+    status: adopted
+    range: null
+_run:
+  overrides: {}
+  warnings:
+  - 'population.theta_low_max: status が assumed ですが range がありません'
+  - 'demand.dep_time_min: status が assumed ですが range がありません'
+  - 'fixed_route.bus_first_dep: status が assumed ですが range がありません'
+  - 'fixed_route.bus_last_dep: status が assumed ですが range がありません'
+  - 'drt.drt_shift_start: status が assumed ですが range がありません'
