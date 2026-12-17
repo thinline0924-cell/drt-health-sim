@@ -100,22 +100,28 @@ def _brute_insert(d: IN.Dispatcher, q: int) -> bool:
     return True
 
 
+@pytest.mark.parametrize("tw", [10.0, 30.0])
 @pytest.mark.parametrize("share", [True, False])
-@pytest.mark.parametrize("seed", range(6))
-def test_fast_insertion_matches_brute_force(seed: int, share: bool) -> None:
+@pytest.mark.parametrize("seed", range(10))
+def test_fast_insertion_matches_brute_force(seed: int, share: bool, tw: float) -> None:
+    # 時間枠 30分は、降車の枠の終わり（LPT＋MRT）が乗車時間の上限より緩くなり、
+    # 同じ停留所の相乗りで後ろの乗車が早まったときの乗車時間の超過を確かめる（12/17 の不具合）
     rng = np.random.default_rng(seed)
     g = Region(valley=np.array([0, 0, 0, 1, 1, 2]), r=np.array([1500., 4000., 9000., 2500., 7000., 12000.]), n_valleys=3)
     fleet = SC.Fleet(n_vehicles=2, capacity=3, t_start=450.0, t_end=1170.0, speed=500.0,
                      stop_fixed=0.5, board=3.17 / 60, alight=3.88 / 60, share_stop=share)
-    b = RQ.RequestBuilder(g, speed=500.0, time_window=10.0, mrt_a=1.3, mrt_b=10.0)
+    b = RQ.RequestBuilder(g, speed=500.0, time_window=tw, mrt_a=1.3, mrt_b=10.0)
     for a in range(25):
         home = Point(int(rng.integers(6)), float(rng.choice([0.0, 300.0])), a)
         stop = Point(home.settlement, 0.0, -1)
         t = float(rng.uniform(460, 620))
+        far = CENTER if rng.random() < 0.7 else stop
         if rng.random() < 0.5:
-            b.add_pickup(home, CENTER if rng.random() < 0.7 else stop, t, a)
+            b.add_pickup(home, far, t, a)
+        elif rng.random() < 0.5:
+            b.add_dropoff(home, far, t, a)
         else:
-            b.add_dropoff(home, CENTER if rng.random() < 0.7 else stop, t, a)
+            b.add_pickup(far, home, t, a)       # 帰り（中心部・停留所で乗る）
     reqs = b.build()
     fast, slow = IN.Dispatcher(reqs, g, fleet), IN.Dispatcher(reqs, g, fleet)
     order = np.argsort(reqs.E_pu, kind="stable")
@@ -123,3 +129,34 @@ def test_fast_insertion_matches_brute_force(seed: int, share: bool) -> None:
         assert fast.insert_one(int(q)) == _brute_insert(slow, int(q))
         assert [fast.route(v) for v in range(2)] == [slow.route(v) for v in range(2)]
     assert fast.total_distance() == pytest.approx(slow.total_distance())
+
+
+def test_shared_stop_earlier_pickup_respects_mrt() -> None:
+    """同じ停留所の相乗りで後ろの乗車が早まり、乗車時間が上限を超える挿入を断る（12/17 の不具合）。
+
+    停車の固定1分、乗降0秒、相乗りの固定時間は最初の1回だけ。
+      B：中心部 → 集落1の住居、乗車指定 t=500。直行10分、MRT 23分、降車の枠の終わり 510＋23 = 533
+      C：集落0の住居 → 集落1の住居（B と同じ地点）、乗車指定 t=516.5
+      元の経路：車庫(中心部) → B乗（開始500、出発501）→ C乗（着505、開始516.5、出発517.5）→ B降（着523.5）→ C降
+        B の乗車時間 523.5 − 501 = 22.5 ≤ 23
+      D：集落0の住居 → 中心部、乗車指定 t=450（降車の枠の終わり 460＋15.2 = 475.2）→ B乗の前にしか入らない
+        D降を中心部で B乗の直前に入れると、B乗は D降と同じ地点なので固定時間が省かれ、出発が 500 に早まる
+        → B の乗車時間 23.5 > 23 で実行不可能。B降の時刻は C乗の待ちで決まるので変わらない
+    """
+    fleet = SC.Fleet(n_vehicles=1, capacity=7, t_start=450.0, t_end=1170.0, speed=500.0,
+                     stop_fixed=1.0, board=0.0, alight=0.0, share_stop=True)
+    b = RQ.RequestBuilder(G, speed=500.0, time_window=10.0, mrt_a=1.3, mrt_b=10.0)
+    qb = b.add_pickup(CENTER, Point(1, 0.0, 2), t=500.0, agent=2)
+    qc = b.add_pickup(Point(0, 0.0, 3), Point(1, 0.0, 2), t=516.5, agent=3)
+    qd = b.add_pickup(Point(0, 0.0, 4), CENTER, t=450.0, agent=4)
+    reqs = b.build()
+    assert reqs.L_do[qb] == pytest.approx(533.0)
+    d = IN.Dispatcher(reqs, G, fleet)
+    d._set_route(0, [RQ.pick(qb), RQ.pick(qc), RQ.drop(qb), RQ.drop(qc)])
+    d.vehicle_of[qb] = d.vehicle_of[qc] = 0
+    assert d.start[0, 2] - d.dep[0, 0] == pytest.approx(22.5)
+    ok, *_ = SC.evaluate([RQ.pick(qd), RQ.drop(qd), RQ.pick(qb), RQ.pick(qc), RQ.drop(qb), RQ.drop(qc)],
+                         reqs, G, fleet)
+    assert not ok
+    assert not d.insert_one(qd)
+    assert d.route(0) == [RQ.pick(qb), RQ.pick(qc), RQ.drop(qb), RQ.drop(qc)]

@@ -40,19 +40,19 @@ def _two_requests(mrt_b: float | None = None) -> RQ.Requests:
 def test_pickup_request_windows() -> None:
     r = _two_requests()
     assert r.direct[0] == pytest.approx(5.0) and r.mrt[0] == pytest.approx(16.5)
-    assert (r.E_pu[0], r.L_pu[0], r.E_do[0], r.L_do[0]) == pytest.approx((480, 490, 485, 496.5))
-    assert (r.E_pu[1], r.L_pu[1], r.E_do[1], r.L_do[1]) == pytest.approx((470, 480, 480, 493))
+    assert (r.E_pu[0], r.L_pu[0], r.E_do[0], r.L_do[0]) == pytest.approx((480, 490, 485, 506.5))
+    assert (r.E_pu[1], r.L_pu[1], r.E_do[1], r.L_do[1]) == pytest.approx((470, 480, 480, 503))
 
 
 def test_dropoff_request_windows() -> None:
     # 降車指定：t = 600、時間枠 10、直行 5分、MRT 16.5分
     #   降車 [600 − 10, 600] = [590, 600]
-    #   乗車 [600 − 16.5, 600 − 5] = [583.5, 595]（SPEC 9.2節）
+    #   乗車 [590 − 16.5, 600 − 5] = [573.5, 595]（SPEC 9.2節、12/17 の式）
     b = RQ.RequestBuilder(G, speed=500.0, time_window=10.0, mrt_a=1.3, mrt_b=10.0)
     b.add_dropoff(HOME_A, CENTER, t=600.0, agent=10)
     r = b.build()
     assert (r.E_do[0], r.L_do[0]) == pytest.approx((590.0, 600.0))
-    assert (r.E_pu[0], r.L_pu[0]) == pytest.approx((583.5, 595.0))
+    assert (r.E_pu[0], r.L_pu[0]) == pytest.approx((573.5, 595.0))
 
 
 def test_two_requests_hand_times() -> None:

@@ -73,19 +73,19 @@ class RequestBuilder:
         mrt = self.a * drt + self.b
         if kind == PICKUP_SPEC:
             e_pu, l_pu = t, t + self.tw
-            e_do, l_do = e_pu + drt, e_pu + mrt
+            e_do, l_do = e_pu + drt, l_pu + mrt
         else:
             e_do, l_do = t - self.tw, t
-            e_pu, l_pu = l_do - mrt, l_do - drt
+            e_pu, l_pu = e_do - mrt, l_do - drt
         self._rows.append((agent, kind, t, drt, mrt, e_pu, l_pu, e_do, l_do, o, d))
         return len(self._rows) - 1
 
     def add_pickup(self, o: Point, d: Point, t: float, agent: int) -> int:
-        """乗車指定：乗車 [t, t+tw]、降車 [EPT+DRT, EPT+MRT]。"""
+        """乗車指定：乗車 [t, t+tw]、降車 [EPT+DRT, LPT+MRT]。"""
         return self._add(PICKUP_SPEC, o, d, float(t), int(agent))
 
     def add_dropoff(self, o: Point, d: Point, t: float, agent: int) -> int:
-        """降車指定：降車 [t−tw, t]、乗車 [LDT−MRT, LDT−DRT]。"""
+        """降車指定：降車 [t−tw, t]、乗車 [EDT−MRT, LDT−DRT]。"""
         return self._add(DROPOFF_SPEC, o, d, float(t), int(agent))
 
     def __len__(self) -> int:

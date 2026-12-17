@@ -48,6 +48,7 @@ def _feasible(rt, n, i, j, p, dd, q, prev_dep, ld0, dep_v, r, valley, ev_s, ev_s
     prev = rt[i - 1] if i > 0 else -1
     ld = ld0
     p_dep = 0.0
+    early = False
     for k in range(i, n + 2):
         if k == i:
             e = p
@@ -85,8 +86,14 @@ def _feasible(rt, n, i, j, p, dd, q, prev_dep, ld0, dep_v, r, valley, ev_s, ev_s
                 return False
             t = s + alight + (0.0 if same else fixed)
             ld -= 1
-        if k > j + 1 and t <= dep_v[k - 2] + 1e-12:
-            return True                     # ここから後ろは元の経路と同じ
+        # 元の停車が元より早く出ることがある（同じ停留所の相乗りで固定時間が省かれたとき）。
+        # 乗車が早まると、その降車までの乗車時間が延びて上限を超えうるので、一度でも早まったら打ち切らない
+        if e != p and e != dd:
+            od = dep_v[k - 1] if k <= j else dep_v[k - 2]
+            if t < od - 1e-12:
+                early = True
+            elif k > j + 1 and not early and t <= od + 1e-12:
+                return True                 # ここから後ろは元の経路と同じ
         prev = e
     d = ev_dist(r, valley, ev_s, ev_sp, ev_k, prev, -1)
     return t + d / speed <= t_end + EPS
