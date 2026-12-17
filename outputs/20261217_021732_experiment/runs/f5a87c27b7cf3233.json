@@ -1,0 +1,1 @@
+{"key": "f5a87c27b7cf3233", "scenario": "S0", "seed": 1, "overrides": {"fixed_route.bus_trips_per_day": 6}, "n_vehicles": null, "keep_history": false, "phase": 1, "seconds": 0.08271427499857964, "info": {"seconds": 0.008000546993571334}, "s0_key": "f5a87c27b7cf3233"}
