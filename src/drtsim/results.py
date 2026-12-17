@@ -118,6 +118,8 @@ def _row(g: Group, sc: str, seed: int, a, n0, s0, wb, ps, coefs, meta) -> dict:
     row["1日の平均歩数"] = float(s.mean())
     row["S0との差の歩数"] = float((s - s0).mean())
     row["閉じこもりの割合の変化"] = float(H.closed_in(n).mean() - H.closed_in(n0).mean())
+    for p in PERSONAS:      # 同じ町（同じ seed）の S0 との差（対応のある差）
+        row[f"閉じこもりの割合の変化_{p}"] = float(H.closed_in(n[per == p]).mean() - H.closed_in(n0[per == p]).mean())
     esc, bec = H.escaped_and_became(n0, n)
     row["閉じこもりから抜け出した人数"] = int(esc.sum())
     row["閉じこもりになった人数"] = int(bec.sum())
@@ -195,9 +197,9 @@ def fleet_table(rs: pd.DataFrame) -> pd.DataFrame:
     rows = []
     for (n, sc), d in f.groupby(["台数", "シナリオ"]):
         r = {"台数": int(n), "シナリオ": sc, "回数": len(d), "配車": d["配車"].iloc[0]}
-        for c in ["成立率", "閉じこもりの割合", "閉じこもりの割合_C", "中心部への週あたり外出日数_C",
+        for c in ["成立率", "閉じこもりの割合", "閉じこもりの割合_C", "閉じこもりの割合の変化_C", "中心部への週あたり外出日数_C",
                   "総走行距離（km/日）", f"医療費抑制額_{COEF_MAIN}_計"]:
-            m, lo, hi = _ci(pd.to_numeric(d[c], errors="coerce"))
+            m, lo, hi = _ci(pd.to_numeric(d[c], errors="coerce") if c in d else pd.Series(dtype=float))
             r[c] = m
             r[c + "_lo"] = lo
             r[c + "_hi"] = hi

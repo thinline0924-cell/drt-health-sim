@@ -397,6 +397,37 @@ def fig_closed_in(base, *, size="paper", caption=""):
     return fig
 
 
+def fig_closed_in_diff(base, *, size="paper", caption=""):
+    """図3b 閉じこもりの人の割合の、同じ町（同じ seed）の S0 との差。住民像別と全体、S1〜S3。
+    点は町の平均、線は町ごとの差の 2.5〜97.5% 点。0 より下なら閉じこもりが減った。"""
+    (w, h), scale = SIZES[size]
+    apply_style(scale)
+    fig, ax = plt.subplots(figsize=(w, h * 1.05))
+    groups = PERSONA_ORDER + ["計"]
+    scs = [s for s in ["S1", "S2", "S3"] if s in set(base["シナリオ"])]
+    col = lambda g: "閉じこもりの割合の変化" if g == "計" else f"閉じこもりの割合の変化_{g}"
+    _dot_panel(ax, base, col, groups, scs, 100)
+    ax.axhline(0, color=INK, linewidth=0.9, zorder=1.5)
+    fs = plt.rcParams["font.size"]
+    width = 0.72
+    off = np.linspace(-width / 2, width / 2, len(scs))
+    lo_y = ax.get_ylim()[0]
+    for i, g in enumerate(groups):          # 何町で減ったか（差が0より小さい町の数／町の数）
+        for k, sc in enumerate(scs):
+            d = base[base["シナリオ"] == sc][col(g)].dropna()
+            if len(d):
+                ax.text(i + off[k], lo_y, f"{int((d < 0).sum())}\n/{len(d)}", ha="center", va="bottom",
+                        fontsize=fs * 0.55, color=SCENARIO_COLORS[sc], linespacing=0.9)
+    ax.set_ylim(lo_y - (ax.get_ylim()[1] - lo_y) * 0.12, ax.get_ylim()[1])
+    ax.set_ylabel("S0 との差（ポイント）")
+    _scenario_legend(ax, scs, loc="lower left", bbox_to_anchor=(0, 1.0))
+    ax.set_title("図3b　閉じこもりの人の割合の、S0（DRTなし）との差", pad=24)
+    fig.tight_layout()
+    cap = "同じ町（同じ master_seed）どうしの差。下の数字は減った町の数／町の数"
+    note(ax, f"{caption}。{cap}" if caption else cap)
+    return fig
+
+
 def fig_escaped(base, *, size="paper", caption=""):
     """図4 閉じこもりから抜け出した人数（上向き）と、閉じこもりになった人数（下向き）。住民像で積み上げる。"""
     fig, ax = new_figure(size)
@@ -515,7 +546,9 @@ def fig_fleet(ft, n_auto, *, size="paper", caption=""):
         if d.empty:
             continue
         c = SCENARIO_COLORS[sc]
-        for ax, col, sc_ in ((a1, "成立率", 100), (a2, "閉じこもりの割合_C", 100)):
+        low = "閉じこもりの割合の変化_C" if "閉じこもりの割合の変化_C" in d and d["閉じこもりの割合の変化_C"].notna().any() \
+            else "閉じこもりの割合_C"
+        for ax, col, sc_ in ((a1, "成立率", 100), (a2, low, 100)):
             ax.fill_between(d["台数"], d[col + "_lo"] * sc_, d[col + "_hi"] * sc_, color=c, alpha=0.15, linewidth=0)
             ax.plot(d["台数"], d[col] * sc_, "-o", color=c, markersize=3, linewidth=1.4, label=SCENARIO_LABELS[sc])
     for ax in (a1, a2):
@@ -524,10 +557,14 @@ def fig_fleet(ft, n_auto, *, size="paper", caption=""):
             fontsize=fs * 0.82, color=INK_2)
     a1.set_ylabel("予約の成立率（%）")
     a1.set_ylim(0, 102)
-    a2.set_ylabel("住民像Cの閉じこもりの割合（%）")
+    if "閉じこもりの割合の変化_C" in ft and ft["閉じこもりの割合の変化_C"].notna().any():
+        a2.axhline(0, color=INK, linewidth=0.9, zorder=1.5)
+        a2.set_ylabel("住民像C の閉じこもり\n（S0 との差、ポイント）", linespacing=1.4)
+    else:
+        a2.set_ylabel("住民像Cの閉じこもりの割合（%）")
     a2.set_xlabel("DRT の台数")
     a1.legend(loc="lower right")
-    a1.set_title("図7　DRT の台数と、予約の成立率・閉じこもりの割合")
+    a1.set_title("図7　DRT の台数と、予約の成立率・閉じこもりの減り方")
     fig.tight_layout()
     if caption:
         note(a2, caption)
@@ -695,6 +732,9 @@ def experiment_figures(folder, rs, st, ft, figs, tables) -> list[str]:
         n_by = base.groupby("シナリオ")["master_seed"].nunique().to_dict()
         cap_n = "、".join(f"{k} {v}回" for k, v in sorted(n_by.items()))
         save(fig_closed_in(base, caption=f"{cap_n}。点は平均、線は2.5〜97.5%点"), figs / "fig3_closed_in")
+        if "閉じこもりの割合の変化_C" in base:
+            save(fig_closed_in_diff(base, caption=f"{cap_n}。点は平均、線は2.5〜97.5%点"), figs / "fig3b_closed_in_diff")
+            made.append("3b")
         save(fig_escaped(base, caption=f"{cap_n}の平均。右の線は抜け出した人数の2.5〜97.5%点"), figs / "fig4_escaped")
         save(fig_town_saving(base, H.coefficients(ps), caption=f"{cap_n}。棒は平均、線は2.5〜97.5%点"),
              figs / "fig6_town_saving")

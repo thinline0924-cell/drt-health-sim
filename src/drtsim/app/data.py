@@ -20,6 +20,7 @@ FIGURES = [
     ("fig1_region", "図1", "仮想の町の地図", True),
     ("fig2_calibration", "図2", "外出の頻度の再現", False),
     ("fig3_closed_in", "図3", "閉じこもりの割合", True),
+    ("fig3b_closed_in_diff", "図3b", "閉じこもりの割合のS0との差", True),
     ("fig4_escaped", "図4", "抜け出した人数", True),
     ("fig5_saving_dist", "図5", "1人あたり抑制額の分布", False),
     ("fig6_town_saving", "図6", "町全体の抑制額", True),
@@ -167,6 +168,10 @@ def _draw(folder: Path, key: str, size: str):
     cap_n = "、".join(f"{k} {v}回" for k, v in sorted(n_by.items()))
     if key == "fig3_closed_in":
         return F.fig_closed_in(base, size=size, caption=f"{cap_n}。点は平均、線は2.5〜97.5%点")
+    if key == "fig3b_closed_in_diff":
+        if "閉じこもりの割合の変化_C" not in base:
+            raise ValueError("この結果のフォルダは古い集計です。「表と図を作り直す」を押してから描いてください")
+        return F.fig_closed_in_diff(base, size=size, caption=f"{cap_n}。点は平均、線は2.5〜97.5%点")
     if key == "fig4_escaped":
         return F.fig_escaped(base, size=size, caption=f"{cap_n}の平均。右の線は抜け出した人数の2.5〜97.5%点")
     if key == "fig6_town_saving":
