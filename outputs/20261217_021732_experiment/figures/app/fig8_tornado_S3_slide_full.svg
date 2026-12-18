@@ -1,0 +1,1250 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="858.269268pt" height="447.872pt" viewBox="0 0 858.269268 447.872" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-18T18:40:02.828887</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 447.872 
+L 858.269268 447.872 
+L 858.269268 -0 
+L 0 -0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 168.779 372.5745 
+L 474.322395 372.5745 
+L 474.322395 68.633224 
+L 168.779 68.633224 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <path d="M 181.285162 372.5745 
+L 181.285162 68.633224 
+" clip-path="url(#p9ad081b1be)" style="fill: none; stroke: #ece9e2; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_2"/>
+     <g id="text_1">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: middle; fill: #5b6168" x="181.285162" y="386.638373" transform="rotate(-0 181.285162 386.638373)">-3</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_3">
+      <path d="M 228.04034 372.5745 
+L 228.04034 68.633224 
+" clip-path="url(#p9ad081b1be)" style="fill: none; stroke: #ece9e2; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_4"/>
+     <g id="text_2">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: middle; fill: #5b6168" x="228.04034" y="386.638373" transform="rotate(-0 228.04034 386.638373)">-2</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_5">
+      <path d="M 274.795519 372.5745 
+L 274.795519 68.633224 
+" clip-path="url(#p9ad081b1be)" style="fill: none; stroke: #ece9e2; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_6"/>
+     <g id="text_3">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: middle; fill: #5b6168" x="274.795519" y="386.638373" transform="rotate(-0 274.795519 386.638373)">-1</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_7">
+      <path d="M 321.550698 372.5745 
+L 321.550698 68.633224 
+" clip-path="url(#p9ad081b1be)" style="fill: none; stroke: #ece9e2; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_8"/>
+     <g id="text_4">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: middle; fill: #5b6168" x="321.550698" y="386.638373" transform="rotate(-0 321.550698 386.638373)">0</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_9">
+      <path d="M 368.305876 372.5745 
+L 368.305876 68.633224 
+" clip-path="url(#p9ad081b1be)" style="fill: none; stroke: #ece9e2; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_10"/>
+     <g id="text_5">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: middle; fill: #5b6168" x="368.305876" y="386.638373" transform="rotate(-0 368.305876 386.638373)">1</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_11">
+      <path d="M 415.061055 372.5745 
+L 415.061055 68.633224 
+" clip-path="url(#p9ad081b1be)" style="fill: none; stroke: #ece9e2; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_12"/>
+     <g id="text_6">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: middle; fill: #5b6168" x="415.061055" y="386.638373" transform="rotate(-0 415.061055 386.638373)">2</text>
+     </g>
+    </g>
+    <g id="xtick_7">
+     <g id="line2d_13">
+      <path d="M 461.816233 372.5745 
+L 461.816233 68.633224 
+" clip-path="url(#p9ad081b1be)" style="fill: none; stroke: #ece9e2; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_14"/>
+     <g id="text_7">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: middle; fill: #5b6168" x="461.816233" y="386.638373" transform="rotate(-0 461.816233 386.638373)">3</text>
+     </g>
+    </g>
+    <g id="text_8">
+     <text style="font-size: 13.05px; font-family: 'IPAGothic'; text-anchor: middle; fill: #5b6168" x="321.550698" y="403.562971" transform="rotate(-0 321.550698 403.562971)">基本値からのずれ（ポイント）</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_15"/>
+     <g id="text_9">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="165.279" y="358.869342" transform="rotate(-0 165.279 358.869342)">路線バスの便数</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_16"/>
+     <g id="text_10">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="165.279" y="344.093392" transform="rotate(-0 165.279 344.093392)">乗り継ぎの余裕</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_17"/>
+     <g id="text_11">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="165.279" y="329.317443" transform="rotate(-0 165.279 329.317443)">DRTの運行の終わり</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_18"/>
+     <g id="text_12">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="165.279" y="314.541494" transform="rotate(-0 165.279 314.541494)">外出日の歩数</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_19"/>
+     <g id="text_13">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="165.279" y="299.765545" transform="rotate(-0 165.279 299.765545)">徒歩の歩数の扱い</text>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_20"/>
+     <g id="text_14">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="165.279" y="284.989595" transform="rotate(-0 165.279 284.989595)">タブー期間</text>
+     </g>
+    </g>
+    <g id="ytick_7">
+     <g id="line2d_21"/>
+     <g id="text_15">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="165.279" y="270.213646" transform="rotate(-0 165.279 270.213646)">配車の方法</text>
+     </g>
+    </g>
+    <g id="ytick_8">
+     <g id="line2d_22"/>
+     <g id="text_16">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="165.279" y="255.437697" transform="rotate(-0 165.279 255.437697)">停車時間の数え方</text>
+     </g>
+    </g>
+    <g id="ytick_9">
+     <g id="line2d_23"/>
+     <g id="text_17">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="165.279" y="240.661748" transform="rotate(-0 165.279 240.661748)">中心部からの最遠距離</text>
+     </g>
+    </g>
+    <g id="ytick_10">
+     <g id="line2d_24"/>
+     <g id="text_18">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="165.279" y="225.885798" transform="rotate(-0 165.279 225.885798)">車両の定員</text>
+     </g>
+    </g>
+    <g id="ytick_11">
+     <g id="line2d_25"/>
+     <g id="text_19">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="165.279" y="211.109849" transform="rotate(-0 165.279 211.109849)">幹線の数</text>
+     </g>
+    </g>
+    <g id="ytick_12">
+     <g id="line2d_26"/>
+     <g id="text_20">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="165.279" y="196.3339" transform="rotate(-0 165.279 196.3339)">車の利用の割合</text>
+     </g>
+    </g>
+    <g id="ytick_13">
+     <g id="line2d_27"/>
+     <g id="text_21">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="165.279" y="181.557951" transform="rotate(-0 165.279 181.557951)">500m歩けない割合</text>
+     </g>
+    </g>
+    <g id="ytick_14">
+     <g id="line2d_28"/>
+     <g id="text_22">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="165.279" y="166.782001" transform="rotate(-0 165.279 166.782001)">家族の送迎の確率</text>
+     </g>
+    </g>
+    <g id="ytick_15">
+     <g id="line2d_29"/>
+     <g id="text_23">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="165.279" y="152.006052" transform="rotate(-0 165.279 152.006052)">時間枠</text>
+     </g>
+    </g>
+    <g id="ytick_16">
+     <g id="line2d_30"/>
+     <g id="text_24">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="165.279" y="137.230103" transform="rotate(-0 165.279 137.230103)">予約できない割合</text>
+     </g>
+    </g>
+    <g id="ytick_17">
+     <g id="line2d_31"/>
+     <g id="text_25">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="165.279" y="122.454153" transform="rotate(-0 165.279 122.454153)">中心部へ行く割合</text>
+     </g>
+    </g>
+    <g id="ytick_18">
+     <g id="line2d_32"/>
+     <g id="text_26">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="165.279" y="107.678204" transform="rotate(-0 165.279 107.678204)">枝道の最大長</text>
+     </g>
+    </g>
+    <g id="ytick_19">
+     <g id="line2d_33"/>
+     <g id="text_27">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="165.279" y="92.902255" transform="rotate(-0 165.279 92.902255)">DRTの対象者の外出日の歩数</text>
+     </g>
+    </g>
+   </g>
+   <g id="patch_3">
+    <path d="M 321.550698 358.758987 
+L 321.550698 358.758987 
+L 321.550698 353.735165 
+L 321.550698 353.735165 
+z
+" clip-path="url(#p9ad081b1be)" style="fill: #6f8fcf; stroke: #6f8fcf; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 321.550698 353.439646 
+L 321.550698 353.439646 
+L 321.550698 348.415823 
+L 321.550698 348.415823 
+z
+" clip-path="url(#p9ad081b1be)" style="fill: #d2602c; stroke: #d2602c; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 321.550698 343.983038 
+L 321.550698 343.983038 
+L 321.550698 338.959215 
+L 321.550698 338.959215 
+z
+" clip-path="url(#p9ad081b1be)" style="fill: #6f8fcf; stroke: #6f8fcf; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 321.550698 338.663696 
+L 321.550698 338.663696 
+L 321.550698 333.639874 
+L 321.550698 333.639874 
+z
+" clip-path="url(#p9ad081b1be)" style="fill: #d2602c; stroke: #d2602c; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 321.550698 329.207089 
+L 321.550698 329.207089 
+L 321.550698 324.183266 
+L 321.550698 324.183266 
+z
+" clip-path="url(#p9ad081b1be)" style="fill: #6f8fcf; stroke: #6f8fcf; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 321.550698 323.887747 
+L 321.550698 323.887747 
+L 321.550698 318.863924 
+L 321.550698 318.863924 
+z
+" clip-path="url(#p9ad081b1be)" style="fill: #d2602c; stroke: #d2602c; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 321.550698 312.953545 
+L 321.550698 312.953545 
+L 321.550698 305.56557 
+L 321.550698 305.56557 
+z
+" clip-path="url(#p9ad081b1be)" style="fill: #6f8fcf; stroke: #6f8fcf; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 321.550698 298.177595 
+L 321.550698 298.177595 
+L 321.550698 290.789621 
+L 321.550698 290.789621 
+z
+" clip-path="url(#p9ad081b1be)" style="fill: #6f8fcf; stroke: #6f8fcf; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 321.550698 284.879241 
+L 321.550698 284.879241 
+L 321.550698 279.855418 
+L 321.550698 279.855418 
+z
+" clip-path="url(#p9ad081b1be)" style="fill: #6f8fcf; stroke: #6f8fcf; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 321.550698 279.559899 
+L 321.550698 279.559899 
+L 321.550698 274.536077 
+L 321.550698 274.536077 
+z
+" clip-path="url(#p9ad081b1be)" style="fill: #d2602c; stroke: #d2602c; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 321.550698 268.625697 
+L 321.550698 268.625697 
+L 321.550698 261.237722 
+L 321.550698 261.237722 
+z
+" clip-path="url(#p9ad081b1be)" style="fill: #6f8fcf; stroke: #6f8fcf; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 321.550698 253.849748 
+L 321.461368 253.849748 
+L 321.461368 246.461773 
+L 321.550698 246.461773 
+z
+" clip-path="url(#p9ad081b1be)" style="fill: #6f8fcf; stroke: #6f8fcf; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 321.550698 240.551393 
+L 321.461368 240.551393 
+L 321.461368 235.527571 
+L 321.550698 235.527571 
+z
+" clip-path="url(#p9ad081b1be)" style="fill: #6f8fcf; stroke: #6f8fcf; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 321.550698 235.232052 
+L 321.372038 235.232052 
+L 321.372038 230.208229 
+L 321.550698 230.208229 
+z
+" clip-path="url(#p9ad081b1be)" style="fill: #d2602c; stroke: #d2602c; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_17">
+    <path d="M 321.550698 225.775444 
+L 321.729357 225.775444 
+L 321.729357 220.751621 
+L 321.550698 220.751621 
+z
+" clip-path="url(#p9ad081b1be)" style="fill: #6f8fcf; stroke: #6f8fcf; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_18">
+    <path d="M 321.550698 220.456102 
+L 321.461368 220.456102 
+L 321.461368 215.43228 
+L 321.550698 215.43228 
+z
+" clip-path="url(#p9ad081b1be)" style="fill: #d2602c; stroke: #d2602c; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_19">
+    <path d="M 321.550698 210.999495 
+L 321.372038 210.999495 
+L 321.372038 205.975672 
+L 321.550698 205.975672 
+z
+" clip-path="url(#p9ad081b1be)" style="fill: #6f8fcf; stroke: #6f8fcf; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_20">
+    <path d="M 321.550698 205.680153 
+L 321.461368 205.680153 
+L 321.461368 200.65633 
+L 321.550698 200.65633 
+z
+" clip-path="url(#p9ad081b1be)" style="fill: #d2602c; stroke: #d2602c; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_21">
+    <path d="M 321.550698 196.223546 
+L 322.265335 196.223546 
+L 322.265335 191.199723 
+L 321.550698 191.199723 
+z
+" clip-path="url(#p9ad081b1be)" style="fill: #6f8fcf; stroke: #6f8fcf; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_22">
+    <path d="M 321.550698 190.904204 
+L 320.74673 190.904204 
+L 320.74673 185.880381 
+L 321.550698 185.880381 
+z
+" clip-path="url(#p9ad081b1be)" style="fill: url(#h45dcdd6260); stroke: #d2602c; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_23">
+    <path d="M 321.550698 181.447596 
+L 320.925389 181.447596 
+L 320.925389 176.423774 
+L 321.550698 176.423774 
+z
+" clip-path="url(#p9ad081b1be)" style="fill: #6f8fcf; stroke: #6f8fcf; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_24">
+    <path d="M 321.550698 176.128255 
+L 321.461368 176.128255 
+L 321.461368 171.104432 
+L 321.550698 171.104432 
+z
+" clip-path="url(#p9ad081b1be)" style="fill: #d2602c; stroke: #d2602c; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_25">
+    <path d="M 321.550698 166.671647 
+L 320.83606 166.671647 
+L 320.83606 161.647824 
+L 321.550698 161.647824 
+z
+" clip-path="url(#p9ad081b1be)" style="fill: #6f8fcf; stroke: #6f8fcf; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_26">
+    <path d="M 321.550698 161.352305 
+L 320.925389 161.352305 
+L 320.925389 156.328483 
+L 321.550698 156.328483 
+z
+" clip-path="url(#p9ad081b1be)" style="fill: #d2602c; stroke: #d2602c; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_27">
+    <path d="M 321.550698 151.895698 
+L 321.550698 151.895698 
+L 321.550698 146.871875 
+L 321.550698 146.871875 
+z
+" clip-path="url(#p9ad081b1be)" style="fill: #6f8fcf; stroke: #6f8fcf; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_28">
+    <path d="M 321.550698 146.576356 
+L 320.83606 146.576356 
+L 320.83606 141.552533 
+L 321.550698 141.552533 
+z
+" clip-path="url(#p9ad081b1be)" style="fill: #d2602c; stroke: #d2602c; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_29">
+    <path d="M 321.550698 137.119748 
+L 321.104049 137.119748 
+L 321.104049 132.095926 
+L 321.550698 132.095926 
+z
+" clip-path="url(#p9ad081b1be)" style="fill: #6f8fcf; stroke: #6f8fcf; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_30">
+    <path d="M 321.550698 131.800407 
+L 322.354665 131.800407 
+L 322.354665 126.776584 
+L 321.550698 126.776584 
+z
+" clip-path="url(#p9ad081b1be)" style="fill: #d2602c; stroke: #d2602c; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_31">
+    <path d="M 321.550698 122.343799 
+L 322.801314 122.343799 
+L 322.801314 117.319976 
+L 321.550698 117.319976 
+z
+" clip-path="url(#p9ad081b1be)" style="fill: #6f8fcf; stroke: #6f8fcf; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_32">
+    <path d="M 321.550698 117.024457 
+L 231.684993 117.024457 
+L 231.684993 112.000635 
+L 321.550698 112.000635 
+z
+" clip-path="url(#p9ad081b1be)" style="fill: url(#h45dcdd6260); stroke: #d2602c; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_33">
+    <path d="M 321.550698 107.56785 
+L 315.565606 107.56785 
+L 315.565606 102.544027 
+L 321.550698 102.544027 
+z
+" clip-path="url(#p9ad081b1be)" style="fill: #6f8fcf; stroke: #6f8fcf; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_34">
+    <path d="M 321.550698 102.248508 
+L 321.908016 102.248508 
+L 321.908016 97.224685 
+L 321.550698 97.224685 
+z
+" clip-path="url(#p9ad081b1be)" style="fill: url(#h45dcdd6260); stroke: #d2602c; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_35">
+    <path d="M 321.550698 92.791901 
+L 321.550698 92.791901 
+L 321.550698 87.768078 
+L 321.550698 87.768078 
+z
+" clip-path="url(#p9ad081b1be)" style="fill: #6f8fcf; stroke: #6f8fcf; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_36">
+    <path d="M 321.550698 87.472559 
+L 321.550698 87.472559 
+L 321.550698 82.448736 
+L 321.550698 82.448736 
+z
+" clip-path="url(#p9ad081b1be)" style="fill: #d2602c; stroke: #d2602c; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_34">
+    <path d="M 321.550698 372.5745 
+L 321.550698 68.633224 
+" clip-path="url(#p9ad081b1be)" style="fill: none; stroke: #1f2328; stroke-width: 0.9; stroke-linecap: square"/>
+   </g>
+   <g id="patch_37">
+    <path d="M 168.779 372.5745 
+L 168.779 68.633224 
+" style="fill: none; stroke: #d9d5cc; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_38">
+    <path d="M 168.779 372.5745 
+L 474.322395 372.5745 
+" style="fill: none; stroke: #d9d5cc; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_28">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: start; fill: #5b6168" x="324.246669" y="359.320708" transform="rotate(-0 324.246669 359.320708)">2</text>
+   </g>
+   <g id="text_29">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: start; fill: #5b6168" x="324.246669" y="354.001366" transform="rotate(-0 324.246669 354.001366)">6</text>
+   </g>
+   <g id="text_30">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: start; fill: #5b6168" x="324.246669" y="344.544759" transform="rotate(-0 324.246669 344.544759)">0</text>
+   </g>
+   <g id="text_31">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: start; fill: #5b6168" x="324.246669" y="339.225417" transform="rotate(-0 324.246669 339.225417)">10</text>
+   </g>
+   <g id="text_32">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: start; fill: #5b6168" x="324.246669" y="329.768809" transform="rotate(-0 324.246669 329.768809)">18:00</text>
+   </g>
+   <g id="text_33">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: start; fill: #5b6168" x="324.246669" y="324.449468" transform="rotate(-0 324.246669 324.449468)">20:00</text>
+   </g>
+   <g id="text_34">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: start; fill: #5b6168" x="324.246669" y="312.333189" transform="rotate(-0 324.246669 312.333189)">5,865歩</text>
+   </g>
+   <g id="text_35">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: start; fill: #5b6168" x="324.246669" y="297.55724" transform="rotate(-0 324.246669 297.55724)">徒歩の平均を引く</text>
+   </g>
+   <g id="text_36">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: start; fill: #5b6168" x="324.246669" y="285.440962" transform="rotate(-0 324.246669 285.440962)">5</text>
+   </g>
+   <g id="text_37">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: start; fill: #5b6168" x="324.246669" y="280.12162" transform="rotate(-0 324.246669 280.12162)">50</text>
+   </g>
+   <g id="text_38">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: start; fill: #5b6168" x="324.246669" y="268.005341" transform="rotate(-0 324.246669 268.005341)">挿入法のみ</text>
+   </g>
+   <g id="text_39">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="318.765397" y="253.229392" transform="rotate(-0 318.765397 253.229392)">一人ごとに数える</text>
+   </g>
+   <g id="text_40">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="318.765397" y="241.113114" transform="rotate(-0 318.765397 241.113114)">25</text>
+   </g>
+   <g id="text_41">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="318.676067" y="235.793772" transform="rotate(-0 318.676067 235.793772)">40</text>
+   </g>
+   <g id="text_42">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: start; fill: #5b6168" x="324.425328" y="226.337165" transform="rotate(-0 324.425328 226.337165)">4</text>
+   </g>
+   <g id="text_43">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="318.765397" y="221.017823" transform="rotate(-0 318.765397 221.017823)">9</text>
+   </g>
+   <g id="text_44">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="318.676067" y="211.561215" transform="rotate(-0 318.676067 211.561215)">3</text>
+   </g>
+   <g id="text_45">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="318.765397" y="206.241874" transform="rotate(-0 318.765397 206.241874)">6</text>
+   </g>
+   <g id="text_46">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: start; fill: #5b6168" x="324.961306" y="196.785266" transform="rotate(-0 324.961306 196.785266)">送迎が多い</text>
+   </g>
+   <g id="text_47">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="318.050759" y="191.465924" transform="rotate(-0 318.050759 191.465924)">全国※</text>
+   </g>
+   <g id="text_48">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="318.229418" y="182.009317" transform="rotate(-0 318.229418 182.009317)">75歳以上 0.5</text>
+   </g>
+   <g id="text_49">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="318.765397" y="176.689975" transform="rotate(-0 318.765397 176.689975)">75歳以上 0.7</text>
+   </g>
+   <g id="text_50">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="318.140089" y="167.233367" transform="rotate(-0 318.140089 167.233367)">0.0</text>
+   </g>
+   <g id="text_51">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="318.229418" y="161.914026" transform="rotate(-0 318.229418 161.914026)">0.6</text>
+   </g>
+   <g id="text_52">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: start; fill: #5b6168" x="324.246669" y="152.457418" transform="rotate(-0 324.246669 152.457418)">5</text>
+   </g>
+   <g id="text_53">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="318.140089" y="147.138076" transform="rotate(-0 318.140089 147.138076)">30</text>
+   </g>
+   <g id="text_54">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="318.408078" y="137.681469" transform="rotate(-0 318.408078 137.681469)">0.0</text>
+   </g>
+   <g id="text_55">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: start; fill: #5b6168" x="325.050636" y="132.362127" transform="rotate(-0 325.050636 132.362127)">0.3</text>
+   </g>
+   <g id="text_56">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: start; fill: #5b6168" x="325.497285" y="122.90552" transform="rotate(-0 325.497285 122.90552)">0.41</text>
+   </g>
+   <g id="text_57">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="228.989022" y="117.586178" transform="rotate(-0 228.989022 117.586178)">0.8※</text>
+   </g>
+   <g id="text_58">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="312.869635" y="108.12957" transform="rotate(-0 312.869635 108.12957)">500</text>
+   </g>
+   <g id="text_59">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: start; fill: #5b6168" x="324.603988" y="102.810229" transform="rotate(-0 324.603988 102.810229)">1500※</text>
+   </g>
+   <g id="text_60">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: start; fill: #5b6168" x="324.246669" y="93.353621" transform="rotate(-0 324.246669 93.353621)">4,000歩</text>
+   </g>
+   <g id="text_61">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: start; fill: #5b6168" x="324.246669" y="88.034279" transform="rotate(-0 324.246669 88.034279)">7,000歩（国交省の一般の住民）</text>
+   </g>
+   <g id="text_62">
+    <text style="font-size: 9.7875px; font-family: 'IPAGothic'; fill: #5b6168" transform="translate(6 432.908471)">master_seed 1〜10 の平均（配車：insertion_only、insertion_tabu）</text>
+    <text style="font-size: 9.7875px; font-family: 'IPAGothic'; fill: #5b6168" transform="translate(6 442.696353)">※ 外出の頻度のキャリブレーションが許容差（±3ポイント）に収まらなかった設定（参考値、斜線の棒。並びの順位には使わない）</text>
+   </g>
+   <g id="text_63">
+    <text style="font-size: 11.745px; font-family: 'IPAGothic'; fill: #1f2328" transform="translate(168.779 50.888224)">閉じこもりの割合の変化</text>
+    <text style="font-size: 11.745px; font-family: 'IPAGothic'; fill: #1f2328" transform="translate(168.779 62.633224)">（基本 -0.11 ポイント）</text>
+   </g>
+  </g>
+  <g id="axes_2">
+   <g id="patch_39">
+    <path d="M 488.416395 372.5745 
+L 793.95979 372.5745 
+L 793.95979 68.633224 
+L 488.416395 68.633224 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_3">
+    <g id="xtick_8">
+     <g id="line2d_35">
+      <path d="M 535.354941 372.5745 
+L 535.354941 68.633224 
+" clip-path="url(#p9f59701c92)" style="fill: none; stroke: #ece9e2; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_36"/>
+     <g id="text_64">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: middle; fill: #5b6168" x="535.354941" y="386.638373" transform="rotate(-0 535.354941 386.638373)">-4000</text>
+     </g>
+    </g>
+    <g id="xtick_9">
+     <g id="line2d_37">
+      <path d="M 588.271517 372.5745 
+L 588.271517 68.633224 
+" clip-path="url(#p9f59701c92)" style="fill: none; stroke: #ece9e2; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_38"/>
+     <g id="text_65">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: middle; fill: #5b6168" x="588.271517" y="386.638373" transform="rotate(-0 588.271517 386.638373)">-2000</text>
+     </g>
+    </g>
+    <g id="xtick_10">
+     <g id="line2d_39">
+      <path d="M 641.188093 372.5745 
+L 641.188093 68.633224 
+" clip-path="url(#p9f59701c92)" style="fill: none; stroke: #ece9e2; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_40"/>
+     <g id="text_66">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: middle; fill: #5b6168" x="641.188093" y="386.638373" transform="rotate(-0 641.188093 386.638373)">0</text>
+     </g>
+    </g>
+    <g id="xtick_11">
+     <g id="line2d_41">
+      <path d="M 694.104668 372.5745 
+L 694.104668 68.633224 
+" clip-path="url(#p9f59701c92)" style="fill: none; stroke: #ece9e2; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_42"/>
+     <g id="text_67">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: middle; fill: #5b6168" x="694.104668" y="386.638373" transform="rotate(-0 694.104668 386.638373)">2000</text>
+     </g>
+    </g>
+    <g id="xtick_12">
+     <g id="line2d_43">
+      <path d="M 747.021244 372.5745 
+L 747.021244 68.633224 
+" clip-path="url(#p9f59701c92)" style="fill: none; stroke: #ece9e2; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_44"/>
+     <g id="text_68">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: middle; fill: #5b6168" x="747.021244" y="386.638373" transform="rotate(-0 747.021244 386.638373)">4000</text>
+     </g>
+    </g>
+    <g id="text_69">
+     <text style="font-size: 13.05px; font-family: 'IPAGothic'; text-anchor: middle; fill: #5b6168" x="641.188093" y="403.562971" transform="rotate(-0 641.188093 403.562971)">基本値からのずれ（万円/年）</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_4">
+    <g id="ytick_20">
+     <g id="line2d_45"/>
+    </g>
+    <g id="ytick_21">
+     <g id="line2d_46"/>
+    </g>
+    <g id="ytick_22">
+     <g id="line2d_47"/>
+    </g>
+    <g id="ytick_23">
+     <g id="line2d_48"/>
+    </g>
+    <g id="ytick_24">
+     <g id="line2d_49"/>
+    </g>
+    <g id="ytick_25">
+     <g id="line2d_50"/>
+    </g>
+    <g id="ytick_26">
+     <g id="line2d_51"/>
+    </g>
+    <g id="ytick_27">
+     <g id="line2d_52"/>
+    </g>
+    <g id="ytick_28">
+     <g id="line2d_53"/>
+    </g>
+    <g id="ytick_29">
+     <g id="line2d_54"/>
+    </g>
+    <g id="ytick_30">
+     <g id="line2d_55"/>
+    </g>
+    <g id="ytick_31">
+     <g id="line2d_56"/>
+    </g>
+    <g id="ytick_32">
+     <g id="line2d_57"/>
+    </g>
+    <g id="ytick_33">
+     <g id="line2d_58"/>
+    </g>
+    <g id="ytick_34">
+     <g id="line2d_59"/>
+    </g>
+    <g id="ytick_35">
+     <g id="line2d_60"/>
+    </g>
+    <g id="ytick_36">
+     <g id="line2d_61"/>
+    </g>
+    <g id="ytick_37">
+     <g id="line2d_62"/>
+    </g>
+    <g id="ytick_38">
+     <g id="line2d_63"/>
+    </g>
+   </g>
+   <g id="patch_40">
+    <path d="M 641.188093 358.758987 
+L 641.188093 358.758987 
+L 641.188093 353.735165 
+L 641.188093 353.735165 
+z
+" clip-path="url(#p9f59701c92)" style="fill: #6f8fcf; stroke: #6f8fcf; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_41">
+    <path d="M 641.188093 353.439646 
+L 641.188093 353.439646 
+L 641.188093 348.415823 
+L 641.188093 348.415823 
+z
+" clip-path="url(#p9f59701c92)" style="fill: #d2602c; stroke: #d2602c; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_42">
+    <path d="M 641.188093 343.983038 
+L 641.188093 343.983038 
+L 641.188093 338.959215 
+L 641.188093 338.959215 
+z
+" clip-path="url(#p9f59701c92)" style="fill: #6f8fcf; stroke: #6f8fcf; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_43">
+    <path d="M 641.188093 338.663696 
+L 641.188093 338.663696 
+L 641.188093 333.639874 
+L 641.188093 333.639874 
+z
+" clip-path="url(#p9f59701c92)" style="fill: #d2602c; stroke: #d2602c; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_44">
+    <path d="M 641.188093 329.207089 
+L 641.188093 329.207089 
+L 641.188093 324.183266 
+L 641.188093 324.183266 
+z
+" clip-path="url(#p9f59701c92)" style="fill: #6f8fcf; stroke: #6f8fcf; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_45">
+    <path d="M 641.188093 323.887747 
+L 641.188093 323.887747 
+L 641.188093 318.863924 
+L 641.188093 318.863924 
+z
+" clip-path="url(#p9f59701c92)" style="fill: #d2602c; stroke: #d2602c; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_46">
+    <path d="M 641.188093 312.953545 
+L 641.188093 312.953545 
+L 641.188093 305.56557 
+L 641.188093 305.56557 
+z
+" clip-path="url(#p9f59701c92)" style="fill: #6f8fcf; stroke: #6f8fcf; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_47">
+    <path d="M 641.188093 298.177595 
+L 641.188093 298.177595 
+L 641.188093 290.789621 
+L 641.188093 290.789621 
+z
+" clip-path="url(#p9f59701c92)" style="fill: #6f8fcf; stroke: #6f8fcf; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_48">
+    <path d="M 641.188093 284.879241 
+L 641.174286 284.879241 
+L 641.174286 279.855418 
+L 641.188093 279.855418 
+z
+" clip-path="url(#p9f59701c92)" style="fill: #6f8fcf; stroke: #6f8fcf; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_49">
+    <path d="M 641.188093 279.559899 
+L 641.241304 279.559899 
+L 641.241304 274.536077 
+L 641.188093 274.536077 
+z
+" clip-path="url(#p9f59701c92)" style="fill: #d2602c; stroke: #d2602c; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_50">
+    <path d="M 641.188093 268.625697 
+L 641.023855 268.625697 
+L 641.023855 261.237722 
+L 641.188093 261.237722 
+z
+" clip-path="url(#p9f59701c92)" style="fill: #6f8fcf; stroke: #6f8fcf; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_51">
+    <path d="M 641.188093 253.849748 
+L 640.658275 253.849748 
+L 640.658275 246.461773 
+L 641.188093 246.461773 
+z
+" clip-path="url(#p9f59701c92)" style="fill: #6f8fcf; stroke: #6f8fcf; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_52">
+    <path d="M 641.188093 240.551393 
+L 641.555973 240.551393 
+L 641.555973 235.527571 
+L 641.188093 235.527571 
+z
+" clip-path="url(#p9f59701c92)" style="fill: #6f8fcf; stroke: #6f8fcf; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_53">
+    <path d="M 641.188093 235.232052 
+L 640.55444 235.232052 
+L 640.55444 230.208229 
+L 641.188093 230.208229 
+z
+" clip-path="url(#p9f59701c92)" style="fill: #d2602c; stroke: #d2602c; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_54">
+    <path d="M 641.188093 225.775444 
+L 639.627979 225.775444 
+L 639.627979 220.751621 
+L 641.188093 220.751621 
+z
+" clip-path="url(#p9f59701c92)" style="fill: #6f8fcf; stroke: #6f8fcf; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_55">
+    <path d="M 641.188093 220.456102 
+L 641.223471 220.456102 
+L 641.223471 215.43228 
+L 641.188093 215.43228 
+z
+" clip-path="url(#p9f59701c92)" style="fill: #d2602c; stroke: #d2602c; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_56">
+    <path d="M 641.188093 210.999495 
+L 641.976203 210.999495 
+L 641.976203 205.975672 
+L 641.188093 205.975672 
+z
+" clip-path="url(#p9f59701c92)" style="fill: #6f8fcf; stroke: #6f8fcf; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_57">
+    <path d="M 641.188093 205.680153 
+L 639.610146 205.680153 
+L 639.610146 200.65633 
+L 641.188093 200.65633 
+z
+" clip-path="url(#p9f59701c92)" style="fill: #d2602c; stroke: #d2602c; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_58">
+    <path d="M 641.188093 196.223546 
+L 639.12261 196.223546 
+L 639.12261 191.199723 
+L 641.188093 191.199723 
+z
+" clip-path="url(#p9f59701c92)" style="fill: #6f8fcf; stroke: #6f8fcf; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_59">
+    <path d="M 641.188093 190.904204 
+L 646.372652 190.904204 
+L 646.372652 185.880381 
+L 641.188093 185.880381 
+z
+" clip-path="url(#p9f59701c92)" style="fill: url(#h45dcdd6260); stroke: #d2602c; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_60">
+    <path d="M 641.188093 181.447596 
+L 638.571796 181.447596 
+L 638.571796 176.423774 
+L 641.188093 176.423774 
+z
+" clip-path="url(#p9f59701c92)" style="fill: #6f8fcf; stroke: #6f8fcf; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_61">
+    <path d="M 641.188093 176.128255 
+L 643.245809 176.128255 
+L 643.245809 171.104432 
+L 641.188093 171.104432 
+z
+" clip-path="url(#p9f59701c92)" style="fill: #d2602c; stroke: #d2602c; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_62">
+    <path d="M 641.188093 166.671647 
+L 643.216471 166.671647 
+L 643.216471 161.647824 
+L 641.188093 161.647824 
+z
+" clip-path="url(#p9f59701c92)" style="fill: #6f8fcf; stroke: #6f8fcf; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_63">
+    <path d="M 641.188093 161.352305 
+L 638.311777 161.352305 
+L 638.311777 156.328483 
+L 641.188093 156.328483 
+z
+" clip-path="url(#p9f59701c92)" style="fill: #d2602c; stroke: #d2602c; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_64">
+    <path d="M 641.188093 151.895698 
+L 639.130951 151.895698 
+L 639.130951 146.871875 
+L 641.188093 146.871875 
+z
+" clip-path="url(#p9f59701c92)" style="fill: #6f8fcf; stroke: #6f8fcf; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_65">
+    <path d="M 641.188093 146.576356 
+L 644.170832 146.576356 
+L 644.170832 141.552533 
+L 641.188093 141.552533 
+z
+" clip-path="url(#p9f59701c92)" style="fill: #d2602c; stroke: #d2602c; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_66">
+    <path d="M 641.188093 137.119748 
+L 642.970546 137.119748 
+L 642.970546 132.095926 
+L 641.188093 132.095926 
+z
+" clip-path="url(#p9f59701c92)" style="fill: #6f8fcf; stroke: #6f8fcf; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_67">
+    <path d="M 641.188093 131.800407 
+L 636.426064 131.800407 
+L 636.426064 126.776584 
+L 641.188093 126.776584 
+z
+" clip-path="url(#p9f59701c92)" style="fill: #d2602c; stroke: #d2602c; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_68">
+    <path d="M 641.188093 122.343799 
+L 633.795673 122.343799 
+L 633.795673 117.319976 
+L 641.188093 117.319976 
+z
+" clip-path="url(#p9f59701c92)" style="fill: #6f8fcf; stroke: #6f8fcf; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_69">
+    <path d="M 641.188093 117.024457 
+L 645.992691 117.024457 
+L 645.992691 112.000635 
+L 641.188093 112.000635 
+z
+" clip-path="url(#p9f59701c92)" style="fill: url(#h45dcdd6260); stroke: #d2602c; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_70">
+    <path d="M 641.188093 107.56785 
+L 627.592323 107.56785 
+L 627.592323 102.544027 
+L 641.188093 102.544027 
+z
+" clip-path="url(#p9f59701c92)" style="fill: #6f8fcf; stroke: #6f8fcf; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_71">
+    <path d="M 641.188093 102.248508 
+L 643.485694 102.248508 
+L 643.485694 97.224685 
+L 641.188093 97.224685 
+z
+" clip-path="url(#p9f59701c92)" style="fill: url(#h45dcdd6260); stroke: #d2602c; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_72">
+    <path d="M 641.188093 92.791901 
+L 663.654519 92.791901 
+L 663.654519 87.768078 
+L 641.188093 87.768078 
+z
+" clip-path="url(#p9f59701c92)" style="fill: #6f8fcf; stroke: #6f8fcf; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_73">
+    <path d="M 641.188093 87.472559 
+L 731.053797 87.472559 
+L 731.053797 82.448736 
+L 641.188093 82.448736 
+z
+" clip-path="url(#p9f59701c92)" style="fill: #d2602c; stroke: #d2602c; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_64">
+    <path d="M 641.188093 372.5745 
+L 641.188093 68.633224 
+" clip-path="url(#p9f59701c92)" style="fill: none; stroke: #1f2328; stroke-width: 0.9; stroke-linecap: square"/>
+   </g>
+   <g id="patch_74">
+    <path d="M 488.416395 372.5745 
+L 488.416395 68.633224 
+" style="fill: none; stroke: #d9d5cc; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_75">
+    <path d="M 488.416395 372.5745 
+L 793.95979 372.5745 
+" style="fill: none; stroke: #d9d5cc; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_70">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: start; fill: #5b6168" x="643.884064" y="359.320708" transform="rotate(-0 643.884064 359.320708)">2</text>
+   </g>
+   <g id="text_71">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: start; fill: #5b6168" x="643.884064" y="354.001366" transform="rotate(-0 643.884064 354.001366)">6</text>
+   </g>
+   <g id="text_72">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: start; fill: #5b6168" x="643.884064" y="344.544759" transform="rotate(-0 643.884064 344.544759)">0</text>
+   </g>
+   <g id="text_73">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: start; fill: #5b6168" x="643.884064" y="339.225417" transform="rotate(-0 643.884064 339.225417)">10</text>
+   </g>
+   <g id="text_74">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: start; fill: #5b6168" x="643.884064" y="329.768809" transform="rotate(-0 643.884064 329.768809)">18:00</text>
+   </g>
+   <g id="text_75">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: start; fill: #5b6168" x="643.884064" y="324.449468" transform="rotate(-0 643.884064 324.449468)">20:00</text>
+   </g>
+   <g id="text_76">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: start; fill: #5b6168" x="643.884064" y="312.333189" transform="rotate(-0 643.884064 312.333189)">5,865歩</text>
+   </g>
+   <g id="text_77">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: start; fill: #5b6168" x="643.884064" y="297.55724" transform="rotate(-0 643.884064 297.55724)">徒歩の平均を引く</text>
+   </g>
+   <g id="text_78">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="638.478315" y="285.440962" transform="rotate(-0 638.478315 285.440962)">5</text>
+   </g>
+   <g id="text_79">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: start; fill: #5b6168" x="643.937276" y="280.12162" transform="rotate(-0 643.937276 280.12162)">50</text>
+   </g>
+   <g id="text_80">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="638.327884" y="268.005341" transform="rotate(-0 638.327884 268.005341)">挿入法のみ</text>
+   </g>
+   <g id="text_81">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="637.962304" y="253.229392" transform="rotate(-0 637.962304 253.229392)">一人ごとに数える</text>
+   </g>
+   <g id="text_82">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: start; fill: #5b6168" x="644.251945" y="241.113114" transform="rotate(-0 644.251945 241.113114)">25</text>
+   </g>
+   <g id="text_83">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="637.858469" y="235.793772" transform="rotate(-0 637.858469 235.793772)">40</text>
+   </g>
+   <g id="text_84">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="636.932008" y="226.337165" transform="rotate(-0 636.932008 226.337165)">4</text>
+   </g>
+   <g id="text_85">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: start; fill: #5b6168" x="643.919442" y="221.017823" transform="rotate(-0 643.919442 221.017823)">9</text>
+   </g>
+   <g id="text_86">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: start; fill: #5b6168" x="644.672174" y="211.561215" transform="rotate(-0 644.672174 211.561215)">3</text>
+   </g>
+   <g id="text_87">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="636.914175" y="206.241874" transform="rotate(-0 636.914175 206.241874)">6</text>
+   </g>
+   <g id="text_88">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="636.426639" y="196.785266" transform="rotate(-0 636.426639 196.785266)">送迎が多い</text>
+   </g>
+   <g id="text_89">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: start; fill: #5b6168" x="649.068623" y="191.465924" transform="rotate(-0 649.068623 191.465924)">全国※</text>
+   </g>
+   <g id="text_90">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="635.875824" y="182.009317" transform="rotate(-0 635.875824 182.009317)">75歳以上 0.5</text>
+   </g>
+   <g id="text_91">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: start; fill: #5b6168" x="645.94178" y="176.689975" transform="rotate(-0 645.94178 176.689975)">75歳以上 0.7</text>
+   </g>
+   <g id="text_92">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: start; fill: #5b6168" x="645.912442" y="167.233367" transform="rotate(-0 645.912442 167.233367)">0.0</text>
+   </g>
+   <g id="text_93">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="635.615806" y="161.914026" transform="rotate(-0 635.615806 161.914026)">0.6</text>
+   </g>
+   <g id="text_94">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="636.43498" y="152.457418" transform="rotate(-0 636.43498 152.457418)">5</text>
+   </g>
+   <g id="text_95">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: start; fill: #5b6168" x="646.866803" y="147.138076" transform="rotate(-0 646.866803 147.138076)">30</text>
+   </g>
+   <g id="text_96">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: start; fill: #5b6168" x="645.666517" y="137.681469" transform="rotate(-0 645.666517 137.681469)">0.0</text>
+   </g>
+   <g id="text_97">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="633.730093" y="132.362127" transform="rotate(-0 633.730093 132.362127)">0.3</text>
+   </g>
+   <g id="text_98">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="631.099702" y="122.90552" transform="rotate(-0 631.099702 122.90552)">0.41</text>
+   </g>
+   <g id="text_99">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: start; fill: #5b6168" x="648.688662" y="117.586178" transform="rotate(-0 648.688662 117.586178)">0.8※</text>
+   </g>
+   <g id="text_100">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="624.896351" y="108.12957" transform="rotate(-0 624.896351 108.12957)">500</text>
+   </g>
+   <g id="text_101">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: start; fill: #5b6168" x="646.181665" y="102.810229" transform="rotate(-0 646.181665 102.810229)">1500※</text>
+   </g>
+   <g id="text_102">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: start; fill: #5b6168" x="666.35049" y="93.353621" transform="rotate(-0 666.35049 93.353621)">4,000歩</text>
+   </g>
+   <g id="text_103">
+    <text style="font-size: 8.091px; font-family: 'IPAGothic'; text-anchor: start; fill: #5b6168" x="733.749768" y="88.034279" transform="rotate(-0 733.749768 88.034279)">7,000歩（国交省の一般の住民）</text>
+   </g>
+   <g id="text_104">
+    <text style="font-size: 11.745px; font-family: 'IPAGothic'; fill: #1f2328" transform="translate(488.416395 50.888224)">町全体の医療費抑制額</text>
+    <text style="font-size: 11.745px; font-family: 'IPAGothic'; fill: #1f2328" transform="translate(488.416395 62.633224)">（基本 1,089 万円/年、係数0.065）</text>
+   </g>
+   <g id="legend_1">
+    <g id="patch_76">
+     <path d="M 708.80854 347.908853 
+L 728.38354 347.908853 
+L 728.38354 341.057603 
+L 708.80854 341.057603 
+z
+" style="fill: #6f8fcf; stroke: #6f8fcf; stroke-linejoin: miter"/>
+    </g>
+    <g id="text_105">
+     <text style="font-size: 9.7875px; font-family: 'IPAGothic'; text-anchor: start; fill: #1f2328" x="736.21354" y="347.908853" transform="rotate(-0 736.21354 347.908853)">下限側の値</text>
+    </g>
+    <g id="patch_77">
+     <path d="M 708.80854 362.590103 
+L 728.38354 362.590103 
+L 728.38354 355.738853 
+L 708.80854 355.738853 
+z
+" style="fill: #d2602c; stroke: #d2602c; stroke-linejoin: miter"/>
+    </g>
+    <g id="text_106">
+     <text style="font-size: 9.7875px; font-family: 'IPAGothic'; text-anchor: start; fill: #1f2328" x="736.21354" y="362.590103" transform="rotate(-0 736.21354 362.590103)">上限側の値</text>
+    </g>
+   </g>
+  </g>
+  <g id="text_107">
+   <text style="font-weight: 700; font-size: 14.094px; font-family: 'IPAGothic'; text-anchor: start; fill: #1f2328" x="9.84" y="19.601068" transform="rotate(-0 9.84 19.601068)">図8　感度分析（S3 補完型 − S0）</text>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p9ad081b1be">
+   <rect x="168.779" y="68.633224" width="305.543395" height="303.941276"/>
+  </clipPath>
+  <clipPath id="p9f59701c92">
+   <rect x="488.416395" y="68.633224" width="305.543395" height="303.941276"/>
+  </clipPath>
+ </defs>
+ <defs>
+  <pattern id="h45dcdd6260" patternUnits="userSpaceOnUse" x="0" y="0" width="72" height="72">
+   <rect x="0" y="0" width="73" height="73" fill="#ffffff"/>
+   <path d="M -36 36 
+L 36 -36 
+M -33 39 
+L 39 -33 
+M -30 42 
+L 42 -30 
+M -27 45 
+L 45 -27 
+M -24 48 
+L 48 -24 
+M -21 51 
+L 51 -21 
+M -18 54 
+L 54 -18 
+M -15 57 
+L 57 -15 
+M -12 60 
+L 60 -12 
+M -9 63 
+L 63 -9 
+M -6 66 
+L 66 -6 
+M -3 69 
+L 69 -3 
+M 0 72 
+L 72 0 
+M 3 75 
+L 75 3 
+M 6 78 
+L 78 6 
+M 9 81 
+L 81 9 
+M 12 84 
+L 84 12 
+M 15 87 
+L 87 15 
+M 18 90 
+L 90 18 
+M 21 93 
+L 93 21 
+M 24 96 
+L 96 24 
+M 27 99 
+L 99 27 
+M 30 102 
+L 102 30 
+M 33 105 
+L 105 33 
+M 36 108 
+L 108 36 
+" style="fill: #d2602c; stroke: #d2602c; stroke-width: 1.0; stroke-linecap: butt; stroke-linejoin: miter"/>
+  </pattern>
+ </defs>
+</svg>

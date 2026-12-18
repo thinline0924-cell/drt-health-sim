@@ -579,7 +579,8 @@ def fig_town_saving(base, coefs, *, size="paper", caption=""):
         ax.set_title(f"{kind}の係数", fontsize=fs, loc="left", fontweight="normal", color=INK_2)
         ax.margins(y=0.15)
     axes[0].set_ylabel("町全体の年間医療費抑制額（万円）")
-    axes[0].legend(loc="upper left", fontsize=fs * 0.82)
+    fig.legend(*axes[0].get_legend_handles_labels(), loc="upper right", ncol=3, frameon=False, fontsize=fs * 0.82,
+               bbox_to_anchor=(0.99, 1.0))   # 棒と数字に重ならないよう、見出しの横に1行で
     fig.suptitle("図6　町全体の年間医療費抑制額", x=0.01, ha="left", fontweight="bold", fontsize=fs * 1.08)
     fig.tight_layout()
     if caption:

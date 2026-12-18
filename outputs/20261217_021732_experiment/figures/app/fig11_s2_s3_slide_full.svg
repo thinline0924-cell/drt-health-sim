@@ -1,0 +1,338 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="858.306pt" height="382.2512pt" viewBox="0 0 858.306 382.2512" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-18T18:40:09.803820</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 382.2512 
+L 858.306 382.2512 
+L 858.306 -0 
+L 0 -0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 15.294 336.72745 
+L 171.1812 336.72745 
+L 171.1812 77.207527 
+L 15.294 77.207527 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1"/>
+     <g id="text_1">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: middle; fill: #5b6168" x="49.498206" y="350.791323" transform="rotate(-0 49.498206 350.791323)">S2</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_2"/>
+     <g id="text_2">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: middle; fill: #5b6168" x="136.976994" y="350.791323" transform="rotate(-0 136.976994 350.791323)">S3</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2"/>
+   <g id="patch_3">
+    <path d="M 22.379782 336.72745 
+L 76.61663 336.72745 
+L 76.61663 213.826864 
+L 22.379782 213.826864 
+z
+" clip-path="url(#pab27c25fbb)" style="fill: #3b62b5"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 109.85857 336.72745 
+L 164.095418 336.72745 
+L 164.095418 129.111512 
+L 109.85857 129.111512 
+z
+" clip-path="url(#pab27c25fbb)" style="fill: #d2602c"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 15.294 336.72745 
+L 171.1812 336.72745 
+" style="fill: none; stroke: #d9d5cc; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 10.179px; font-family: 'IPAGothic'; text-anchor: middle; fill: #1f2328" x="49.498206" y="206.375713" transform="rotate(-0 49.498206 206.375713)">51.6%</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 10.179px; font-family: 'IPAGothic'; text-anchor: middle; fill: #1f2328" x="136.976994" y="121.660361" transform="rotate(-0 136.976994 121.660361)">87.2%</text>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 9.7875px; font-family: 'IPAGothic'; text-anchor: start; fill: #5b6168" x="6" y="377.075171" transform="rotate(-0 6 377.075171)">基本実験の平均（master_seed 1〜30）。必要な台数は図7の台数の実験から直線で補った値</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 10.179px; font-family: 'IPAGothic'; fill: #1f2328" transform="translate(47.4321 61.028527)">同じ台数での成立率</text>
+    <text style="font-size: 10.179px; font-family: 'IPAGothic'; fill: #1f2328" transform="translate(65.24535 71.207527)">（32台、%）</text>
+   </g>
+  </g>
+  <g id="axes_2">
+   <g id="patch_6">
+    <path d="M 185.2752 336.72745 
+L 341.1624 336.72745 
+L 341.1624 77.207527 
+L 185.2752 77.207527 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_3">
+    <g id="xtick_3">
+     <g id="line2d_3"/>
+     <g id="text_7">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: middle; fill: #5b6168" x="219.479406" y="350.791323" transform="rotate(-0 219.479406 350.791323)">S2</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_4"/>
+     <g id="text_8">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: middle; fill: #5b6168" x="306.958194" y="350.791323" transform="rotate(-0 306.958194 350.791323)">S3</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_4"/>
+   <g id="patch_7">
+    <path d="M 192.360982 336.72745 
+L 246.59783 336.72745 
+L 246.59783 129.111512 
+L 192.360982 129.111512 
+z
+" clip-path="url(#p77a55272bc)" style="fill: #3b62b5"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 279.83977 336.72745 
+L 334.076618 336.72745 
+L 334.076618 215.789 
+L 279.83977 215.789 
+z
+" clip-path="url(#p77a55272bc)" style="fill: #d2602c"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 185.2752 336.72745 
+L 341.1624 336.72745 
+" style="fill: none; stroke: #d9d5cc; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_9">
+    <text style="font-size: 10.179px; font-family: 'IPAGothic'; text-anchor: middle; fill: #1f2328" x="219.479406" y="121.660361" transform="rotate(-0 219.479406 121.660361)">54台</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 10.179px; font-family: 'IPAGothic'; text-anchor: middle; fill: #1f2328" x="306.958194" y="208.337849" transform="rotate(-0 306.958194 208.337849)">32台</text>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 10.179px; font-family: 'IPAGothic'; fill: #1f2328" transform="translate(219.95805 50.849527)">S3 と同じ成立率に</text>
+    <text style="font-size: 10.179px; font-family: 'IPAGothic'; fill: #1f2328" transform="translate(237.7713 61.028527)">必要な台数</text>
+    <text style="font-size: 10.179px; font-family: 'IPAGothic'; fill: #1f2328" transform="translate(227.5923 71.207527)">（成立率 87%）</text>
+   </g>
+  </g>
+  <g id="axes_3">
+   <g id="patch_10">
+    <path d="M 355.2564 336.72745 
+L 511.1436 336.72745 
+L 511.1436 77.207527 
+L 355.2564 77.207527 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_5">
+    <g id="xtick_5">
+     <g id="line2d_5"/>
+     <g id="text_12">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: middle; fill: #5b6168" x="389.460606" y="350.791323" transform="rotate(-0 389.460606 350.791323)">S2</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_6"/>
+     <g id="text_13">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: middle; fill: #5b6168" x="476.939394" y="350.791323" transform="rotate(-0 476.939394 350.791323)">S3</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_6"/>
+   <g id="patch_11">
+    <path d="M 362.342182 336.72745 
+L 416.57903 336.72745 
+L 416.57903 246.333292 
+L 362.342182 246.333292 
+z
+" clip-path="url(#p3128066155)" style="fill: #3b62b5"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 449.82097 336.72745 
+L 504.057818 336.72745 
+L 504.057818 129.111512 
+L 449.82097 129.111512 
+z
+" clip-path="url(#p3128066155)" style="fill: #d2602c"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 355.2564 336.72745 
+L 511.1436 336.72745 
+" style="fill: none; stroke: #d9d5cc; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 10.179px; font-family: 'IPAGothic'; text-anchor: middle; fill: #1f2328" x="389.460606" y="238.882141" transform="rotate(-0 389.460606 238.882141)">2,350</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 10.179px; font-family: 'IPAGothic'; text-anchor: middle; fill: #1f2328" x="476.939394" y="121.660361" transform="rotate(-0 476.939394 121.660361)">5,398</text>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 10.179px; font-family: 'IPAGothic'; fill: #1f2328" transform="translate(395.02875 61.028527)">DRTの総走行距離</text>
+    <text style="font-size: 10.179px; font-family: 'IPAGothic'; fill: #1f2328" transform="translate(410.29725 71.207527)">（km/日）</text>
+   </g>
+  </g>
+  <g id="axes_4">
+   <g id="patch_14">
+    <path d="M 525.2376 336.72745 
+L 681.1248 336.72745 
+L 681.1248 77.207527 
+L 525.2376 77.207527 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_7">
+    <g id="xtick_7">
+     <g id="line2d_7"/>
+     <g id="text_17">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: middle; fill: #5b6168" x="559.441806" y="350.791323" transform="rotate(-0 559.441806 350.791323)">S2</text>
+     </g>
+    </g>
+    <g id="xtick_8">
+     <g id="line2d_8"/>
+     <g id="text_18">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: middle; fill: #5b6168" x="646.920594" y="350.791323" transform="rotate(-0 646.920594 350.791323)">S3</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_8"/>
+   <g id="patch_15">
+    <path d="M 532.323382 336.72745 
+L 586.56023 336.72745 
+L 586.56023 129.111512 
+L 532.323382 129.111512 
+z
+" clip-path="url(#p5dd41e1b99)" style="fill: #3b62b5"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 619.80217 336.72745 
+L 674.039018 336.72745 
+L 674.039018 137.22627 
+L 619.80217 137.22627 
+z
+" clip-path="url(#p5dd41e1b99)" style="fill: #d2602c"/>
+   </g>
+   <g id="patch_17">
+    <path d="M 525.2376 336.72745 
+L 681.1248 336.72745 
+" style="fill: none; stroke: #d9d5cc; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 10.179px; font-family: 'IPAGothic'; text-anchor: middle; fill: #1f2328" x="559.441806" y="121.660361" transform="rotate(-0 559.441806 121.660361)">7.1%</text>
+   </g>
+   <g id="text_20">
+    <text style="font-size: 10.179px; font-family: 'IPAGothic'; text-anchor: middle; fill: #1f2328" x="646.920594" y="129.775119" transform="rotate(-0 646.920594 129.775119)">6.8%</text>
+   </g>
+   <g id="text_21">
+    <text style="font-size: 10.179px; font-family: 'IPAGothic'; fill: #1f2328" transform="translate(580.27845 50.849527)">住民像Cの</text>
+    <text style="font-size: 10.179px; font-family: 'IPAGothic'; fill: #1f2328" transform="translate(562.4652 61.028527)">閉じこもりの割合</text>
+    <text style="font-size: 10.179px; font-family: 'IPAGothic'; fill: #1f2328" transform="translate(590.45745 71.207527)">（%）</text>
+   </g>
+  </g>
+  <g id="axes_5">
+   <g id="patch_18">
+    <path d="M 695.2188 336.72745 
+L 851.106 336.72745 
+L 851.106 77.207527 
+L 695.2188 77.207527 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_9">
+    <g id="xtick_9">
+     <g id="line2d_9"/>
+     <g id="text_22">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: middle; fill: #5b6168" x="729.423006" y="350.791323" transform="rotate(-0 729.423006 350.791323)">S2</text>
+     </g>
+    </g>
+    <g id="xtick_10">
+     <g id="line2d_10"/>
+     <g id="text_23">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: middle; fill: #5b6168" x="816.901794" y="350.791323" transform="rotate(-0 816.901794 350.791323)">S3</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_10"/>
+   <g id="patch_19">
+    <path d="M 702.304582 336.72745 
+L 756.54143 336.72745 
+L 756.54143 213.627594 
+L 702.304582 213.627594 
+z
+" clip-path="url(#pcade8cd58e)" style="fill: #3b62b5"/>
+   </g>
+   <g id="patch_20">
+    <path d="M 789.78337 336.72745 
+L 844.020218 336.72745 
+L 844.020218 129.111512 
+L 789.78337 129.111512 
+z
+" clip-path="url(#pcade8cd58e)" style="fill: #d2602c"/>
+   </g>
+   <g id="patch_21">
+    <path d="M 695.2188 336.72745 
+L 851.106 336.72745 
+" style="fill: none; stroke: #d9d5cc; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_24">
+    <text style="font-size: 10.179px; font-family: 'IPAGothic'; text-anchor: middle; fill: #1f2328" x="729.423006" y="206.176443" transform="rotate(-0 729.423006 206.176443)">7,953</text>
+   </g>
+   <g id="text_25">
+    <text style="font-size: 10.179px; font-family: 'IPAGothic'; text-anchor: middle; fill: #1f2328" x="816.901794" y="121.660361" transform="rotate(-0 816.901794 121.660361)">13,414</text>
+   </g>
+   <g id="text_26">
+    <text style="font-size: 10.179px; font-family: 'IPAGothic'; fill: #1f2328" transform="translate(727.3569 50.849527)">住民像Cの1人あたり</text>
+    <text style="font-size: 10.179px; font-family: 'IPAGothic'; fill: #1f2328" transform="translate(742.6254 61.028527)">医療費抑制額</text>
+    <text style="font-size: 10.179px; font-family: 'IPAGothic'; fill: #1f2328" transform="translate(722.2674 71.207527)">（円/年、係数0.065）</text>
+   </g>
+  </g>
+  <g id="text_27">
+   <text style="font-weight: 700; font-size: 14.094px; font-family: 'IPAGothic'; text-anchor: start; fill: #1f2328" x="9.84" y="19.601068" transform="rotate(-0 9.84 19.601068)">図11　フィーダー型（S2）と補完型（S3）の比較</text>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pab27c25fbb">
+   <rect x="15.294" y="77.207527" width="155.8872" height="259.519923"/>
+  </clipPath>
+  <clipPath id="p77a55272bc">
+   <rect x="185.2752" y="77.207527" width="155.8872" height="259.519923"/>
+  </clipPath>
+  <clipPath id="p3128066155">
+   <rect x="355.2564" y="77.207527" width="155.8872" height="259.519923"/>
+  </clipPath>
+  <clipPath id="p5dd41e1b99">
+   <rect x="525.2376" y="77.207527" width="155.8872" height="259.519923"/>
+  </clipPath>
+  <clipPath id="pcade8cd58e">
+   <rect x="695.2188" y="77.207527" width="155.8872" height="259.519923"/>
+  </clipPath>
+ </defs>
+</svg>
