@@ -26,3 +26,17 @@ def test_share_zero_makes_s3_equal_to_s0() -> None:
         r0 = simulate(ps, "S0", 1, w)
         r3 = simulate(ps, "S3", 1, w, 1)
     assert np.array_equal(r0.outings.success, r3.outings.success)
+
+
+def test_realistic_app_data_is_json() -> None:
+    """画面の「結果」タブ（現実的な規模）に渡す値が JSON にできる（nan を含まない）。"""
+    import json
+
+    import pytest
+
+    from drtsim import realistic as RL
+    if not RL.ready():
+        pytest.skip("現実的な規模の結果がまだない")
+    d = RL.app_data()
+    assert d["ready"] and d["vehicles"] == [2, 3, 4, 5]
+    json.dumps(d, allow_nan=False)

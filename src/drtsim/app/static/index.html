@@ -38,6 +38,12 @@
     <!-- 結果 -->
     <section class="view" id="view-results" hidden>
       <div class="filters">
+        <label class="fl">規模
+          <select class="sel" id="f-scale">
+            <option value="real">現実的な規模（主な結果）</option>
+            <option value="upper">上限（参考）</option>
+          </select>
+        </label>
         <label class="fl">主に見るシナリオ
           <select class="sel" id="f-sc">
             <option value="S3">S3 補完型</option>
@@ -45,7 +51,21 @@
             <option value="S1">S1 DRT全面</option>
           </select>
         </label>
-        <label class="fl">住民像
+        <label class="fl real-only">利用の水準
+          <select class="sel" id="f-level">
+            <option value="shiwa">紫波町並み（登録 4%）</option>
+            <option value="chikuzen">筑前町並み（登録 1.5%）</option>
+          </select>
+        </label>
+        <label class="fl real-only">台数
+          <select class="sel" id="f-nv">
+            <option value="2">2台</option>
+            <option value="3">3台</option>
+            <option value="4">4台</option>
+            <option value="5" selected>5台</option>
+          </select>
+        </label>
+        <label class="fl upper-only">住民像
           <select class="sel" id="f-persona">
             <option value="">全員</option>
             <option value="A">A 車を運転する</option>
@@ -148,6 +168,7 @@
                 <option value="base">基本の実験だけ</option>
                 <option value="sensitivity">感度分析だけ</option>
                 <option value="fleet">台数の実験だけ</option>
+                <option value="realistic">現実的な規模（実績に合わせる、約20分）</option>
               </select>
             </label>
             <label class="fl">配車の方法

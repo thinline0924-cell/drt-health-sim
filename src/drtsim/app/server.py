@@ -52,6 +52,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(D.folders())
             if u.path == "/api/results":
                 return self._json(D.results(D.folder_path(q.get("folder"))))
+            if u.path == "/api/realistic":
+                return self._json(D.realistic())
             if u.path == "/api/progress":
                 return self._json(D.progress(D.folder_path(q.get("folder"))))
             if u.path == "/api/town":

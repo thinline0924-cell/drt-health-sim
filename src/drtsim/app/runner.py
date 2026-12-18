@@ -11,7 +11,8 @@ from pathlib import Path
 from .data import OUTPUTS, ROOT
 
 LOGS = OUTPUTS / "_app_logs"
-WHAT_NAMES = {"run": "実験の計算", "estimate": "計算時間の見積もり", "figures": "表と図の作り直し"}
+WHAT_NAMES = {"run": "実験の計算", "estimate": "計算時間の見積もり", "figures": "表と図の作り直し",
+              "realistic": "現実的な規模の計算"}
 PARTS = {"all": "base,sensitivity,fleet", "base": "base", "sensitivity": "sensitivity", "fleet": "fleet"}
 
 
@@ -36,7 +37,10 @@ class Runner:
             if self.running():
                 raise ValueError(f"いまは「{WHAT_NAMES[self.what]}」が動いています。終わるか止めてからにしてください")
             cmd = [sys.executable, "-m", "drtsim.experiment", what]
-            if what in ("run", "estimate"):
+            if what == "realistic":     # 実績に合わせた登録の割合 × 2〜5台（PLAN 10章）。止めても続きから
+                cmd = [sys.executable, "-m", "drtsim.realistic", "run",
+                       "--jobs", str(max(1, min(int(jobs), os.cpu_count() or 1)))]
+            elif what in ("run", "estimate"):
                 if method not in ("tabu", "insertion"):
                     raise ValueError("配車の方法が正しくありません")
                 cmd += ["--method", method, "--jobs", str(max(1, min(int(jobs), os.cpu_count() or 1)))]

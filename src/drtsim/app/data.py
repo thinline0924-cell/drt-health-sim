@@ -31,7 +31,12 @@ FIGURES = [
     ("fig9_representatives", "図9", "代表の4人", False),
     ("fig10_tabu", "図10", "タブー探索の収束", False),
     ("fig11_s2_s3", "図11", "S2とS3の比較", True),
+    ("fig12_realistic_fleet", "図12", "現実的な規模：台数と抑制額", True),
+    ("fig13_realistic_scale", "図13", "利用回数と抑制額（上限も）", True),
+    ("fig14_realistic_users", "図14", "登録した人の外出", True),
+    ("fig15_realistic_benchmark", "図15", "実績とモデルの合わせ方", True),
 ]
+REAL_KEYS = {"fig12_realistic_fleet", "fig13_realistic_scale", "fig14_realistic_users", "fig15_realistic_benchmark"}
 SIZES = ["slide_full", "slide_half", "paper"]
 FORMATS = {"png": "image/png", "svg": "image/svg+xml", "pdf": "application/pdf"}
 
@@ -116,6 +121,10 @@ def figure_list(folder: Path) -> list[dict]:
             can = "sensitivity" in kinds
         elif key == "fig1_region":
             can = True
+        elif key in REAL_KEYS:
+            from .. import realistic as RL
+            can = RL.ready()
+            has_file = has_file or (RL.OUT / "figures" / f"{key}.png").exists()
         else:
             can = redraw and "base" in kinds
         if has_file or can:
@@ -130,6 +139,8 @@ def _cache_path(folder: Path, key: str, size: str, fmt: str) -> Path:
 def figure(folder: Path, key: str, size: str, fmt: str) -> bytes:
     if fmt not in FORMATS or size not in SIZES or key not in {f[0] for f in FIGURES}:
         raise ValueError("図の指定が正しくありません")
+    if key in REAL_KEYS:
+        return _real_figure(key, size, fmt)
     redraw = {f["key"]: f["redraw"] for f in figure_list(folder)}.get(key, False)
     stock = folder / "figures" / f"{key}.{fmt}"
     if not redraw or (size == "paper" and stock.exists() and key in ("fig1_region",)):
@@ -147,6 +158,28 @@ def figure(folder: Path, key: str, size: str, fmt: str) -> bytes:
     cache.parent.mkdir(parents=True, exist_ok=True)
     cache.write_bytes(data)
     return data
+
+
+def _real_figure(key: str, size: str, fmt: str) -> bytes:
+    """現実的な規模の図（図12〜15）。結果は実験のフォルダではなく outputs/realistic にある。"""
+    from .. import figures as F
+    from .. import realistic as RL
+    if not RL.ready():
+        raise ValueError("現実的な規模の計算がまだです。「シナリオ実行」で回してください")
+    cache = RL.OUT / "figures" / "app" / f"{key}_{size}.{fmt}"
+    src = RL.OUT / "by_vehicles.csv"
+    if cache.exists() and cache.stat().st_mtime >= src.stat().st_mtime:
+        return cache.read_bytes()
+    with _lock:
+        data = F.to_bytes(RL.draw(key, size), fmt)
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    cache.write_bytes(data)
+    return data
+
+
+def realistic() -> dict:
+    from .. import realistic as RL
+    return RL.app_data()
 
 
 def _draw(folder: Path, key: str, size: str):
