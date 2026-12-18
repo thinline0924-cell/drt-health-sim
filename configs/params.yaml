@@ -266,6 +266,12 @@ fixed_route:
 
 # ---------------------------------------------------------------- M5 DRT（S1〜S3）
 drt:
+  drt_register_share:
+    value: 1.0
+    unit: ratio
+    source: "本研究の決め方（12/18）。S2・S3 の DRT の対象者（枝道を歩けない人）のうち、登録して使う人の割合。登録しない人は S0 と同じ。基本実験は 1.0（潜在需要にすべて応える上限）。現実的な規模のシナリオでは、実績の人口あたり年間利用回数に合うように決める（scripts/realistic.py）"
+    status: provisional
+    range: [0.0, 1.0]
   n_vehicles:
     # auto のとき n = ceil(R / drt_requests_per_vehicle)。R の定義は SPEC 9.2節
     value: auto

@@ -138,10 +138,11 @@ def bus_result(world: World) -> FR.BusResult:
 
 def drt_users(world: World, scenario: str, public: np.ndarray) -> np.ndarray:
     """DRTで判定する（住民, 日）の印（SPEC 9.2節「運行の条件」）。S1 は公共交通の対象者すべて、
-    S2・S3 はそのうち枝道が歩ける距離を超える人。can_book の偽の人も含む（理由 cannot_book になる）。"""
+    S2・S3 はそのうち枝道が歩ける距離を超え、DRT に登録している人（drt_register_share、基本はすべて）。
+    登録していない人は S0 と同じ。can_book の偽の人も含む（理由 cannot_book になる）。"""
     if scenario == "S1":
         return public.copy()
-    far = world.pop.spur > world.pop.max_walk
+    far = (world.pop.spur > world.pop.max_walk) & world.pop.registered
     return public & far[:, None]
 
 

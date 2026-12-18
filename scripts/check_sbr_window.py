@@ -92,7 +92,7 @@ def main() -> None:
     summ = cmp_.groupby("シナリオ").mean(numeric_only=True).T
     summ.to_csv(OUT / "summary.csv", encoding="utf-8-sig")
     (OUT / "summary.md").write_text("# SBR の組を30分以内に限った影響（シナリオ別の平均）\n\n"
-                                    + summ.round(4).to_markdown() + "\n", encoding="utf-8")
+                                    + "```\n" + summ.round(4).to_string() + "\n```\n", encoding="utf-8")
     print(summ.round(4).to_string())
 
 

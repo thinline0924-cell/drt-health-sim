@@ -34,6 +34,11 @@ class Population:
     spur: np.ndarray         # m（集落の地点＝停留所までの徒歩距離）
     theta: np.ndarray        # 外出しやすさ
     persona: np.ndarray      # "A" "B" "C" "D"
+    registered: np.ndarray | None = None   # bool。S2・S3 の DRT に登録している（None はすべて登録）
+
+    def __post_init__(self) -> None:
+        if self.registered is None:
+            self.registered = np.ones(len(self.settlement), bool)
 
     @property
     def n(self) -> int:
@@ -55,6 +60,7 @@ class Population:
             "spur_m": self.spur,
             "theta": self.theta,
             "persona": self.persona,
+            "registered": self.registered,
         })
 
 
@@ -127,7 +133,9 @@ def build_population(ps: Params, region: Region, master_seed: int) -> Population
     theta = theta_mixture(u("theta_layer"), u("theta"), ps.get("theta_low_share"), ps.get("theta_low_max"),
                           ps.get("theta_mean"), ps.get("theta_conc"))
     persona = assign_persona(car, spur, max_walk)
-    return Population(settlement, age, walk_speed, max_walk, car, can_book, spur, theta, persona)
+    # S2・S3 の DRT に登録して使う人（現実的な規模のシナリオ、12/18）。ほかの乱数の流れは変えない
+    registered = u("drt_register") < ps.get("drt_register_share")
+    return Population(settlement, age, walk_speed, max_walk, car, can_book, spur, theta, persona, registered)
 
 
 def theta_uniforms(master_seed: int, n: int) -> tuple[np.ndarray, np.ndarray]:
