@@ -160,3 +160,35 @@ def test_shared_stop_earlier_pickup_respects_mrt() -> None:
     assert not ok
     assert not d.insert_one(qd)
     assert d.route(0) == [RQ.pick(qb), RQ.pick(qc), RQ.drop(qb), RQ.drop(qc)]
+
+
+def test_purge_stale_numba_cache(tmp_path):
+    """numba を使うファイルが変わったら、保存されたコンパイル結果を消す（別ファイルの関数の古い中身が残らない）。"""
+    import drtsim
+    d = tmp_path / "__pycache__"
+    d.mkdir()
+    (d / "tabu._ins-80.py312.nbi").write_bytes(b"x")
+    (d / "tabu._ins-80.py312.1.nbc").write_bytes(b"x")
+    assert drtsim.purge_stale_numba_cache((d,), "aaa")
+    assert not list(d.glob("*.nb*"))
+    (d / "tabu._ins-80.py312.nbi").write_bytes(b"x")
+    assert not drtsim.purge_stale_numba_cache((d,), "aaa")      # 変わっていなければ消さない
+    assert (d / "tabu._ins-80.py312.nbi").exists()
+    assert drtsim.purge_stale_numba_cache((d,), "bbb")
+
+
+def test_tabu_insert_uses_current_feasibility() -> None:
+    """タブーサーチの挿入（tabu._ins）も、上の例の実行不可能な挿入を断る（12/18：古いコンパイル結果の不具合）。"""
+    from drtsim.drt import tabu as TB
+    fleet = SC.Fleet(n_vehicles=1, capacity=7, t_start=450.0, t_end=1170.0, speed=500.0,
+                     stop_fixed=1.0, board=0.0, alight=0.0, share_stop=True)
+    b = RQ.RequestBuilder(G, speed=500.0, time_window=10.0, mrt_a=1.3, mrt_b=10.0)
+    qb = b.add_pickup(CENTER, Point(1, 0.0, 2), t=500.0, agent=2)
+    qc = b.add_pickup(Point(0, 0.0, 3), Point(1, 0.0, 2), t=516.5, agent=3)
+    qd = b.add_pickup(Point(0, 0.0, 4), CENTER, t=450.0, agent=4)
+    d = IN.Dispatcher(b.build(), G, fleet)
+    d._set_route(0, [RQ.pick(qb), RQ.pick(qc), RQ.drop(qb), RQ.drop(qc)])
+    geo, prm = d._ctx()
+    _, i, _, _ = TB._ins(qd, d.routes[0], d.lens[0], d.dep[0], d.load[0], d.slack[0], d.pdep, geo, prm,
+                         d._tmp, d._stamp, d._sid)
+    assert i == -1
