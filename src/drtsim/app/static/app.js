@@ -292,7 +292,7 @@ function renderReal() {
   const card = (label, n, u, sub, blue = false) => `<div class="kpi${blue ? " blue" : ""}"><span class="k-label">${label}</span>
       <span class="k-val">${n}<span class="k-unit">${u}</span></span><span class="k-sub">${sub}</span></div>`;
   const [sn, su] = split(sav.mean * 1e4, "man");
-  const stepName = { 7000: "外出日7,000歩", 4000: "外出日4,000歩", 3000: "外出日3,000歩" }[sv];
+  const stepName = { 7000: "外出日7,000歩（参考）", 4000: "外出日4,000歩", 3000: "外出日3,000歩（基本）" }[sv];
   let html = `<section class="kpis">
     ${card(`町全体の医療費抑制（年）${SC_LONG[sc]}・${nv}台・${stepName}`, sn, su, `${rng(sav, "man")}　利用1回あたり ${F.yen(row[perKey].mean)}`)}
     ${card(`登録した人の外出（週あたり）`, nf(1).format(reg.mean), "日/週",
@@ -322,7 +322,7 @@ function renderReal() {
       <div class="axis"><div class="axis-in">${axis}</div></div>
       <p class="note">${esc(RR.levels[lv])}、${stepName}。${ci ? "黒い線は町による違い（30町の2.5〜97.5%点、パラメータの不確かさは含まない）。" : "30町の平均。"}係数は ${c} 円／歩。</p>
       <p class="note">登録した人は、中心部へ行きたい日の約${nf(1).format(RR.use * 100)}%で DRT を使う（会員1人あたり年 約${nf(0).format(RR.per_member)}回の島原市の実績に合わせた）。実績の利用のうち高齢者の分を${nf(0).format(RR.beta * 10)}割とした。</p>
-      <p class="note">参考：上限（対象者全員が毎回使う、${F.car(up["台数"])}、外出日7,000歩）は ${RF.man(up["医療費抑制額（万円/年）"])}／年、成立率 ${F.pct1(up["成立率"])}（係数0.065）。</p>
+      <p class="note">参考：上限（対象者全員が毎回使う、${F.car(up["台数"])}、外出日3,000歩）は ${RF.man(up["医療費抑制額（万円/年）"])}／年、成立率 ${F.pct1(up["成立率"])}（係数0.065）。</p>
     </section>`;
 
   // 表：指標 × 台数
@@ -345,7 +345,7 @@ function renderReal() {
     <section class="col">
       <h2 class="h2">感度分析（紫波町並み・S3・基本の台数）</h2>
       <div class="t-wrap"><table class="t"><thead><tr><th scope="col" style="text-align:left">変えたもの</th><th scope="col" style="text-align:left">値</th><th scope="col">医療費抑制額（年）</th><th scope="col">基本との比</th><th scope="col">成立率</th></tr></thead><tbody>${sens}</tbody></table></div>
-      <p class="note">α は計算のあとで掛けた値。係数の下限は、基本の係数と足し合わせない別の見積もり。</p>
+      <p class="note">α は計算のあとで掛けた値。係数の下限は、基本の係数と足し合わせない別の見積もり。外出日の歩数の基本3,000歩は、国交省（2017）の外出先での歩行と、自動車での外出の歩数（Davis ほか 2011）による。</p>
     </section>`;
   $("#results-body").innerHTML = html;
   $("#t-csv").addEventListener("click", () => {

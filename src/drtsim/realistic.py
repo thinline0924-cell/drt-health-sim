@@ -235,12 +235,16 @@ def base_vehicles(bv: pd.DataFrame, sc: str, r: float, u: float = USE) -> int:
     return int(okv.index.min()) if len(okv) else int(d.index.max())
 
 
-def col(kind: str = "基本", c: float = 0.065, sv: str = "7000") -> str:
+BASE_STEPS = "3000"      # 主な結果の歩数（12/18 ユーザーの決定。params の steps_out_drt_target と同じ）
+STEP_ORDER = ["3000", "4000", "7000"]
+
+
+def col(kind: str = "基本", c: float = 0.065, sv: str = BASE_STEPS) -> str:
     return f"医療費抑制額（万円/年、{kind}{c}、歩数{sv}）"
 
 
 def upper_bound() -> dict:
-    """上限（基本実験、対象者全員が中心部へ行きたい日に毎回使う、歩数 7,000）の S3・S2 の平均。"""
+    """上限（基本実験、対象者全員が中心部へ行きたい日に毎回使う）の S3・S2 の平均。歩数は params の基本（3,000歩）。"""
     rs = pd.read_csv(MAIN / "run_summary.csv", encoding="utf-8-sig")
     out = {}
     for sc in ("S2", "S3"):
@@ -264,9 +268,9 @@ def sensitivity(bv: pd.DataFrame | None = None, sc: str = "S3") -> pd.DataFrame:
     def add(item, label, v, ok=None):
         rows.append({"項目": item, "値": label, "医療費抑制額（万円/年）": float(v),
                      "基本との比": float(v) / float(base[col()]), "成立率": None if ok is None else float(ok)})
-    add("基本", f"紫波町並み・{nv}台・7,000歩・係数0.065", base[col()], base["成立率"])
-    for sv in ("4000", "3000"):
-        add("対象者の外出日の歩数", f"{int(sv):,}歩", base[col(sv=sv)])
+    add("基本", f"紫波町並み・{nv}台・外出日3,000歩・係数0.065", base[col()], base["成立率"])
+    for sv in ("4000", "7000"):
+        add("対象者の外出日の歩数", f"{int(sv):,}歩" + ("（国交省の一般の住民）" if sv == "7000" else ""), base[col(sv=sv)])
     for kind, c in (("基本", 0.072), ("下限", 0.0015), ("下限", 0.0044)):
         add("係数", f"{kind} {c}", base[col(kind, c)])
     add("新しく生まれた外出の割合 α", "0.5（半分は他の手段からの乗り換え）", base[col()] * 0.5)
@@ -294,15 +298,15 @@ def draw(key: str, size: str | None = None):
         for k in ("shiwa", "chikuzen"):
             d = _sel(bv, "S3", lv[k]["r"]).loc[SHOW_VEHICLES]
             series = {sv: (list(d[col(sv=sv)]), list(d[col(sv=sv) + "_lo"]), list(d[col(sv=sv) + "_hi"]))
-                      for sv in STEP_VARIANTS}
+                      for sv in STEP_ORDER}
             panels.append((f"{lv[k]['name']}（登録 {lv[k]['r'] * 100:.0f}%）", SHOW_VEHICLES, series, list(d["成立率"])))
         return F.fig_realistic_fleet(panels, size=size or "slide_full",
-                                     caption=COND + "。線は DRT の対象者の外出日の歩数の仮定、帯は町による違い（2.5〜97.5%点）")
+                                     caption=COND + "。線は DRT の対象者の外出日の歩数（基本3,000歩：国交省2017・Davis ほか2011 による）、帯は町による違い（2.5〜97.5%点）")
     if key == "fig13_realistic_scale":
         d = bv[(bv["シナリオ"] == "S3") & np.isclose(bv["利用の確率"], USE) & (bv["条件"] == "{}")
                & (bv["台数の決め方"] == "指定") & bv["台数"].isin(SHOW_VEHICLES)]
-        pts = [(r["年間利用回数（片道）"], r[col(sv=sv)], sv) for _, r in d.iterrows() for sv in STEP_VARIANTS]
-        per = {sv: float((d[col(sv=sv)] * 1e4).sum() / d["年間利用回数（片道）"].sum()) for sv in STEP_VARIANTS}
+        pts = [(r["年間利用回数（片道）"], r[col(sv=sv)], sv) for _, r in d.iterrows() for sv in STEP_ORDER]
+        per = {sv: float((d[col(sv=sv)] * 1e4).sum() / d["年間利用回数（片道）"].sum()) for sv in STEP_ORDER}
         u = upper_bound()["S3"]
         return F.fig_realistic_scale(pts, per, (u["年間利用回数（片道）"], u["医療費抑制額（万円/年）"]), size=size or "slide_full",
                                      caption=COND + "。点は登録 8〜45%・2〜5台の組ごとの平均。上限は基本実験（32台、30町）")
@@ -366,7 +370,7 @@ def app_data() -> dict:
     for sc in ("S3", "S2"):
         for k in ("shiwa", "chikuzen"):
             d = _sel(bv, sc, lv[k]["r"])
-            for sv in STEP_VARIANTS:
+            for sv in STEP_ORDER:
                 rows = []
                 for nv in SHOW_VEHICLES:
                     r = d.loc[nv]
@@ -377,7 +381,7 @@ def app_data() -> dict:
                 data[f"{sc}_{k}_{sv}"] = {"rows": rows, "base_nv": base_vehicles(bv, sc, lv[k]["r"])}
     sens = sensitivity(bv)
     return {"ready": True, "data": data, "levels": {k: lv[k]["label"] for k in ("shiwa", "chikuzen")},
-            "vehicles": SHOW_VEHICLES, "steps": list(STEP_VARIANTS), "upper": upper_bound(),
+            "vehicles": SHOW_VEHICLES, "steps": STEP_ORDER, "upper": upper_bound(),
             "bench": [{"name": "紫波町 しわまる号", "value": BENCH_PER_CAPITA["shiwa"]},
                       {"name": "島原市 たしろ号", "value": 2944 * 12 / 42044},
                       {"name": "筑前町 チョイソコ", "value": BENCH_PER_CAPITA["chikuzen"]}],

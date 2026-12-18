@@ -54,7 +54,8 @@ class Store:
 
 
 def _pop(a: SimpleNamespace) -> SimpleNamespace:
-    return SimpleNamespace(walk_speed=a.walk_speed.astype(float), persona=a.persona, is_old=a.is_old)
+    return SimpleNamespace(walk_speed=a.walk_speed.astype(float), persona=a.persona, is_old=a.is_old,
+                           spur=a.spur.astype(float), max_walk=a.max_walk.astype(float))   # DRT の対象者の歩数に使う
 
 
 def _steps(ps, a: SimpleNamespace, w_bar: float) -> np.ndarray:

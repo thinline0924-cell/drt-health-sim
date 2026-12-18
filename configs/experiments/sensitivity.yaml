@@ -64,8 +64,8 @@ rows:
     keep_tabu: true
   - param: steps_out
     values: [{label: "5,865歩", value: 5865}]
-  - param: steps_out_persona_c
-    values: [{label: "3,000歩", value: 3000}, {label: "4,000歩", value: 4000}]
+  - param: steps_out_drt_target     # 12/18：基本を3,000歩にしたので、住民像Cの行から置き換える
+    values: [{label: "4,000歩", value: 4000}, {label: "7,000歩（国交省の一般の住民）", value: none}]
   - param: access_baseline
     values: [{label: "徒歩の平均を引く", value: mean_s0_bus}]
 

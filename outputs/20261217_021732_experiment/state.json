@@ -3240,12 +3240,12 @@
    "n_vehicles": null
   },
   {
-   "name": "steps_out_persona_c=3,000歩",
+   "name": "steps_out_drt_target=4,000歩",
    "kind": "sensitivity",
-   "param": "steps_out_persona_c",
-   "label": "3,000歩",
+   "param": "steps_out_drt_target",
+   "label": "4,000歩",
    "overrides": {
-    "steps_out_persona_c": 3000
+    "steps_out_drt_target": 4000
    },
    "seeds": {
     "S0": [
@@ -3333,12 +3333,12 @@
    "n_vehicles": null
   },
   {
-   "name": "steps_out_persona_c=4,000歩",
+   "name": "steps_out_drt_target=7,000歩（国交省の一般の住民）",
    "kind": "sensitivity",
-   "param": "steps_out_persona_c",
-   "label": "4,000歩",
+   "param": "steps_out_drt_target",
+   "label": "7,000歩（国交省の一般の住民）",
    "overrides": {
-    "steps_out_persona_c": 4000
+    "steps_out_drt_target": "none"
    },
    "seeds": {
     "S0": [

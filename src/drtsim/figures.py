@@ -693,6 +693,7 @@ PARAM_LABELS = {
     "r_max_km": "中心部からの最遠距離", "time_window_min": "時間枠", "transfer_buffer_min": "乗り継ぎの余裕",
     "drt_shift_end": "DRTの運行の終わり", "stop_fixed_mode": "停車時間の数え方", "dispatch_method": "配車の方法",
     "tabu_tenure": "タブー期間", "steps_out": "外出日の歩数", "steps_out_persona_c": "住民像Cの外出日の歩数",
+    "steps_out_drt_target": "DRTの対象者の外出日の歩数",
     "access_baseline": "徒歩の歩数の扱い", "n_vehicles": "DRTの台数",
 }
 
@@ -878,8 +879,8 @@ class SimpleNS:
 # ------------------------------------------------------------------ 図12〜15 現実的な規模のシナリオ（PLAN 10・12章）
 
 REAL_COLOR = SCENARIO_COLORS["S3"]
-STEP_STYLES = {"7000": ("-", 1.0), "4000": ((0, (5, 2)), 0.75), "3000": ((0, (1.5, 1.5)), 0.55)}
-STEP_LABELS = {"7000": "外出日 7,000歩", "4000": "4,000歩", "3000": "3,000歩"}
+STEP_STYLES = {"3000": ("-", 1.0), "4000": ((0, (5, 2)), 0.7), "7000": ((0, (1.5, 1.5)), 0.5)}
+STEP_LABELS = {"3000": "外出日 3,000歩（基本）", "4000": "4,000歩", "7000": "7,000歩（参考）"}
 
 
 def fig_realistic_fleet(panels, *, size="slide_full", caption=""):
@@ -922,17 +923,19 @@ def fig_realistic_scale(points, per_ride, upper, *, size="slide_full", caption="
     xs = np.geomspace(0.2, 40, 50)
     for sv, yen in per_ride.items():
         ls, al = STEP_STYLES[sv]
-        ax.plot(xs, xs * yen, color=INK_2, linewidth=0.9, linestyle=ls, alpha=al, zorder=1)
-        ax.annotate(f"{STEP_LABELS[sv]}：1回 約{yen:.0f}円", (4.0, 4.0 * yen), rotation=0,
-                    xytext=(0, 8), textcoords="offset points", fontsize=fs * 0.8, color=INK_2, ha="center", va="bottom")
+        ax.plot(xs, xs * yen, color=INK_2, linewidth=1.2, linestyle=ls, alpha=al, zorder=1,
+                label=f"{STEP_LABELS[sv]}：利用1回 約{yen:.0f}円")
         pts = [(x, y) for x, y, v in points if v == sv]
         if pts:
             ax.scatter([p[0] / 1e4 for p in pts], [p[1] for p in pts], s=30, color=REAL_COLOR, alpha=al,
                        edgecolor="white", linewidth=1.0, zorder=3)
     ux, uy = upper
     ax.scatter([ux / 1e4], [uy], s=70, marker="D", color="white", edgecolor=REAL_COLOR, linewidth=2, zorder=3)
-    ax.annotate("上限（対象者全員が毎回使う、32台、7,000歩）\n" + f"{uy:,.0f}万円", (ux / 1e4, uy), xytext=(-12, 14),
-                textcoords="offset points", ha="right", va="bottom", fontsize=fs * 0.82, color=INK)
+    ax.annotate("上限（対象者全員が毎回使う、32台、3,000歩）\n" + f"{uy:,.0f}万円", (ux / 1e4, uy), xytext=(0, -16),
+                textcoords="offset points", ha="right", va="top", fontsize=fs * 0.82, color=INK,
+                bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="none", alpha=0.9))
+    ax.legend(loc="lower right", frameon=True, facecolor="white", edgecolor=RULE, fontsize=fs * 0.8,
+              title="DRT の対象者の外出日の歩数", title_fontsize=fs * 0.8)
     rx = [p[0] / 1e4 for p in points]
     ax.axvspan(min(rx) * 0.9, max(rx) * 1.1, color=REAL_COLOR, alpha=0.06, zorder=0)
     ax.text(np.sqrt(min(rx) * max(rx)), 6000, "現実的な規模\n（実績の利用に合わせた範囲）", ha="center", va="top",

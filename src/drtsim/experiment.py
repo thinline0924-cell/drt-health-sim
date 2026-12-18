@@ -91,7 +91,9 @@ def job_key(ps: Params, scenario: str, seed: int, overrides: dict, n_vehicles: i
 
 # 既定値のままなら結果を変えないパラメータ（後から足したもの）。既定値のときは指紋から外し、
 # 前からの実験のフォルダを続きから回せるようにする（12/18 監査）
-NEUTRAL_DEFAULTS = {"drt_register_share": 1.0, "drt_use_prob": 1.0, "steps_out_drt_target": "none"}
+NEUTRAL_DEFAULTS = {"drt_register_share": 1.0, "drt_use_prob": 1.0}
+# 歩数の後処理だけに効き、交通の計算（保存した各実行）を変えないので、値によらず指紋から外すもの
+POSTPROCESS_ONLY = {"steps_out_drt_target"}
 
 
 def params_fingerprint() -> str:
@@ -102,6 +104,8 @@ def params_fingerprint() -> str:
             for k, dv in NEUTRAL_DEFAULTS.items():
                 if isinstance(sec.get(k), dict) and sec[k].get("value") == dv:
                     del sec[k]
+            for k in POSTPROCESS_ONLY:
+                sec.pop(k, None)
     if not any(k in sec for sec in raw.values() if isinstance(sec, dict) for k in NEUTRAL_DEFAULTS):
         # 足したパラメータがすべて既定値なら、足す前の params.yaml と同じ指紋になるよう元のファイルの形で数える
         txt = (ROOT / "configs" / "params.yaml").read_text(encoding="utf-8")
@@ -115,7 +119,7 @@ def _strip_neutral_blocks(txt: str) -> str:
     out, skip = [], False
     for line in txt.splitlines(keepends=True):
         key = line.strip().rstrip(":")
-        if line.startswith("  ") and not line.startswith("    ") and key in NEUTRAL_DEFAULTS:
+        if line.startswith("  ") and not line.startswith("    ") and (key in NEUTRAL_DEFAULTS or key in POSTPROCESS_ONLY):
             skip = True
             continue
         if skip and line.startswith("    "):
