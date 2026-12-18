@@ -88,17 +88,18 @@ def run_rows(folder: Path) -> pd.DataFrame:
             wb = _w_bar(ps, a0)
             s0 = _steps(ps, a0, wb)
             n0 = H.outing_days(a0.success)
+            nc0 = H.center_days(a0.success, a0.center)
             for sc in ["S0", "S1", "S2", "S3"]:
                 key = g.jobs.get(f"{sc}/{seed}")
                 if key is None or not store.done(key):
                     continue
                 a = a0 if sc == "S0" else store.arrays(key)
                 meta = store.meta(key)
-                rows.append(_row(g, sc, seed, a, n0, s0, wb, ps, coefs, meta))
+                rows.append(_row(g, sc, seed, a, n0, s0, wb, ps, coefs, meta, nc0))
     return pd.DataFrame(rows)
 
 
-def _row(g: Group, sc: str, seed: int, a, n0, s0, wb, ps, coefs, meta) -> dict:
+def _row(g: Group, sc: str, seed: int, a, n0, s0, wb, ps, coefs, meta, nc0=None) -> dict:
     n = H.outing_days(a.success)
     nc = H.center_days(a.success, a.center)
     s = s0 if sc == "S0" else _steps(ps, a, wb)
@@ -120,6 +121,23 @@ def _row(g: Group, sc: str, seed: int, a, n0, s0, wb, ps, coefs, meta) -> dict:
     row["閉じこもりの割合の変化"] = float(H.closed_in(n).mean() - H.closed_in(n0).mean())
     for p in PERSONAS:      # 同じ町（同じ seed）の S0 との差（対応のある差）
         row[f"閉じこもりの割合の変化_{p}"] = float(H.closed_in(n[per == p]).mean() - H.closed_in(n0[per == p]).mean())
+    # 外出の機会（主な指標、12/18）：外出できた日数の S0 との差。閉じこもりはその一つの切り口
+    days = a.success.shape[1]
+    yr = 365.0 / days
+    dn = n - n0
+    row["週あたり外出日数の変化"] = float(H.weekly_outings(dn, days).mean())
+    row["外出日数の増加（町全体、日/年）"] = float(dn.sum() * yr)
+    row["外出が増えた人数"] = int((dn > 0).sum())
+    row["外出が減った人数"] = int((dn < 0).sum())
+    if nc0 is not None:
+        row["中心部への週あたり外出日数の変化"] = float(H.weekly_outings(nc - nc0, days).mean())
+    for p in PERSONAS:
+        m = per == p
+        row[f"週あたり外出日数_{p}"] = float(H.weekly_outings(n[m], days).mean())
+        row[f"週あたり外出日数の変化_{p}"] = float(H.weekly_outings(dn[m], days).mean())
+        row[f"外出日数の増加_{p}（町全体、日/年）"] = float(dn[m].sum() * yr)
+        if nc0 is not None:
+            row[f"中心部への週あたり外出日数の変化_{p}"] = float(H.weekly_outings(nc[m] - nc0[m], days).mean())
     esc, bec = H.escaped_and_became(n0, n)
     row["閉じこもりから抜け出した人数"] = int(esc.sum())
     row["閉じこもりになった人数"] = int(bec.sum())

@@ -428,6 +428,31 @@ def fig_closed_in_diff(base, *, size="paper", caption=""):
     return fig
 
 
+def fig_outing_gain(base, *, size="paper", caption=""):
+    """図3c 外出の機会の増え方（研究の主な指標、12/18）。同じ町（同じ seed）の S0 との差。
+    上：1人あたりの週の外出日数の増え方、下：町全体で1年に増える外出の日数。住民像別と全体、S1〜S3。"""
+    (w, h), scale = SIZES[size]
+    apply_style(scale)
+    fig, (a1, a2) = plt.subplots(2, 1, figsize=(w, h * 1.55), sharex=True)
+    groups = PERSONA_ORDER + ["計"]
+    scs = [s for s in ["S1", "S2", "S3"] if s in set(base["シナリオ"])]
+    c1 = lambda g: "週あたり外出日数の変化" if g == "計" else f"週あたり外出日数の変化_{g}"
+    c2 = lambda g: "外出日数の増加（町全体、日/年）" if g == "計" else f"外出日数の増加_{g}（町全体、日/年）"
+    _dot_panel(a1, base, c1, groups, scs, 1.0)
+    _dot_panel(a2, base, c2, groups, scs, 1.0)
+    for ax in (a1, a2):
+        ax.axhline(0, color=INK, linewidth=0.9, zorder=1.5)
+    a2.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:,.0f}"))
+    a1.set_ylabel("1人あたり（日/週）")
+    a2.set_ylabel("町全体（日/年）")
+    _scenario_legend(a1, scs, loc="lower left", bbox_to_anchor=(0, 1.0))
+    a1.set_title("図3c　外出の機会の増え方（S0 との差）", pad=24)
+    fig.tight_layout()
+    cap = "同じ町（同じ master_seed）どうしの差。外出は中心部とそれ以外への外出の合計"
+    note(a2, f"{caption}\n{cap}" if caption else cap)
+    return fig
+
+
 def fig_escaped(base, *, size="paper", caption=""):
     """図4 閉じこもりから抜け出した人数（上向き）と、閉じこもりになった人数（下向き）。住民像で積み上げる。"""
     fig, ax = new_figure(size)
@@ -735,6 +760,9 @@ def experiment_figures(folder, rs, st, ft, figs, tables) -> list[str]:
         if "閉じこもりの割合の変化_C" in base:
             save(fig_closed_in_diff(base, caption=f"{cap_n}。点は平均、線は2.5〜97.5%点"), figs / "fig3b_closed_in_diff")
             made.append("3b")
+        if "週あたり外出日数の変化_C" in base:
+            save(fig_outing_gain(base, caption=f"{cap_n}。点は平均、線は2.5〜97.5%点"), figs / "fig3c_outing_gain")
+            made.append("3c")
         save(fig_escaped(base, caption=f"{cap_n}の平均。右の線は抜け出した人数の2.5〜97.5%点"), figs / "fig4_escaped")
         save(fig_town_saving(base, H.coefficients(ps), caption=f"{cap_n}。棒は平均、線は2.5〜97.5%点"),
              figs / "fig6_town_saving")

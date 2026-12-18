@@ -17,6 +17,8 @@ const F = {
   pct2: (v) => nf(2).format(v * 100) + "%",
   ppl: (v) => nf(1).format(v) + "人",
   day: (v) => nf(1).format(v) + "日",
+  dday: (v) => (v > 0 ? "+" : "") + nf(2).format(v) + "日",
+  dyr: (v) => (v > 0 ? "+" : "") + nf(0).format(v) + "日",
   min: (v) => nf(1).format(v) + "分",
   km: (v) => nf(0).format(v) + "km",
   steps: (v) => nf(0).format(v) + "歩",
@@ -30,6 +32,8 @@ function split(v, kind) {
   if (kind === "yen") return [nf(0).format(v), "円"];
   if (kind === "ppl") return [nf(1).format(v), "人"];
   if (kind === "pct1") return [nf(1).format(v * 100), "%"];
+  if (kind === "dyr") return [(v > 0 ? "+" : "") + nf(0).format(v), "日/年"];
+  if (kind === "dday") return [(v > 0 ? "+" : "") + nf(2).format(v), "日/週"];
   return [String(v), ""];
 }
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -100,6 +104,10 @@ $("#folder").addEventListener("change", () => {
 // ------------------------------------------------------------------ 結果
 const ALL_ROWS = (c) => [
   ["DRTの台数", "台数", "car", true],
+  ["外出の日数（1人・週あたり）", "週あたり外出日数", "day"],
+  ["S0より増えた外出（1人・週あたり）", "週あたり外出日数の変化", "dday", true],
+  ["町全体で増えた外出（年）", "外出日数の増加（町全体、日/年）", "dyr", true],
+  ["外出が増えた人", "外出が増えた人数", "ppl", true],
   ["閉じこもりの割合", "閉じこもりの割合", "pct2"],
   ["閉じこもりから抜け出した人", "閉じこもりから抜け出した人数", "ppl", true],
   ["閉じこもりになった人", "閉じこもりになった人数", "ppl", true],
@@ -112,6 +120,9 @@ const ALL_ROWS = (c) => [
 ];
 const PERSONA_ROWS = (p) => [
   ["人数", `人数_${p}`, "int"],
+  ["外出の日数（1人・週あたり）", `週あたり外出日数_${p}`, "day"],
+  ["S0より増えた外出（1人・週あたり）", `週あたり外出日数の変化_${p}`, "dday", true],
+  ["町全体で増えた外出（年）", `外出日数の増加_${p}（町全体、日/年）`, "dyr", true],
   ["閉じこもりの割合", `閉じこもりの割合_${p}`, "pct2"],
   ["閉じこもりから抜け出した人", `抜け出した人数_${p}`, "ppl", true],
   ["閉じこもりになった人", `なった人数_${p}`, "ppl", true],
@@ -145,11 +156,13 @@ function renderResults() {
   const savKey = p ? `1人あたり抑制額_${p}` : `医療費抑制額_${c}_計`;
   const savKind = p ? "yen" : "man";
   const escKey = p ? `抜け出した人数_${p}` : "閉じこもりから抜け出した人数";
+  const gainKey = p ? `週あたり外出日数の変化_${p}` : "外出日数の増加（町全体、日/年）";
+  const gainKind = p ? "dday" : "dyr";
   const becKey = p ? `なった人数_${p}` : "閉じこもりになった人数";
   const v = (k, s = sc) => cell(M[k], s);
 
   // カード
-  const sav = v(savKey), esc1 = v(escKey), bec = v(becKey), ok = v("成立率"), nv = v("台数"), wait = v("平均待ち時間（分）");
+  const sav = v(savKey), esc1 = v(escKey), bec = v(becKey), gain = v(gainKey), ok = v("成立率"), nv = v("台数"), wait = v("平均待ち時間（分）");
   const card = (label, val, kind, sub, blue = false) => {
     if (!val || val.mean == null) return `<div class="kpi${blue ? " blue" : ""}"><span class="k-label">${label}</span><span class="k-val">—</span><span class="k-sub">${sub || ""}</span></div>`;
     const [n, u] = split(val.mean, kind);
@@ -161,7 +174,8 @@ function renderResults() {
   const notes = p && c !== "0.065" ? "　1人あたりは係数0.065だけ計算しています" : "";
   let html = `<section class="kpis">
     ${card(p ? `${pName}1人あたり医療費抑制（年）${sc}` : `町全体の医療費抑制（年）${SC_LONG[sc]}`, sav, savKind, range(sav, savKind) + notes)}
-    ${card(`${pName}閉じこもりから抜け出した人 ${sc}`, esc1, "ppl", bec ? `閉じこもりになった人 ${F.ppl(bec.mean)}` : "")}
+    ${card(p ? `${pName}1人あたり増えた外出 ${sc}` : `町全体で増えた外出（年）${sc}`, gain, gainKind,
+      (range(gain, gainKind) ? range(gain, gainKind) + "　" : "") + (esc1 ? `閉じこもりから抜け出した人 ${F.ppl(esc1.mean)}` : ""))}
     ${card(`予約の成立率 ${sc}`, ok, "pct1", nv && nv.mean ? `${F.car(nv.mean)}　平均の待ち ${F.min(wait.mean)}` : "", true)}
   </section>`;
 
