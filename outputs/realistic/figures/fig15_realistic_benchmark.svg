@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
   "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
-<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="588.15pt" height="358.25pt" viewBox="0 0 588.15 358.25" xmlns="http://www.w3.org/2000/svg" version="1.1">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="865.266989pt" height="442.706pt" viewBox="0 0 865.266989 442.706" xmlns="http://www.w3.org/2000/svg" version="1.1">
  <metadata>
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-18T15:11:24.556557</dc:date>
+    <dc:date>2026-12-18T16:29:06.242249</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -21,217 +21,387 @@
  </defs>
  <g id="figure_1">
   <g id="patch_1">
-   <path d="M 0 358.25 
-L 588.15 358.25 
-L 588.15 0 
+   <path d="M 0 442.706 
+L 865.266989 442.706 
+L 865.266989 0 
 L 0 0 
 z
 " style="fill: #ffffff"/>
   </g>
   <g id="axes_1">
    <g id="patch_2">
-    <path d="M 120.310625 302.83125 
-L 422.540171 302.83125 
-L 422.540171 23.890576 
-L 120.310625 23.890576 
+    <path d="M 120.780875 380.13225 
+L 445.71917 380.13225 
+L 445.71917 25.601068 
+L 120.780875 25.601068 
 z
 " style="fill: #ffffff"/>
    </g>
    <g id="matplotlib.axis_1">
     <g id="xtick_1">
      <g id="line2d_1">
-      <path d="M 120.310625 302.83125 
-L 120.310625 23.890576 
-" clip-path="url(#pd95e5baa25)" style="fill: none; stroke: #ece9e2; stroke-width: 0.8; stroke-linecap: square"/>
+      <path d="M 120.780875 380.13225 
+L 120.780875 25.601068 
+" clip-path="url(#paece28d0f3)" style="fill: none; stroke: #ece9e2; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_2"/>
      <g id="text_1">
-      <text style="font-size: 10.35px; font-family: 'IPAGothic'; text-anchor: middle; fill: #5b6168" x="120.310625" y="315.438037" transform="rotate(-0 120.310625 315.438037)">0.0</text>
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: middle; fill: #5b6168" x="120.780875" y="394.196123" transform="rotate(-0 120.780875 394.196123)">0.0</text>
      </g>
     </g>
     <g id="xtick_2">
      <g id="line2d_3">
-      <path d="M 168.667352 302.83125 
-L 168.667352 23.890576 
-" clip-path="url(#pd95e5baa25)" style="fill: none; stroke: #ece9e2; stroke-width: 0.8; stroke-linecap: square"/>
+      <path d="M 160.446209 380.13225 
+L 160.446209 25.601068 
+" clip-path="url(#paece28d0f3)" style="fill: none; stroke: #ece9e2; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_4"/>
      <g id="text_2">
-      <text style="font-size: 10.35px; font-family: 'IPAGothic'; text-anchor: middle; fill: #5b6168" x="168.667352" y="315.438037" transform="rotate(-0 168.667352 315.438037)">0.2</text>
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: middle; fill: #5b6168" x="160.446209" y="394.196123" transform="rotate(-0 160.446209 394.196123)">0.2</text>
      </g>
     </g>
     <g id="xtick_3">
      <g id="line2d_5">
-      <path d="M 217.02408 302.83125 
-L 217.02408 23.890576 
-" clip-path="url(#pd95e5baa25)" style="fill: none; stroke: #ece9e2; stroke-width: 0.8; stroke-linecap: square"/>
+      <path d="M 200.111542 380.13225 
+L 200.111542 25.601068 
+" clip-path="url(#paece28d0f3)" style="fill: none; stroke: #ece9e2; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_6"/>
      <g id="text_3">
-      <text style="font-size: 10.35px; font-family: 'IPAGothic'; text-anchor: middle; fill: #5b6168" x="217.02408" y="315.438037" transform="rotate(-0 217.02408 315.438037)">0.4</text>
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: middle; fill: #5b6168" x="200.111542" y="394.196123" transform="rotate(-0 200.111542 394.196123)">0.4</text>
      </g>
     </g>
     <g id="xtick_4">
      <g id="line2d_7">
-      <path d="M 265.380807 302.83125 
-L 265.380807 23.890576 
-" clip-path="url(#pd95e5baa25)" style="fill: none; stroke: #ece9e2; stroke-width: 0.8; stroke-linecap: square"/>
+      <path d="M 239.776876 380.13225 
+L 239.776876 25.601068 
+" clip-path="url(#paece28d0f3)" style="fill: none; stroke: #ece9e2; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_8"/>
      <g id="text_4">
-      <text style="font-size: 10.35px; font-family: 'IPAGothic'; text-anchor: middle; fill: #5b6168" x="265.380807" y="315.438037" transform="rotate(-0 265.380807 315.438037)">0.6</text>
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: middle; fill: #5b6168" x="239.776876" y="394.196123" transform="rotate(-0 239.776876 394.196123)">0.6</text>
      </g>
     </g>
     <g id="xtick_5">
      <g id="line2d_9">
-      <path d="M 313.737535 302.83125 
-L 313.737535 23.890576 
-" clip-path="url(#pd95e5baa25)" style="fill: none; stroke: #ece9e2; stroke-width: 0.8; stroke-linecap: square"/>
+      <path d="M 279.44221 380.13225 
+L 279.44221 25.601068 
+" clip-path="url(#paece28d0f3)" style="fill: none; stroke: #ece9e2; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_10"/>
      <g id="text_5">
-      <text style="font-size: 10.35px; font-family: 'IPAGothic'; text-anchor: middle; fill: #5b6168" x="313.737535" y="315.438037" transform="rotate(-0 313.737535 315.438037)">0.8</text>
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: middle; fill: #5b6168" x="279.44221" y="394.196123" transform="rotate(-0 279.44221 394.196123)">0.8</text>
      </g>
     </g>
     <g id="xtick_6">
      <g id="line2d_11">
-      <path d="M 362.094262 302.83125 
-L 362.094262 23.890576 
-" clip-path="url(#pd95e5baa25)" style="fill: none; stroke: #ece9e2; stroke-width: 0.8; stroke-linecap: square"/>
+      <path d="M 319.107543 380.13225 
+L 319.107543 25.601068 
+" clip-path="url(#paece28d0f3)" style="fill: none; stroke: #ece9e2; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_12"/>
      <g id="text_6">
-      <text style="font-size: 10.35px; font-family: 'IPAGothic'; text-anchor: middle; fill: #5b6168" x="362.094262" y="315.438037" transform="rotate(-0 362.094262 315.438037)">1.0</text>
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: middle; fill: #5b6168" x="319.107543" y="394.196123" transform="rotate(-0 319.107543 394.196123)">1.0</text>
      </g>
     </g>
     <g id="xtick_7">
      <g id="line2d_13">
-      <path d="M 410.45099 302.83125 
-L 410.45099 23.890576 
-" clip-path="url(#pd95e5baa25)" style="fill: none; stroke: #ece9e2; stroke-width: 0.8; stroke-linecap: square"/>
+      <path d="M 358.772877 380.13225 
+L 358.772877 25.601068 
+" clip-path="url(#paece28d0f3)" style="fill: none; stroke: #ece9e2; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_14"/>
      <g id="text_7">
-      <text style="font-size: 10.35px; font-family: 'IPAGothic'; text-anchor: middle; fill: #5b6168" x="410.45099" y="315.438037" transform="rotate(-0 410.45099 315.438037)">1.2</text>
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: middle; fill: #5b6168" x="358.772877" y="394.196123" transform="rotate(-0 358.772877 394.196123)">1.2</text>
      </g>
     </g>
-    <g id="text_8">
-     <text style="font-size: 11.25px; font-family: 'IPAGothic'; text-anchor: middle; fill: #5b6168" x="271.425398" y="330.579932" transform="rotate(-0 271.425398 330.579932)">人口1人あたりの年間利用回数（片道）</text>
+    <g id="xtick_8">
+     <g id="line2d_15">
+      <path d="M 398.438211 380.13225 
+L 398.438211 25.601068 
+" clip-path="url(#paece28d0f3)" style="fill: none; stroke: #ece9e2; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_16"/>
+     <g id="text_8">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: middle; fill: #5b6168" x="398.438211" y="394.196123" transform="rotate(-0 398.438211 394.196123)">1.4</text>
+     </g>
+    </g>
+    <g id="xtick_9">
+     <g id="line2d_17">
+      <path d="M 438.103544 380.13225 
+L 438.103544 25.601068 
+" clip-path="url(#paece28d0f3)" style="fill: none; stroke: #ece9e2; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_18"/>
+     <g id="text_9">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: middle; fill: #5b6168" x="438.103544" y="394.196123" transform="rotate(-0 438.103544 394.196123)">1.6</text>
+     </g>
+    </g>
+    <g id="text_10">
+     <text style="font-size: 13.05px; font-family: 'IPAGothic'; text-anchor: middle; fill: #5b6168" x="283.250023" y="411.120721" transform="rotate(-0 283.250023 411.120721)">人口1人あたりの年間利用回数（片道）</text>
     </g>
    </g>
    <g id="matplotlib.axis_2">
     <g id="ytick_1">
-     <g id="line2d_15"/>
-     <g id="text_9">
-      <text style="font-size: 10.35px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="116.810625" y="56.693942" transform="rotate(-0 116.810625 56.693942)">紫波町 しわまる号</text>
+     <g id="line2d_19"/>
+     <g id="text_11">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="117.280875" y="66.788475" transform="rotate(-0 117.280875 66.788475)">紫波町 しわまる号</text>
      </g>
     </g>
     <g id="ytick_2">
-     <g id="line2d_16"/>
-     <g id="text_10">
-      <text style="font-size: 10.35px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="116.810625" y="112.304124" transform="rotate(-0 116.810625 112.304124)">島原市 たしろ号</text>
+     <g id="line2d_20"/>
+     <g id="text_12">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="117.280875" y="137.468536" transform="rotate(-0 117.280875 137.468536)">島原市 たしろ号</text>
      </g>
     </g>
     <g id="ytick_3">
-     <g id="line2d_17"/>
-     <g id="text_11">
-      <text style="font-size: 10.35px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="116.810625" y="167.914307" transform="rotate(-0 116.810625 167.914307)">筑前町 チョイソコ</text>
+     <g id="line2d_21"/>
+     <g id="text_13">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="117.280875" y="208.148596" transform="rotate(-0 117.280875 208.148596)">筑前町 チョイソコ</text>
      </g>
     </g>
     <g id="ytick_4">
-     <g id="line2d_18"/>
-     <g id="text_12">
-      <text style="font-size: 10.35px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="116.810625" y="223.524489" transform="rotate(-0 116.810625 223.524489)">モデル 登録4%・5台</text>
+     <g id="line2d_22"/>
+     <g id="text_14">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="117.280875" y="278.828656" transform="rotate(-0 117.280875 278.828656)">モデル 紫波町並み</text>
      </g>
     </g>
     <g id="ytick_5">
-     <g id="line2d_19"/>
-     <g id="text_13">
-      <text style="font-size: 10.35px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="116.810625" y="279.134671" transform="rotate(-0 116.810625 279.134671)">モデル 登録1.5%・3台</text>
+     <g id="line2d_23"/>
+     <g id="text_15">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="117.280875" y="349.508716" transform="rotate(-0 117.280875 349.508716)">モデル 筑前町並み</text>
      </g>
     </g>
    </g>
    <g id="patch_3">
-    <path d="M 120.310625 67.7114 
-L 328.804397 67.7114 
-L 328.804397 36.569698 
-L 120.310625 36.569698 
+    <path d="M 120.780875 81.296956 
+L 291.801031 81.296956 
+L 291.801031 41.716122 
+L 120.780875 41.716122 
 z
-" clip-path="url(#pd95e5baa25)" style="fill: #8b8f96; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
+" clip-path="url(#paece28d0f3)" style="fill: #8b8f96; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
    </g>
    <g id="patch_4">
-    <path d="M 120.310625 123.321582 
-L 323.472368 123.321582 
-L 323.472368 92.17988 
-L 120.310625 92.17988 
+    <path d="M 120.780875 151.977016 
+L 287.427353 151.977016 
+L 287.427353 112.396182 
+L 120.780875 112.396182 
 z
-" clip-path="url(#pd95e5baa25)" style="fill: #8b8f96; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
+" clip-path="url(#paece28d0f3)" style="fill: #8b8f96; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
    </g>
    <g id="patch_5">
-    <path d="M 120.310625 178.931764 
-L 204.185505 178.931764 
-L 204.185505 147.790062 
-L 120.310625 147.790062 
+    <path d="M 120.780875 222.657076 
+L 189.580508 222.657076 
+L 189.580508 183.076242 
+L 120.780875 183.076242 
 z
-" clip-path="url(#pd95e5baa25)" style="fill: #8b8f96; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
+" clip-path="url(#paece28d0f3)" style="fill: #8b8f96; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
    </g>
    <g id="patch_6">
-    <path d="M 120.310625 234.541946 
-L 324.025685 234.541946 
-L 324.025685 203.400244 
-L 120.310625 203.400244 
+    <path d="M 120.780875 293.337136 
+L 239.527611 293.337136 
+L 239.527611 253.756302 
+L 120.780875 253.756302 
 z
-" clip-path="url(#pd95e5baa25)" style="fill: #d2602c; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
+" clip-path="url(#paece28d0f3)" style="fill: #d2602c; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
    </g>
    <g id="patch_7">
-    <path d="M 120.310625 290.152128 
-L 200.916959 290.152128 
-L 200.916959 259.010426 
-L 120.310625 259.010426 
+    <path d="M 120.780875 364.017196 
+L 163.225905 364.017196 
+L 163.225905 324.436363 
+L 120.780875 324.436363 
 z
-" clip-path="url(#pd95e5baa25)" style="fill: #d2602c; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
-   </g>
-   <g id="line2d_20">
-    <path d="M 120.310625 191.166004 
-L 422.540171 191.166004 
-" clip-path="url(#pd95e5baa25)" style="fill: none; stroke: #d9d5cc; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#paece28d0f3)" style="fill: #d2602c; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
    </g>
    <g id="patch_8">
-    <path d="M 120.310625 302.83125 
-L 120.310625 23.890576 
+    <path d="M 120.780875 380.13225 
+L 120.780875 25.601068 
 " style="fill: none; stroke: #d9d5cc; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="patch_9">
-    <path d="M 120.310625 302.83125 
-L 422.540171 302.83125 
+    <path d="M 120.780875 380.13225 
+L 445.71917 380.13225 
 " style="fill: none; stroke: #d9d5cc; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
-   <g id="text_14">
-    <text style="font-size: 9.5625px; font-family: 'IPAGothic'; text-anchor: start; fill: #1f2328" x="333.64007" y="55.773178" transform="rotate(-0 333.64007 55.773178)">0.86回　令和7年度</text>
-   </g>
-   <g id="text_15">
-    <text style="font-size: 9.5625px; font-family: 'IPAGothic'; text-anchor: start; fill: #1f2328" x="328.308041" y="111.38336" transform="rotate(-0 328.308041 111.38336)">0.84回　令和3年10月を年に換算</text>
-   </g>
    <g id="text_16">
-    <text style="font-size: 9.5625px; font-family: 'IPAGothic'; text-anchor: start; fill: #1f2328" x="209.021177" y="166.993542" transform="rotate(-0 209.021177 166.993542)">0.35回　令和5年度後半を年に換算・無料</text>
+    <text style="font-size: 10.179px; font-family: 'IPAGothic'; fill: #1f2328" transform="translate(295.050413 58.962584)">0.86回</text>
+    <text style="font-size: 10.179px; font-family: 'IPAGothic'; fill: #1f2328" transform="translate(295.050413 71.446173)">令和7年度</text>
    </g>
    <g id="text_17">
-    <text style="font-size: 9.5625px; font-family: 'IPAGothic'; text-anchor: start; fill: #1f2328" x="328.861357" y="222.603725" transform="rotate(-0 328.861357 222.603725)">0.84回</text>
+    <text style="font-size: 10.179px; font-family: 'IPAGothic'; fill: #1f2328" transform="translate(290.676736 129.642644)">0.84回</text>
+    <text style="font-size: 10.179px; font-family: 'IPAGothic'; fill: #1f2328" transform="translate(290.676736 142.106353)">令和3年10月を年に換算</text>
    </g>
    <g id="text_18">
-    <text style="font-size: 9.5625px; font-family: 'IPAGothic'; text-anchor: start; fill: #1f2328" x="205.752632" y="278.213907" transform="rotate(-0 205.752632 278.213907)">0.33回</text>
+    <text style="font-size: 10.179px; font-family: 'IPAGothic'; fill: #1f2328" transform="translate(192.829891 200.322704)">0.35回</text>
+    <text style="font-size: 10.179px; font-family: 'IPAGothic'; fill: #1f2328" transform="translate(192.829891 212.781641)">令和5年度後半を年に換算・無料</text>
    </g>
    <g id="text_19">
-    <text style="font-size: 8.4375px; font-family: 'IPAGothic'; text-anchor: start; fill: #5b6168" x="6" y="353.236511" transform="rotate(-0 6 353.236511)">出典：紫波町長講演資料（2026）、島原市報道資料（R3.11.1）、筑前町地域公共交通会議資料（R6第1回）。人口は各市町村・国交省・福岡県の公表値</text>
+    <text style="font-size: 10.179px; font-family: 'IPAGothic'; fill: #1f2328" transform="translate(242.776994 271.002765)">0.60回</text>
+    <text style="font-size: 10.179px; font-family: 'IPAGothic'; fill: #1f2328" transform="translate(242.776994 283.495897)">目標 0.60（実績×高齢者の分0.7）</text>
    </g>
    <g id="text_20">
-    <text style="font-weight: 700; font-size: 12.15px; font-family: 'IPAGothic'; text-anchor: start; fill: #1f2328" x="120.310625" y="17.890576" transform="rotate(-0 120.310625 17.890576)">図15　実績の利用回数とモデルの合わせ方</text>
+    <text style="font-size: 10.179px; font-family: 'IPAGothic'; fill: #1f2328" transform="translate(166.475288 341.682825)">0.21回</text>
+    <text style="font-size: 10.179px; font-family: 'IPAGothic'; fill: #1f2328" transform="translate(166.475288 354.198223)">目標 0.24</text>
+   </g>
+   <g id="text_21">
+    <text style="font-size: 9.7875px; font-family: 'IPAGothic'; text-anchor: start; fill: #5b6168" x="6" y="437.530353" transform="rotate(-0 6 437.530353)">出典：紫波町長講演資料（2026）、島原市報道資料（R3.11.1）、筑前町地域公共交通会議資料（R6第1回）。人口は各市町村・国交省・福岡県の公表値</text>
+   </g>
+   <g id="text_22">
+    <text style="font-weight: 700; font-size: 14.094px; font-family: 'IPAGothic'; text-anchor: start; fill: #1f2328" x="120.780875" y="19.601068" transform="rotate(-0 120.780875 19.601068)">図15　実績の利用とモデルの合わせ方</text>
+   </g>
+  </g>
+  <g id="axes_2">
+   <g id="patch_10">
+    <path d="M 566.238998 380.13225 
+L 816.191533 380.13225 
+L 816.191533 25.601068 
+L 566.238998 25.601068 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_3">
+    <g id="xtick_10">
+     <g id="line2d_24">
+      <path d="M 566.238998 380.13225 
+L 566.238998 25.601068 
+" clip-path="url(#p8863b4f821)" style="fill: none; stroke: #ece9e2; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_25"/>
+     <g id="text_23">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: middle; fill: #5b6168" x="566.238998" y="394.196123" transform="rotate(-0 566.238998 394.196123)">0</text>
+     </g>
+    </g>
+    <g id="xtick_11">
+     <g id="line2d_26">
+      <path d="M 608.206083 380.13225 
+L 608.206083 25.601068 
+" clip-path="url(#p8863b4f821)" style="fill: none; stroke: #ece9e2; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_27"/>
+     <g id="text_24">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: middle; fill: #5b6168" x="608.206083" y="394.196123" transform="rotate(-0 608.206083 394.196123)">10</text>
+     </g>
+    </g>
+    <g id="xtick_12">
+     <g id="line2d_28">
+      <path d="M 650.173168 380.13225 
+L 650.173168 25.601068 
+" clip-path="url(#p8863b4f821)" style="fill: none; stroke: #ece9e2; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_29"/>
+     <g id="text_25">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: middle; fill: #5b6168" x="650.173168" y="394.196123" transform="rotate(-0 650.173168 394.196123)">20</text>
+     </g>
+    </g>
+    <g id="xtick_13">
+     <g id="line2d_30">
+      <path d="M 692.140254 380.13225 
+L 692.140254 25.601068 
+" clip-path="url(#p8863b4f821)" style="fill: none; stroke: #ece9e2; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_31"/>
+     <g id="text_26">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: middle; fill: #5b6168" x="692.140254" y="394.196123" transform="rotate(-0 692.140254 394.196123)">30</text>
+     </g>
+    </g>
+    <g id="xtick_14">
+     <g id="line2d_32">
+      <path d="M 734.107339 380.13225 
+L 734.107339 25.601068 
+" clip-path="url(#p8863b4f821)" style="fill: none; stroke: #ece9e2; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_33"/>
+     <g id="text_27">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: middle; fill: #5b6168" x="734.107339" y="394.196123" transform="rotate(-0 734.107339 394.196123)">40</text>
+     </g>
+    </g>
+    <g id="xtick_15">
+     <g id="line2d_34">
+      <path d="M 776.074425 380.13225 
+L 776.074425 25.601068 
+" clip-path="url(#p8863b4f821)" style="fill: none; stroke: #ece9e2; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_35"/>
+     <g id="text_28">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: middle; fill: #5b6168" x="776.074425" y="394.196123" transform="rotate(-0 776.074425 394.196123)">50</text>
+     </g>
+    </g>
+    <g id="text_29">
+     <text style="font-size: 13.05px; font-family: 'IPAGothic'; text-anchor: middle; fill: #5b6168" x="691.215265" y="411.120721" transform="rotate(-0 691.215265 411.120721)">会員1人あたりの年間利用回数（片道）</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_4">
+    <g id="ytick_6">
+     <g id="line2d_36"/>
+     <g id="text_30">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="562.738998" y="82.249739" transform="rotate(-0 562.738998 82.249739)">島原市 たしろ号</text>
+     </g>
+    </g>
+    <g id="ytick_7">
+     <g id="line2d_37"/>
+     <g id="text_31">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="562.738998" y="208.148596" transform="rotate(-0 562.738998 208.148596)">モデル 紫波町並み</text>
+     </g>
+    </g>
+    <g id="ytick_8">
+     <g id="line2d_38"/>
+     <g id="text_32">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="562.738998" y="334.047453" transform="rotate(-0 562.738998 334.047453)">モデル 筑前町並み</text>
+     </g>
+    </g>
+   </g>
+   <g id="patch_11">
+    <path d="M 566.238998 112.219482 
+L 697.792963 112.219482 
+L 697.792963 41.716122 
+L 566.238998 41.716122 
+z
+" clip-path="url(#p8863b4f821)" style="fill: #8b8f96; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 566.238998 238.118339 
+L 686.93101 238.118339 
+L 686.93101 167.614979 
+L 566.238998 167.614979 
+z
+" clip-path="url(#p8863b4f821)" style="fill: #d2602c; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 566.238998 364.017196 
+L 691.81136 364.017196 
+L 691.81136 293.513836 
+L 566.238998 293.513836 
+z
+" clip-path="url(#p8863b4f821)" style="fill: #d2602c; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 566.238998 380.13225 
+L 566.238998 25.601068 
+" style="fill: none; stroke: #d9d5cc; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 566.238998 380.13225 
+L 816.191533 380.13225 
+" style="fill: none; stroke: #d9d5cc; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_33">
+    <text style="font-size: 10.179px; font-family: 'IPAGothic'; fill: #1f2328" transform="translate(700.292489 74.423847)">31回</text>
+    <text style="font-size: 10.179px; font-family: 'IPAGothic'; fill: #1f2328" transform="translate(700.292489 86.670457)">利用 2,944人/月 ÷ 会員 1,127人</text>
+   </g>
+   <g id="text_34">
+    <text style="font-size: 10.179px; font-family: 'IPAGothic'; text-anchor: start; fill: #1f2328" x="689.430536" y="206.430104" transform="rotate(-0 689.430536 206.430104)">29回</text>
+   </g>
+   <g id="text_35">
+    <text style="font-size: 10.179px; font-family: 'IPAGothic'; text-anchor: start; fill: #1f2328" x="694.310885" y="332.328962" transform="rotate(-0 694.310885 332.328962)">30回</text>
    </g>
   </g>
  </g>
  <defs>
-  <clipPath id="pd95e5baa25">
-   <rect x="120.310625" y="23.890576" width="302.229546" height="278.940674"/>
+  <clipPath id="paece28d0f3">
+   <rect x="120.780875" y="25.601068" width="324.938295" height="354.531182"/>
+  </clipPath>
+  <clipPath id="p8863b4f821">
+   <rect x="566.238998" y="25.601068" width="249.952535" height="354.531182"/>
   </clipPath>
  </defs>
 </svg>

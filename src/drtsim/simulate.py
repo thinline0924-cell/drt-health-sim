@@ -24,6 +24,7 @@ from .demand import Desires, build_desires
 from .params import Params, load_params
 from .population import SELF, Population, build_population
 from .region import Region, build_region
+from .rng import stream
 
 SCENARIOS = ["S0", "S1", "S2", "S3"]
 MODES = ["none", "car", "family", "bus", "drt", "bus+drt", "walk_local"]
@@ -143,7 +144,18 @@ def drt_users(world: World, scenario: str, public: np.ndarray) -> np.ndarray:
     if scenario == "S1":
         return public.copy()
     far = (world.pop.spur > world.pop.max_walk) & world.pop.registered
-    return public & far[:, None]
+    sel = public & far[:, None]
+    u = float(world.ps.get("drt_use_prob"))
+    if u < 1.0:     # 登録した人が、中心部へ行きたい日に DRT を使う確率（12/18 監査 C3）。使わない日は S0 と同じ
+        sel &= stream(world.seed, "population", "drt_use").random(sel.shape) < u
+    return sel
+
+
+def drt_registered(world: World) -> np.ndarray:
+    """S2・S3 の DRT に登録して予約できる人（住民ごと）。中心部へ行く日の DRT の対象になりうる人。"""
+    _, public = _private_and_local(world)
+    pop = world.pop
+    return public.any(axis=1) & (pop.spur > pop.max_walk) & pop.registered & pop.can_book
 
 
 def expected_requests(world: World, scenario: str) -> float:

@@ -115,11 +115,38 @@ def to_bytes(fig, fmt: str = "svg") -> bytes:
     return buf.getvalue()
 
 
+def _textwidth(s: str) -> float:
+    """全角を1、半角を0.55 と数えた文字の幅。"""
+    return sum(0.55 if ord(c) < 0x2E80 else 1.0 for c in s)
+
+
+def _cut_at(s: str, width: int) -> int:
+    """幅 width に収まる最後の位置（なるべく「、」「。」の後ろで切る）。"""
+    w, last, best = 0.0, 0, 0
+    for i, c in enumerate(s):
+        w += 0.55 if ord(c) < 0x2E80 else 1.0
+        if w > width:
+            break
+        last = i + 1
+        if c in "、。，）)":
+            best = i + 1
+    return best if best > last * 0.6 else max(1, last)
+
+
 def note(ax, text: str) -> None:
     """図の下に出典・条件を小さく書く（master_seed・シナリオ・上書き）。
     軸の目盛りや見出しと重ならないよう、書いた行数の分だけ図の下の余白を広げる。"""
     fs = plt.rcParams["font.size"] * 0.75
     fig = ax.figure
+    width = max(20, int(fig.get_figwidth() * 72 / fs * 0.95))    # 1行に入る全角の文字数のめやす
+    lines = []
+    for ln in text.split("\n"):
+        while _textwidth(ln) > width:
+            cut = _cut_at(ln, width)
+            lines.append(ln[:cut])
+            ln = ln[cut:]
+        lines.append(ln)
+    text = "\n".join(lines)
     need = (text.count("\n") + 1) * fs * 1.3 / 72 / fig.get_figheight()
     fig.subplots_adjust(bottom=min(0.45, fig.subplotpars.bottom + need))
     ax.annotate(text, xy=(0, 0), xycoords="figure fraction", xytext=(6, 4), textcoords="offset points",
@@ -578,7 +605,7 @@ def fig_fleet(ft, n_auto, *, size="paper", caption=""):
             ax.plot(d["台数"], d[col] * sc_, "-o", color=c, markersize=3, linewidth=1.4, label=SCENARIO_LABELS[sc])
     for ax in (a1, a2):
         ax.axvline(n_auto, color=INK_2, linewidth=0.9, linestyle=(0, (3, 2)))
-    a1.text(n_auto, 1.0, f" 基本の台数 {n_auto}台", transform=a1.get_xaxis_transform(), va="top", ha="left",
+    a1.text(n_auto, 0.04, f" 基本の台数 {n_auto}台", transform=a1.get_xaxis_transform(), va="bottom", ha="left",
             fontsize=fs * 0.82, color=INK_2)
     a1.set_ylabel("予約の成立率（%）")
     a1.set_ylim(0, 102)
@@ -611,7 +638,8 @@ def fig_tornado(st, scenario, *, size="paper", caption="", number="8"):
         rows.append({"param": p, "labels": [f"{v}※" if r else str(v) for v, r in zip(g["値"], ref)],
                      "ci": list(g["閉じこもりの割合の変化（ポイント）"] - b_ci),
                      "sv": list(g["町全体の医療費抑制額（万円/年）"] - b_sv)})
-    rows.sort(key=lambda r: max(abs(v) for v in r["sv"]))
+    # 並びは参考（※）でない値の振れ幅で決める（キャリブレーションが合わない値で順位を決めない、監査 M7）
+    rows.sort(key=lambda r: max([abs(v) for v, lab in zip(r["sv"], r["labels"]) if not lab.endswith("※")] or [0.0]))
     (w, h), scale = SIZES[size]
     apply_style(scale)
     fig, axes = plt.subplots(1, 2, figsize=(w, max(h, 0.26 * len(rows) + 1.2)), sharey=True)
@@ -628,7 +656,9 @@ def fig_tornado(st, scenario, *, size="paper", caption="", number="8"):
                     continue
                 col = TORNADO_COLORS[j]
                 yy = i if n_v == 1 else i + (j - 0.5) * 0.36
-                ax.barh(yy, v, 0.34 if n_v > 1 else 0.5, color=col)
+                ref_bar = lab.endswith("※")          # 参考の値は斜線で区別する
+                ax.barh(yy, v, 0.34 if n_v > 1 else 0.5, color="white" if ref_bar else col,
+                        edgecolor=col, hatch="////" if ref_bar else None, linewidth=0.8)
                 ax.text(v + (0.03 if v >= 0 else -0.03) * span, yy, lab, va="center",
                         ha="left" if v >= 0 else "right", fontsize=fs * 0.62, color=INK_2)
         ax.axvline(0, color=INK, linewidth=0.9)
@@ -647,7 +677,7 @@ def fig_tornado(st, scenario, *, size="paper", caption="", number="8"):
                    loc="lower right", fontsize=fs * 0.75)
     fig.tight_layout()
     if "参考" in d and d["参考"].any():
-        ref = "※ 外出の頻度のキャリブレーションが許容差（±3ポイント）に収まらなかった設定（参考値）"
+        ref = "※ 外出の頻度のキャリブレーションが許容差（±3ポイント）に収まらなかった設定（参考値、斜線の棒。並びの順位には使わない）"
         caption = f"{caption}\n{ref}" if caption else ref
     if caption:
         note(axes[0], caption)
@@ -845,84 +875,76 @@ class SimpleNS:
         self.__dict__.update(kw)
 
 
-# ------------------------------------------------------------------ 図12〜15 現実的な規模のシナリオ（PLAN 10章）
+# ------------------------------------------------------------------ 図12〜15 現実的な規模のシナリオ（PLAN 10・12章）
 
-REAL_CASES = [  # (名前, 登録の割合, 線の形)
-    ("紫波町並みの利用（登録 4%）", 0.04, "-"),
-    ("筑前町並みの利用（登録 1.5%）", 0.015, (0, (4, 2))),
-]
 REAL_COLOR = SCENARIO_COLORS["S3"]
+STEP_STYLES = {"7000": ("-", 1.0), "4000": ((0, (5, 2)), 0.75), "3000": ((0, (1.5, 1.5)), 0.55)}
+STEP_LABELS = {"7000": "外出日 7,000歩", "4000": "4,000歩", "3000": "3,000歩"}
 
 
-def fig_realistic_fleet(bv, *, vehicles=(2, 3, 4, 5), size="slide_full", caption=""):
-    """図12 現実的な規模（S3）：台数ごとの医療費抑制額（左）と予約の成立率（右）。帯は30町の 2.5〜97.5% 点。"""
+def fig_realistic_fleet(panels, *, size="slide_full", caption=""):
+    """図12 現実的な規模（S3）：台数ごとの医療費抑制額。panels は利用の水準ごとの
+    (見出し, 台数, {歩数: (平均, 2.5%点, 97.5%点)}, 成立率)。線は DRT の対象者の外出日の歩数の仮定。"""
     (w, h), scale = SIZES[size]
     apply_style(scale)
-    fig, (a1, a2) = plt.subplots(1, 2, figsize=(w, h), gridspec_kw={"width_ratios": [1.35, 1]})
+    fig, axes = plt.subplots(1, len(panels), figsize=(w, h), sharey=True)
+    axes = np.atleast_1d(axes)
     fs = plt.rcParams["font.size"]
-    col = "医療費抑制額（万円/年、基本0.065）"
-    for name, p, ls in REAL_CASES:
-        d = bv[(bv["シナリオ"] == "S3") & (bv["台数の決め方"] == "指定") & np.isclose(bv["登録の割合"], p)
-               & bv["台数"].isin(vehicles)].sort_values("台数")
-        for ax, c, k in ((a1, col, 1), (a2, "成立率", 100)):
-            ax.fill_between(d["台数"], d[c + "_lo"] * k, d[c + "_hi"] * k, color=REAL_COLOR, alpha=0.12, linewidth=0)
-            ax.plot(d["台数"], d[c] * k, linestyle=ls, marker="o", color=REAL_COLOR, markersize=6, linewidth=2,
-                    label=name if ax is a2 else None)
-            last = d.iloc[-1]
-            for _, r in d.iterrows():
-                ax.annotate(f"{r[c] * k:.0f}", (r["台数"], r[c] * k), xytext=(0, 7), textcoords="offset points",
-                            ha="center", fontsize=fs * 0.85, color=INK)
-        a1.annotate(name, (last["台数"], last[col]), xytext=(8, 0), textcoords="offset points", va="center",
-                    fontsize=fs * 0.85, color=INK)
-    a1.set_ylabel("医療費抑制額（万円/年、係数0.065）")
-    a1.set_ylim(0, None)
-    a2.set_ylabel("予約の成立率（%）")
-    a2.set_ylim(0, 105)
-    a2.axhline(90, color=INK_2, linewidth=0.9, linestyle=(0, (3, 2)))
-    a2.text(vehicles[0] - 0.3, 89, " 90%", va="top", ha="left", fontsize=fs * 0.8, color=INK_2)
-    for ax in (a1, a2):
-        ax.set_xlabel("DRT の台数")
-        ax.set_xticks(list(vehicles))
-    a1.set_xlim(vehicles[0] - 0.3, vehicles[-1] + 1.9)
-    a2.set_xlim(vehicles[0] - 0.3, vehicles[-1] + 0.3)
-    a2.legend(loc="lower right", frameon=False, handlelength=3)
-    a1.set_title("図12　現実的な規模の医療費抑制額（S3 補完型）")
-    a2.set_title("予約の成立率")
+    for ax, (title, veh, series, ok) in zip(axes, panels):
+        veh = list(veh)
+        for sv, (m, lo, hi) in series.items():
+            ls, al = STEP_STYLES[sv]
+            ax.fill_between(veh, lo, hi, color=REAL_COLOR, alpha=0.10 * al, linewidth=0)
+            ax.plot(veh, m, linestyle=ls, marker="o", color=REAL_COLOR, alpha=al, markersize=5, linewidth=2)
+            ax.annotate(f"{STEP_LABELS[sv]}  {m[-1]:.0f}万円", (veh[-1], m[-1]), xytext=(8, 0),
+                        textcoords="offset points", va="center", fontsize=fs * 0.82, color=INK)
+        ax.set_xticks(veh)
+        ax.set_xticklabels([f"{v}台\n成立率{o * 100:.0f}%" for v, o in zip(veh, ok)], fontsize=fs * 0.82)
+        ax.set_xlim(veh[0] - 0.3, veh[-1] + 2.2)
+        ax.set_title(title, fontsize=fs * 1.0)
+        ax.set_ylim(0, None)
+    axes[0].set_ylabel("医療費抑制額（万円/年、係数0.065）")
+    fig.suptitle("図12　現実的な規模の医療費抑制額（S3 補完型、台数と歩数の仮定ごと）", x=0.01, ha="left",
+                 fontsize=fs * 1.08, fontweight="bold", color=INK)
     fig.tight_layout()
     if caption:
-        note(a1, caption)
+        note(axes[0], caption)
     return fig
 
 
-def fig_realistic_scale(points, upper, *, size="slide_full", caption=""):
-    """図13 年間の利用回数（片道）と医療費抑制額。現実的な規模（登録 1〜5%、2〜5台）と上限（32台）。
-    抑制額は利用回数にほぼ比例する（利用1回あたり約170円）。両対数。"""
+def fig_realistic_scale(points, per_ride, upper, *, size="slide_full", caption=""):
+    """図13 年間の利用回数（片道）と医療費抑制額（両対数）。points は (利用回数, 抑制額万円, 歩数)、
+    per_ride は {歩数: 1回あたりの円}、upper は 上限（基本実験）の (利用回数, 抑制額)。抑制額は利用回数に比例する。"""
     (w, h), scale = SIZES[size]
     apply_style(scale)
     fig, ax = plt.subplots(figsize=(w, h))
     fs = plt.rcParams["font.size"]
-    x = np.asarray(points["年間利用回数（片道）"]) / 1e4
-    y = np.asarray(points["医療費抑制額（万円/年、基本0.065）"])
-    per = float(np.sum(y * 1e4) / np.sum(x * 1e4))           # 円/回
     xs = np.geomspace(0.2, 40, 50)
-    ax.plot(xs, xs * per, color=INK_2, linewidth=1.0, linestyle=(0, (3, 2)), zorder=1)
-    ax.text(14, 14 * per * 0.62, f"利用1回あたり 約{per:.0f}円", color=INK_2, fontsize=fs * 0.85, ha="left")
-    ax.scatter(x, y, s=40, color=REAL_COLOR, edgecolor="white", linewidth=1.2, zorder=3)
-    ax.scatter([upper[0] / 1e4], [upper[1]], s=70, marker="D", color="white", edgecolor=REAL_COLOR, linewidth=2, zorder=3)
-    ax.annotate("上限（潜在需要にすべて応える、32台）\n" + f"{upper[1]:,.0f}万円", (upper[0] / 1e4, upper[1]),
-                xytext=(-12, 0), textcoords="offset points", ha="right", va="center", fontsize=fs * 0.85, color=INK)
-    lo, hi = points.iloc[np.argmin(x)], points.iloc[np.argmax(x)]
-    ax.annotate("現実的な規模（登録 1〜5%、2〜5台）\n" + f"{y.min():.0f}〜{y.max():.0f}万円",
-                (np.median(x), np.median(y)), xytext=(18, -40), textcoords="offset points", ha="left", va="top",
-                fontsize=fs * 0.85, color=INK)
+    for sv, yen in per_ride.items():
+        ls, al = STEP_STYLES[sv]
+        ax.plot(xs, xs * yen, color=INK_2, linewidth=0.9, linestyle=ls, alpha=al, zorder=1)
+        ax.annotate(f"{STEP_LABELS[sv]}：1回 約{yen:.0f}円", (4.0, 4.0 * yen), rotation=0,
+                    xytext=(0, 8), textcoords="offset points", fontsize=fs * 0.8, color=INK_2, ha="center", va="bottom")
+        pts = [(x, y) for x, y, v in points if v == sv]
+        if pts:
+            ax.scatter([p[0] / 1e4 for p in pts], [p[1] for p in pts], s=30, color=REAL_COLOR, alpha=al,
+                       edgecolor="white", linewidth=1.0, zorder=3)
+    ux, uy = upper
+    ax.scatter([ux / 1e4], [uy], s=70, marker="D", color="white", edgecolor=REAL_COLOR, linewidth=2, zorder=3)
+    ax.annotate("上限（対象者全員が毎回使う、32台、7,000歩）\n" + f"{uy:,.0f}万円", (ux / 1e4, uy), xytext=(-12, 14),
+                textcoords="offset points", ha="right", va="bottom", fontsize=fs * 0.82, color=INK)
+    rx = [p[0] / 1e4 for p in points]
+    ax.axvspan(min(rx) * 0.9, max(rx) * 1.1, color=REAL_COLOR, alpha=0.06, zorder=0)
+    ax.text(np.sqrt(min(rx) * max(rx)), 6000, "現実的な規模\n（実績の利用に合わせた範囲）", ha="center", va="top",
+            fontsize=fs * 0.82, color=INK)
     ax.set_xscale("log")
     ax.set_yscale("log")
     ax.set_xlim(0.2, 40)
-    ax.set_ylim(20, 10000)
+    ax.set_ylim(10, 10000)
     ax.set_xticks([0.3, 1, 3, 10, 30])
     ax.set_xticklabels(["0.3", "1", "3", "10", "30"])
-    ax.set_yticks([30, 100, 300, 1000, 3000, 10000])
-    ax.set_yticklabels(["30", "100", "300", "1,000", "3,000", "10,000"])
+    ax.set_yticks([10, 30, 100, 300, 1000, 3000, 10000])
+    ax.set_yticklabels(["10", "30", "100", "300", "1,000", "3,000", "10,000"])
     ax.minorticks_off()
     ax.set_xlabel("DRT の年間利用回数（片道、万回）")
     ax.set_ylabel("医療費抑制額（万円/年、係数0.065）")
@@ -945,8 +967,9 @@ def fig_realistic_users(rows, all_mean, *, size="slide_half", caption=""):
         ax.plot([lo, hi], [yv, yv], color=REAL_COLOR, linewidth=1.2, zorder=2)
         ax.scatter([s0], [yv], s=70, color=SCENARIO_COLORS["S0"], edgecolor="white", linewidth=1.5, zorder=3)
         ax.scatter([s3], [yv], s=70, color=REAL_COLOR, edgecolor="white", linewidth=1.5, zorder=3)
-        ax.annotate(f"{s0:.1f}", (s0, yv), xytext=(0, 9), textcoords="offset points", ha="center", fontsize=fs * 0.85, color=INK)
-        ax.annotate(f"{s3:.1f}", (s3, yv), xytext=(0, 9), textcoords="offset points", ha="center", fontsize=fs * 0.85, color=INK)
+        ax.annotate(f"{s0:.1f}", (s0, yv), xytext=(-6, 9), textcoords="offset points", ha="right", fontsize=fs * 0.85, color=INK)
+        ax.annotate(f"{s3:.1f}（+{s3 - s0:.1f}）", (s3, yv), xytext=(6, 9), textcoords="offset points", ha="left",
+                    fontsize=fs * 0.85, color=INK)
     ax.axvline(all_mean, color=INK_2, linewidth=0.9, linestyle=(0, (3, 2)))
     ax.text(all_mean, ys[-1] - 0.55, f" 高齢者全体の平均 {all_mean:.1f}日（S0）", fontsize=fs * 0.8, color=INK_2, va="center")
     ax.set_yticks(ys)
@@ -965,27 +988,31 @@ def fig_realistic_users(rows, all_mean, *, size="slide_half", caption=""):
     return fig
 
 
-def fig_realistic_benchmark(cases, model, *, size="slide_half", caption=""):
-    """図15 実績の人口あたり年間利用回数と、モデルの合わせ方。cases は (名前, 値, 注)、model は (名前, 値)。"""
+def fig_realistic_benchmark(per_capita, per_member, *, size="slide_full", caption=""):
+    """図15 実績とモデルの合わせ方。per_capita・per_member は (名前, 値, 注, モデルか) の並び。
+    左：人口1人あたりの年間利用回数、右：会員1人あたりの年間利用回数。"""
     (w, h), scale = SIZES[size]
     apply_style(scale)
-    fig, ax = plt.subplots(figsize=(w, h))
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(w, h), gridspec_kw={"width_ratios": [1.3, 1]})
     fs = plt.rcParams["font.size"]
-    names = [c[0] for c in cases] + [m[0] for m in model]
-    vals = [c[1] for c in cases] + [m[1] for m in model]
-    cols = [SCENARIO_COLORS["S0"]] * len(cases) + [REAL_COLOR] * len(model)
-    ys = np.arange(len(names))[::-1]
-    ax.barh(ys, vals, height=0.56, color=cols, edgecolor="white", linewidth=2)
-    for yv, v, n in zip(ys, vals, [c[2] for c in cases] + [""] * len(model)):
-        ax.text(v + 0.02, yv, f"{v:.2f}回" + (f"　{n}" if n else ""), va="center", fontsize=fs * 0.85, color=INK)
-    ax.set_yticks(ys)
-    ax.set_yticklabels(names)
-    ax.set_xlim(0, 1.25)
-    ax.set_xlabel("人口1人あたりの年間利用回数（片道）")
-    ax.grid(axis="y", visible=False)
-    ax.axhline(len(model) - 0.5, color=RULE, linewidth=0.8)
-    ax.set_title("図15　実績の利用回数とモデルの合わせ方")
+    for ax, items, unit, xmax in ((a1, per_capita, "回", None), (a2, per_member, "回", None)):
+        ys = np.arange(len(items))[::-1]
+        vals = [it[1] for it in items]
+        cols = [REAL_COLOR if it[3] else SCENARIO_COLORS["S0"] for it in items]
+        ax.barh(ys, vals, height=0.56, color=cols, edgecolor="white", linewidth=2)
+        top = max(vals) * 1.9
+        for yv, it in zip(ys, items):
+            fmt = f"{it[1]:.2f}{unit}" if it[1] < 10 else f"{it[1]:.0f}{unit}"
+            ax.text(it[1] + top * 0.01, yv, fmt + (f"\n{it[2]}" if it[2] else ""), va="center",
+                    fontsize=fs * 0.78, color=INK, linespacing=1.2)
+        ax.set_yticks(ys)
+        ax.set_yticklabels([it[0] for it in items])
+        ax.set_xlim(0, top)
+        ax.grid(axis="y", visible=False)
+    a1.set_xlabel("人口1人あたりの年間利用回数（片道）")
+    a2.set_xlabel("会員1人あたりの年間利用回数（片道）")
+    a1.set_title("図15　実績の利用とモデルの合わせ方")
     fig.tight_layout()
     if caption:
-        note(ax, caption)
+        note(a1, caption)
     return fig

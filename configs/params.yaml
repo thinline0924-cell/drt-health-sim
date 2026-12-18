@@ -272,6 +272,12 @@ drt:
     source: "本研究の決め方（12/18）。S2・S3 の DRT の対象者（枝道を歩けない人）のうち、登録して使う人の割合。登録しない人は S0 と同じ。基本実験は 1.0（潜在需要にすべて応える上限）。現実的な規模のシナリオでは、実績の人口あたり年間利用回数に合わせて 0.04（紫波町しわまる号 0.86回/人・年）、下限 0.015（筑前町チョイソコちくちゃん 0.35回/人・年）とする（scripts/realistic.py、PLAN 10章）"
     status: provisional
     range: [0.0, 1.0]
+  drt_use_prob:
+    value: 1.0
+    unit: ratio
+    source: "本研究の決め方（12/18 監査 C3）。登録した人が中心部へ行きたい日に DRT を予約する確率。使わない日は S0 と同じ。基本実験は 1.0。現実的な規模では、会員1人あたりの年間利用回数（島原市 約31回）に合わせて決める（drtsim.realistic、PLAN 12章）"
+    status: provisional
+    range: [0.0, 1.0]
   n_vehicles:
     # auto のとき n = ceil(R / drt_requests_per_vehicle)。R の定義は SPEC 9.2節
     value: auto
@@ -465,6 +471,12 @@ health:
     source: "調査中：住民像Cの外出日の歩数の出典は見つかっていない。12/11の出張ゼミでの指摘による仮定（SPEC 11.1節・17.7節）"
     status: assumed
     range: [3000, 4000]
+  steps_out_drt_target:
+    value: none   # none は DRT の対象者にもほかの住民と同じ外出日の歩数（steps_out）を使う。数値のときは対象者の外出日をすべてその歩数にする
+    unit: step/day
+    status: assumed
+    source: "調査中：枝道を歩けない人（DRT の対象者、住民像C・D）がドアツードアの DRT で外出した日の歩数の出典は見つかっていない（12/18 監査 C1）。現実的な規模では 7,000・4,000・3,000歩の3通りを並べて示す"
+    range: [3000, 7000]
   steps_nonout:
     value: 1717
     unit: step/day

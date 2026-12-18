@@ -142,7 +142,7 @@ async function loadResults() {
   }
   renderResults();
 }
-["#f-scale", "#f-sc", "#f-level", "#f-nv", "#f-persona", "#f-coef", "#f-ci"].forEach((s) => $(s).addEventListener("change", renderResults));
+["#f-scale", "#f-sc", "#f-level", "#f-nv", "#f-steps", "#f-persona", "#f-coef", "#f-ci"].forEach((s) => $(s).addEventListener("change", renderResults));
 
 function cell(m, sc) { return (m && m[sc]) || null; }
 
@@ -176,7 +176,7 @@ function renderResults() {
     return `<div class="kpi${blue ? " blue" : ""}"><span class="k-label">${label}</span>
       <span class="k-val">${n}<span class="k-unit">${u}</span></span><span class="k-sub">${sub || ""}</span></div>`;
   };
-  const range = (x, kind) => (ci && x && x.lo != null ? `95%の幅 ${F[kind](x.lo)}〜${F[kind](x.hi)}` : "");
+  const range = (x, kind) => (ci && x && x.lo != null ? `町による違い ${F[kind](x.lo)}〜${F[kind](x.hi)}` : "");
   const pName = p ? `住民像${p}の` : "";
   const notes = p && c !== "0.065" ? "　1人あたりは係数0.065だけ計算しています" : "";
   let html = `<section class="kpis">
@@ -215,7 +215,7 @@ function renderResults() {
         ${p ? "" : `<button class="link" data-fig="fig6_town_saving">図6として書き出す</button>`}</div>
       <div class="bars">${bars}</div>
       <div class="axis"><div class="axis-in">${axis}</div></div>
-      <p class="note">${ci ? `黒い線は町の作り方を変えた結果の95%の幅（${ns}）。` : `町の作り方を変えた結果の平均（${ns}）。`}係数は ${p ? "0.065" : c} 円／歩。</p>
+      <p class="note">${ci ? `黒い線は町による違い（町の作り方を変えた結果の2.5〜97.5%点、${ns}）。パラメータの不確かさは含まない。` : `町の作り方を変えた結果の平均（${ns}）。`}係数は ${p ? "0.065" : c} 円／歩。</p>
     </section>`;
 
   // 表
@@ -245,11 +245,11 @@ function renderResults() {
   $("#t-copy").addEventListener("click", () => copyTable(rows));
 }
 
-// 現実的な規模（実績に合わせた登録の割合 × 2〜5台、PLAN 10章）
+// 現実的な規模（実績に合わせた登録の割合・利用の確率 × 2〜5台 × 歩数の仮定、PLAN 10・12章）
 const RF = {
   man: (v) => F.man(v * 1e4),          // 万円で来る
   yen: F.yen, pct1: F.pct1, ppl: F.ppl, dyr: F.dyr, day: F.day, km: F.km,
-  times2: (v) => nf(2).format(v) + "回", times1: (v) => nf(1).format(v) + "回",
+  times2: (v) => nf(2).format(v) + "回", times1: (v) => nf(1).format(v) + "回", times0: (v) => nf(0).format(v) + "回",
 };
 function realRows(c) {
   const k = (c === "0.065" || c === "0.072" ? "基本" : "下限") + c;
@@ -258,93 +258,103 @@ function realRows(c) {
     ["利用1回あたりの抑制額", `利用1回あたり抑制額（円、${k}）`, "yen"],
     ["予約の成立率", "成立率", "pct1"],
     ["登録して予約できる人", "登録して予約できる対象者（人）", "ppl"],
-    ["登録した人の外出（週あたり）", "_s3_registered", "day"],
+    ["4週間に一度でも使った人", "期間中に使った人（人）", "ppl"],
+    ["登録した人の外出（週あたり）", "_registered", "day"],
     ["町全体で増えた外出（年）", "外出日数の増加（町全体、日/年）", "dyr"],
     ["人口1人あたりの年間利用", "人口あたり年間利用回数", "times2"],
+    ["会員1人あたりの年間利用", "会員1人あたり年間利用回数", "times0"],
     ["1台あたりの利用（片道、1日）", "1台あたり利用（片道/日）", "times1"],
     ["総走行距離（1日）", "総走行距離（km/日）", "km"],
     ["閉じこもりから抜け出した人", "閉じこもりから抜け出した人数", "ppl"],
   ];
 }
-function realVal(D, row, key) {
-  if (key === "_s3_registered") {
-    const x = row["週あたり外出日数の変化（登録者）"];
-    return { mean: D.s0_registered + x.mean, lo: D.s0_registered + x.lo, hi: D.s0_registered + x.hi };
+function realVal(row, key) {
+  if (key === "_registered") {
+    const b = row["週あたり外出日数（登録者、S0）"].mean, x = row["週あたり外出日数の変化（登録者）"];
+    return { mean: b + x.mean, lo: x.lo == null ? null : b + x.lo, hi: x.hi == null ? null : b + x.hi };
   }
   return row[key];
 }
+const hasBand = (x) => x && x.lo != null && x.hi != null && Math.abs(x.hi - x.lo) > 1e-6 * Math.max(1, Math.abs(x.mean));
 function renderReal() {
   const RR = state.real;
   if (!RR || !RR.ready) {
     $("#results-body").innerHTML = `<div class="empty"><span class="h2">現実的な規模の計算がまだです</span>
-      <span class="note">「シナリオ実行」タブの「回す部分」で「現実的な規模」を選んで回すと、ここに出ます（約20分）。</span></div>`;
+      <span class="note">「シナリオ実行」タブの「回す部分」で「現実的な規模」を選んで回すと、ここに出ます。</span></div>`;
     return;
   }
   const sc = $("#f-sc").value === "S2" ? "S2" : "S3", lv = $("#f-level").value, nv = Number($("#f-nv").value);
-  const c = $("#f-coef").value, ci = $("#f-ci").value === "1";
-  const D = RR.data[`${sc}_${lv}`], idx = RR.vehicles.indexOf(nv), row = D.rows[idx], rows = realRows(c);
-  const [savLabel, savKey] = rows[0], perKey = rows[1][1];
-  const sav = row[savKey], ok = row["成立率"], reg = realVal(D, row, "_s3_registered"), dreg = row["週あたり外出日数の変化（登録者）"];
-  const rng = (x, f) => (ci && x.lo != null && !Number.isNaN(x.lo) ? `95%の幅 ${RF[f](x.lo)}〜${RF[f](x.hi)}` : "");
+  const sv = $("#f-steps").value, c = $("#f-coef").value, ci = $("#f-ci").value === "1";
+  const D = RR.data[`${sc}_${lv}_${sv}`], idx = RR.vehicles.indexOf(nv), row = D.rows[idx], rows = realRows(c);
+  const savKey = rows[0][1], perKey = rows[1][1];
+  const sav = row[savKey], ok = row["成立率"], reg = realVal(row, "_registered"), dreg = row["週あたり外出日数の変化（登録者）"];
+  const rng = (x, f) => (ci && hasBand(x) ? `町による違い ${RF[f](x.lo)}〜${RF[f](x.hi)}` : "");
   const card = (label, n, u, sub, blue = false) => `<div class="kpi${blue ? " blue" : ""}"><span class="k-label">${label}</span>
       <span class="k-val">${n}<span class="k-unit">${u}</span></span><span class="k-sub">${sub}</span></div>`;
   const [sn, su] = split(sav.mean * 1e4, "man");
+  const stepName = { 7000: "外出日7,000歩", 4000: "外出日4,000歩", 3000: "外出日3,000歩" }[sv];
   let html = `<section class="kpis">
-    ${card(`町全体の医療費抑制（年）${SC_LONG[sc]}・${nv}台`, sn, su, `${rng(sav, "man")}　利用1回あたり ${F.yen(row[perKey].mean)}`)}
+    ${card(`町全体の医療費抑制（年）${SC_LONG[sc]}・${nv}台・${stepName}`, sn, su, `${rng(sav, "man")}　利用1回あたり ${F.yen(row[perKey].mean)}`)}
     ${card(`登録した人の外出（週あたり）`, nf(1).format(reg.mean), "日/週",
-      `現状 ${F.day(D.s0_registered)} から ${F.dday(dreg.mean)}　登録者 約${F.int(row["登録して予約できる対象者（人）"].mean)}人`)}
-    ${card(`予約の成立率 ${sc}`, nf(1).format(ok.mean * 100), "%", `${F.car(nv)}　1台あたり1日 ${RF.times1(row["1台あたり利用（片道/日）"].mean)}`, true)}
+      `現状 ${F.day(row["週あたり外出日数（登録者、S0）"].mean)} から ${F.dday(dreg.mean)}　登録者 約${F.int(row["登録して予約できる対象者（人）"].mean)}人`)}
+    ${card(`予約の成立率 ${sc}`, nf(1).format(ok.mean * 100), "%", `${F.car(nv)}　会員1人あたり年 ${RF.times0(row["会員1人あたり年間利用回数"].mean)}`, true)}
   </section>`;
 
   // 台数ごとの抑制額
   const vals = D.rows.map((r) => r[savKey]);
-  const top = nice(Math.max(...vals.map((x) => (ci ? x.hi : x.mean)))), X = (x) => (x / top) * 100;
+  const top = nice(Math.max(...vals.map((x) => (ci && x.hi != null ? x.hi : x.mean)))), X = (x) => (x / top) * 100;
   const bars = D.rows.map((r, i) => {
     const x = vals[i], v = RR.vehicles[i], sel = v === nv;
-    const wh = ci ? `<div class="whisk" style="left:${X(x.lo)}%;width:${X(x.hi) - X(x.lo)}%"></div>` : "";
+    const wh = ci && hasBand(x) ? `<div class="whisk" style="left:${X(x.lo)}%;width:${X(x.hi) - X(x.lo)}%"></div>` : "";
     return `<div class="bar"><span class="bar-name">${sel ? "<b>" : ""}${v}台${sel ? "</b>" : ""}</span>
       <div class="track"><div class="fill" style="left:0;width:${X(x.mean)}%;background:var(--${sc});opacity:${sel ? 1 : 0.55}"></div>${wh}</div>
       <span class="bar-val">${RF.man(x.mean)}</span></div>`;
   }).join("");
-  const unit = top >= 1 ? "万円" : "円";
-  const axis = [[top, `${nf(0).format(top)}${unit}`], [top / 2, nf(0).format(top / 2)], [0, "0"]]
+  const axis = [[top, `${nf(top < 10 ? 1 : 0).format(top)}万円`], [top / 2, nf(top < 10 ? 1 : 0).format(top / 2)], [0, "0"]]
     .map(([x, t]) => `<span style="left:${X(x)}%">${t}</span>`).join("");
   const up = RR.upper[sc];
+  const sens = (RR.sensitivity || []).map((r) => `<tr><th scope="row">${esc(r["項目"])}</th><td style="text-align:left">${esc(r["値"])}</td>
+      <td>${RF.man(r["医療費抑制額（万円/年）"])}</td><td>${nf(2).format(r["基本との比"])}</td><td>${r["成立率"] == null ? "—" : F.pct1(r["成立率"])}</td></tr>`).join("");
   html += `<div class="cols">
     <section class="col">
       <div class="h2row"><h2 class="h2">台数ごとの医療費抑制額（年）</h2><button class="link" data-fig="fig12_realistic_fleet">図12として書き出す</button></div>
       <div class="bars">${bars}</div>
       <div class="axis"><div class="axis-in">${axis}</div></div>
-      <p class="note">${RR.levels[lv]}。${ci ? "黒い線は30町の95%の幅。" : "30町の平均。"}係数は ${c} 円／歩。</p>
-      <p class="note">参考：上限（潜在需要にすべて応える、${F.car(up["台数"])}）は ${RF.man(up["医療費抑制額（万円/年）"])}／年、成立率 ${F.pct1(up["成立率"])}（係数0.065）。</p>
-      <p class="note">実績の人口1人あたり年間利用：${RR.bench.map((b) => `${esc(b.name)} ${nf(2).format(b.value)}回`).join("、")}。</p>
+      <p class="note">${esc(RR.levels[lv])}、${stepName}。${ci ? "黒い線は町による違い（30町の2.5〜97.5%点、パラメータの不確かさは含まない）。" : "30町の平均。"}係数は ${c} 円／歩。</p>
+      <p class="note">登録した人は、中心部へ行きたい日の約${nf(1).format(RR.use * 100)}%で DRT を使う（会員1人あたり年 約${nf(0).format(RR.per_member)}回の島原市の実績に合わせた）。実績の利用のうち高齢者の分を${nf(0).format(RR.beta * 10)}割とした。</p>
+      <p class="note">参考：上限（対象者全員が毎回使う、${F.car(up["台数"])}、外出日7,000歩）は ${RF.man(up["医療費抑制額（万円/年）"])}／年、成立率 ${F.pct1(up["成立率"])}（係数0.065）。</p>
     </section>`;
 
   // 表：指標 × 台数
   const head = `<tr><th scope="col" style="text-align:left;width:32%">指標</th>${RR.vehicles.map((v) =>
     `<th scope="col" class="${v === nv ? "hl" : ""}">${v}台</th>`).join("")}</tr>`;
   const body = rows.map(([label, key, kind]) => `<tr><th scope="row">${label}</th>${D.rows.map((r, i) => {
-    const x = realVal(D, r, key), hl = RR.vehicles[i] === nv ? "hl" : "";
-    const band = ci && x.lo != null && !Number.isNaN(x.lo) && x.hi !== x.lo ? `<span class="ci">${RF[kind](x.lo)}〜${RF[kind](x.hi)}</span>` : "";
+    const x = realVal(r, key), hl = RR.vehicles[i] === nv ? "hl" : "";
+    const band = ci && hasBand(x) ? `<span class="ci">${RF[kind](x.lo)}〜${RF[kind](x.hi)}</span>` : "";
     return `<td class="${hl}">${RF[kind](x.mean)}${band}</td>`;
   }).join("")}</tr>`).join("");
   html += `<section class="col wide">
-      <h2 class="h2">台数別のまとめ（${SC_LONG[sc]}、${RR.levels[lv]}）</h2>
+      <h2 class="h2">台数別のまとめ（${SC_LONG[sc]}、${esc(RR.levels[lv])}、${stepName}）</h2>
       <div class="t-wrap"><table class="t" id="summary"><thead>${head}</thead><tbody>${body}</tbody></table></div>
       <div class="row-btns">
         <button class="btn primary" id="t-csv">表をExcel用に保存</button>
         <button class="btn" id="t-copy">コピー</button>
         <span class="note" id="t-msg" role="status"></span>
       </div>
-    </section></div>`;
+    </section></div>
+    <section class="col">
+      <h2 class="h2">感度分析（紫波町並み・S3・基本の台数）</h2>
+      <div class="t-wrap"><table class="t"><thead><tr><th scope="col" style="text-align:left">変えたもの</th><th scope="col" style="text-align:left">値</th><th scope="col">医療費抑制額（年）</th><th scope="col">基本との比</th><th scope="col">成立率</th></tr></thead><tbody>${sens}</tbody></table></div>
+      <p class="note">α は計算のあとで掛けた値。係数の下限は、基本の係数と足し合わせない別の見積もり。</p>
+    </section>`;
   $("#results-body").innerHTML = html;
   $("#t-csv").addEventListener("click", () => {
     const out = [["指標", ...RR.vehicles.flatMap((v) => [`${v}台 平均`, `${v}台 2.5%`, `${v}台 97.5%`])]];
-    rows.forEach(([label, key]) => out.push([label, ...D.rows.flatMap((r) => { const x = realVal(D, r, key); return [x.mean, x.lo, x.hi]; })]));
+    rows.forEach(([label, key]) => out.push([label, ...D.rows.flatMap((r) => { const x = realVal(r, key); return [x.mean, x.lo ?? "", x.hi ?? ""]; })]));
     const csv = out.map((r) => r.map((v) => (/[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v)).join(",")).join("\r\n");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv" }));
-    a.download = `現実的な規模_${sc}_${lv}.csv`;
+    a.download = `現実的な規模_${sc}_${lv}_${sv}.csv`;
     a.click();
     URL.revokeObjectURL(a.href);
     $("#t-msg").textContent = "保存しました";
