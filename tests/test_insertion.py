@@ -192,3 +192,41 @@ def test_tabu_insert_uses_current_feasibility() -> None:
     _, i, _, _ = TB._ins(qd, d.routes[0], d.lens[0], d.dep[0], d.load[0], d.slack[0], d.pdep, geo, prm,
                          d._tmp, d._stamp, d._sid)
     assert i == -1
+
+
+def _audit_instance(seed: int, tw: float, share: bool):
+    """12/18 監査の乱数の例（相乗りで元の停車が早く出る場面を含む）。"""
+    rng = np.random.default_rng(seed)
+    cap = int(np.random.default_rng(seed).choice([1, 2, 3, 7]))
+    g = Region(valley=np.array([0, 0, 1, 1]), r=np.array([1000., 3000., 1500., 4000.]), n_valleys=2)
+    fleet = SC.Fleet(n_vehicles=3, capacity=cap, t_start=450., t_end=450. + rng.uniform(120, 400), speed=500.,
+                     stop_fixed=rng.choice([0.5, 1.0, 2.0]), board=rng.choice([0., 0.05]),
+                     alight=rng.choice([0., 0.07]), share_stop=share)
+    b = RQ.RequestBuilder(g, speed=500., time_window=tw, mrt_a=1.3, mrt_b=rng.choice([2., 10.]))
+    pts = []
+    for _ in range(20):
+        s = int(rng.integers(4))
+        kk = int(rng.integers(0, 3))
+        pts.append(Point(s, [0.0, 100.0, 300.0][kk], 10 * s + kk))
+    for k in range(20):
+        h = pts[k]
+        kind = rng.random()
+        o, d = (h, CENTER) if rng.random() < 0.5 else (CENTER, h)
+        if rng.random() < 0.3:
+            o, d = h, Point(h.settlement, 0.0, -1)
+        t = 450 + rng.uniform(0, 60)
+        if kind < 0.5:
+            b.add_pickup(o, d, t, k)
+        else:
+            b.add_dropoff(o, d, t + 15, k)
+    return g, fleet, b.build()
+
+
+@pytest.mark.parametrize("seed", [143, 453])
+def test_insertion_matches_brute_force_when_shared_stop_departs_earlier(seed: int) -> None:
+    """挿入で元の停車が早く出る場合も、全部を調べたときと同じ最良の増分になる（12/18 監査 F1）。"""
+    g, fleet, reqs = _audit_instance(seed, 5.0, True)
+    fast, slow = IN.Dispatcher(reqs, g, fleet), IN.Dispatcher(reqs, g, fleet)
+    for q in range(reqs.n):
+        assert fast.insert_one(q) == _brute_insert(slow, q)
+        assert [fast.route(v) for v in range(3)] == [slow.route(v) for v in range(3)]

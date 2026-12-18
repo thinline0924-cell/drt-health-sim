@@ -1,4 +1,4 @@
-"""実験の結果の集計（SPEC 12.4節の run_summary.csv）と、表・図1〜11。
+"""実験の結果の集計（SPEC 12.5節の run_summary.csv）と、表・図1〜11。
 
 experiment.py が runs/ に置いた1回ずつの記録を読み、歩数・医療費（health.py）を計算して表にする。
 歩数・医療費の設定は後処理なので、感度分析の health の行もここで計算する。
@@ -104,6 +104,7 @@ def _row(g: Group, sc: str, seed: int, a, n0, s0, wb, ps, coefs, meta, nc0=None)
     nc = H.center_days(a.success, a.center)
     s = s0 if sc == "S0" else _steps(ps, a, wb)
     per, old = a.persona, a.is_old
+    days = a.success.shape[1]          # 基本は28日（--days で変えたときも週あたりを正しく出す、監査 F4）
     row = {"実験": g.kind, "設定": g.name, "パラメータ": g.param, "値": g.label, "シナリオ": sc, "master_seed": seed,
            "上書き": json.dumps({k: v for k, v in g.overrides.items() if not k.startswith("theta")},
                               ensure_ascii=False, default=str),
@@ -112,17 +113,16 @@ def _row(g: Group, sc: str, seed: int, a, n0, s0, wb, ps, coefs, meta, nc0=None)
            "閉じこもりの割合": float(H.closed_in(n).mean())}
     for p in PERSONAS:
         row[f"閉じこもりの割合_{p}"] = float(H.closed_in(n[per == p]).mean())
-    row["週あたり外出日数"] = float(H.weekly_outings(n).mean())
-    row["中心部への週あたり外出日数"] = float(H.weekly_outings(nc).mean())
+    row["週あたり外出日数"] = float(H.weekly_outings(n, days).mean())
+    row["中心部への週あたり外出日数"] = float(H.weekly_outings(nc, days).mean())
     for p in PERSONAS:
-        row[f"中心部への週あたり外出日数_{p}"] = float(H.weekly_outings(nc[per == p]).mean())
+        row[f"中心部への週あたり外出日数_{p}"] = float(H.weekly_outings(nc[per == p], days).mean())
     row["1日の平均歩数"] = float(s.mean())
     row["S0との差の歩数"] = float((s - s0).mean())
     row["閉じこもりの割合の変化"] = float(H.closed_in(n).mean() - H.closed_in(n0).mean())
     for p in PERSONAS:      # 同じ町（同じ seed）の S0 との差（対応のある差）
         row[f"閉じこもりの割合の変化_{p}"] = float(H.closed_in(n[per == p]).mean() - H.closed_in(n0[per == p]).mean())
     # 外出の機会（主な指標、12/18）：外出できた日数の S0 との差。閉じこもりはその一つの切り口
-    days = a.success.shape[1]
     yr = 365.0 / days
     dn = n - n0
     row["週あたり外出日数の変化"] = float(H.weekly_outings(dn, days).mean())

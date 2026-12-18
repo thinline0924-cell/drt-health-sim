@@ -89,9 +89,40 @@ def job_key(ps: Params, scenario: str, seed: int, overrides: dict, n_vehicles: i
     return hashlib.sha1(blob.encode("utf-8")).hexdigest()[:16], eff
 
 
+# 既定値のままなら結果を変えないパラメータ（後から足したもの）。既定値のときは指紋から外し、
+# 前からの実験のフォルダを続きから回せるようにする（12/18 監査）
+NEUTRAL_DEFAULTS = {"drt_register_share": 1.0, "drt_use_prob": 1.0, "steps_out_drt_target": "none"}
+
+
 def params_fingerprint() -> str:
-    txt = (ROOT / "configs" / "params.yaml").read_bytes()
-    return hashlib.sha1(txt).hexdigest()[:10]
+    import yaml
+    raw = yaml.safe_load((ROOT / "configs" / "params.yaml").read_text(encoding="utf-8"))
+    for sec in raw.values():
+        if isinstance(sec, dict):
+            for k, dv in NEUTRAL_DEFAULTS.items():
+                if isinstance(sec.get(k), dict) and sec[k].get("value") == dv:
+                    del sec[k]
+    if not any(k in sec for sec in raw.values() if isinstance(sec, dict) for k in NEUTRAL_DEFAULTS):
+        # 足したパラメータがすべて既定値なら、足す前の params.yaml と同じ指紋になるよう元のファイルの形で数える
+        txt = (ROOT / "configs" / "params.yaml").read_text(encoding="utf-8")
+        txt = _strip_neutral_blocks(txt)
+        return hashlib.sha1(txt.encode("utf-8")).hexdigest()[:10]
+    return hashlib.sha1(json.dumps(raw, sort_keys=True, ensure_ascii=False, default=str).encode("utf-8")).hexdigest()[:10]
+
+
+def _strip_neutral_blocks(txt: str) -> str:
+    """params.yaml の文字列から、既定値の NEUTRAL_DEFAULTS の項目（キーの行とその下の字下げされた行）を除く。"""
+    out, skip = [], False
+    for line in txt.splitlines(keepends=True):
+        key = line.strip().rstrip(":")
+        if line.startswith("  ") and not line.startswith("    ") and key in NEUTRAL_DEFAULTS:
+            skip = True
+            continue
+        if skip and line.startswith("    "):
+            continue
+        skip = False
+        out.append(line)
+    return "".join(out)
 
 
 def _label(v) -> str:
@@ -376,7 +407,12 @@ def write_state(folder: Path, ps: Params, groups: list[Group], method: str) -> N
         commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
     except OSError:
         commit = ""
-    (folder / "git_commit.txt").write_text(commit or "unknown", encoding="utf-8")
+    gc = folder / "git_commit.txt"     # 始めたときのコミットを残し、続きから回したときは書き足す（監査）
+    if not gc.exists():
+        gc.write_text(commit or "unknown", encoding="utf-8")
+    elif commit and commit not in gc.read_text(encoding="utf-8"):
+        with open(gc, "a", encoding="utf-8") as f:
+            f.write(f"\n続きから回したときのコミット：{commit}")
     if not (folder / "params_used.yaml").exists():
         ps.dump_used(folder / "params_used.yaml")
     state = {"params": params_fingerprint(), "method": method,

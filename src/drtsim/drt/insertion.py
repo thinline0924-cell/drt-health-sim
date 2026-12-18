@@ -109,7 +109,8 @@ def _pushed_too_far(t_prev, d, b, i, dep_v, slack_v, E, L, speed, fixed, board, 
         return True
     st = board if b % 2 == 0 else alight
     dep_b = s_b + st + (0.0 if (share and d == 0.0) else fixed)
-    return dep_b - dep_v[i] > slack_v[i] + EPS
+    # 後ろの停車が同じ地点の相乗りで固定時間を省くと、遅れが fixed だけ縮みうるので、その分だけ緩める（監査 F2）
+    return dep_b - dep_v[i] > slack_v[i] + (fixed if share else 0.0) + EPS
 
 
 @njit(cache=True)
@@ -164,7 +165,8 @@ def best_in_vehicle(q, rt, n, dep_v, load_v, slack_v, pdep, r, valley, ev_s, ev_
             if delta_p >= best - TIE:
                 break
             c = rt[j - 1]
-            if dep_v[j - 1] > L[dd] + EPS:
+            # 同じ地点の相乗りで固定時間が省かれると、元の停車は最大 fixed だけ早く出ることがある（12/18 監査 F1）
+            if dep_v[j - 1] - (fixed if share else 0.0) > L[dd] + EPS:
                 break
             if load_v[j - 1] + 1 > cap:
                 break

@@ -8,11 +8,15 @@ numba の `cache=True` は、関数ごとのコンパイル結果を __pycache__
 from __future__ import annotations
 
 import hashlib
+import os
 from pathlib import Path
 
 _PKG = Path(__file__).resolve().parent
 _NUMBA_FILES = ("region.py", "drt/schedule.py", "drt/insertion.py", "drt/tabu.py")
 _CACHE_DIRS = (_PKG / "__pycache__", _PKG / "drt" / "__pycache__")
+if os.environ.get("NUMBA_CACHE_DIR"):     # numba の保存先を変えているときは、そこも消す（監査 F5）
+    _CACHE_DIRS = _CACHE_DIRS + tuple(p for p in Path(os.environ["NUMBA_CACHE_DIR"]).rglob("*") if p.is_dir()) \
+        + (Path(os.environ["NUMBA_CACHE_DIR"]),)
 
 
 def numba_source_hash() -> str:
