@@ -1,0 +1,312 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="949.10625pt" height="442.706pt" viewBox="0 0 949.10625 442.706" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-18T15:06:00.141231</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 442.706 
+L 949.10625 442.706 
+L 949.10625 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 71.85525 380.13225 
+L 851.106 380.13225 
+L 851.106 25.601068 
+L 71.85525 25.601068 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <path d="M 131.489086 380.13225 
+L 131.489086 25.601068 
+" clip-path="url(#pfe4406c970)" style="fill: none; stroke: #ece9e2; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_2"/>
+     <g id="text_1">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: middle; fill: #5b6168" x="131.489086" y="394.196123" transform="rotate(-0 131.489086 394.196123)">0.3</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_3">
+      <path d="M 308.563551 380.13225 
+L 308.563551 25.601068 
+" clip-path="url(#pfe4406c970)" style="fill: none; stroke: #ece9e2; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_4"/>
+     <g id="text_2">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: middle; fill: #5b6168" x="308.563551" y="394.196123" transform="rotate(-0 308.563551 394.196123)">1</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_5">
+      <path d="M 470.142103 380.13225 
+L 470.142103 25.601068 
+" clip-path="url(#pfe4406c970)" style="fill: none; stroke: #ece9e2; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_6"/>
+     <g id="text_3">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: middle; fill: #5b6168" x="470.142103" y="394.196123" transform="rotate(-0 470.142103 394.196123)">3</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_7">
+      <path d="M 647.216568 380.13225 
+L 647.216568 25.601068 
+" clip-path="url(#pfe4406c970)" style="fill: none; stroke: #ece9e2; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_8"/>
+     <g id="text_4">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: middle; fill: #5b6168" x="647.216568" y="394.196123" transform="rotate(-0 647.216568 394.196123)">10</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_9">
+      <path d="M 808.79512 380.13225 
+L 808.79512 25.601068 
+" clip-path="url(#pfe4406c970)" style="fill: none; stroke: #ece9e2; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_10"/>
+     <g id="text_5">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: middle; fill: #5b6168" x="808.79512" y="394.196123" transform="rotate(-0 808.79512 394.196123)">30</text>
+     </g>
+    </g>
+    <g id="text_6">
+     <text style="font-size: 13.05px; font-family: 'IPAGothic'; text-anchor: middle; fill: #5b6168" x="461.480625" y="411.120721" transform="rotate(-0 461.480625 411.120721)">DRT の年間利用回数（片道、万回）</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_11">
+      <path d="M 71.85525 357.001262 
+L 851.106 357.001262 
+" clip-path="url(#pfe4406c970)" style="fill: none; stroke: #ece9e2; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_12"/>
+     <g id="text_7">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="68.35525" y="362.283199" transform="rotate(-0 68.35525 362.283199)">30</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_13">
+      <path d="M 71.85525 288.316979 
+L 851.106 288.316979 
+" clip-path="url(#pfe4406c970)" style="fill: none; stroke: #ece9e2; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_14"/>
+     <g id="text_8">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="68.35525" y="293.598916" transform="rotate(-0 68.35525 293.598916)">100</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_15">
+      <path d="M 71.85525 225.643307 
+L 851.106 225.643307 
+" clip-path="url(#pfe4406c970)" style="fill: none; stroke: #ece9e2; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_16"/>
+     <g id="text_9">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="68.35525" y="230.925243" transform="rotate(-0 68.35525 230.925243)">300</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_17">
+      <path d="M 71.85525 156.959024 
+L 851.106 156.959024 
+" clip-path="url(#pfe4406c970)" style="fill: none; stroke: #ece9e2; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_18"/>
+     <g id="text_10">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="68.35525" y="162.24096" transform="rotate(-0 68.35525 162.24096)">1,000</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_19">
+      <path d="M 71.85525 94.285351 
+L 851.106 94.285351 
+" clip-path="url(#pfe4406c970)" style="fill: none; stroke: #ece9e2; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_20"/>
+     <g id="text_11">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="68.35525" y="99.567288" transform="rotate(-0 68.35525 99.567288)">3,000</text>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_21">
+      <path d="M 71.85525 25.601068 
+L 851.106 25.601068 
+" clip-path="url(#pfe4406c970)" style="fill: none; stroke: #ece9e2; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_22"/>
+     <g id="text_12">
+      <text style="font-size: 12.006px; font-family: 'IPAGothic'; text-anchor: end; fill: #5b6168" x="68.35525" y="30.883005" transform="rotate(-0 68.35525 30.883005)">10,000</text>
+     </g>
+    </g>
+    <g id="text_13">
+     <text style="font-size: 13.05px; font-family: 'IPAGothic'; text-anchor: middle; fill: #5b6168" x="26.769721" y="202.866659" transform="rotate(-90 26.769721 202.866659)">医療費抑制額（万円/年、係数0.065）</text>
+    </g>
+   </g>
+   <g id="line2d_23">
+    <path d="M 71.85525 349.294135 
+L 87.758327 343.125592 
+L 103.661403 336.957049 
+L 119.56448 330.788506 
+L 135.467556 324.619964 
+L 151.370633 318.451421 
+L 167.273709 312.282878 
+L 183.176786 306.114335 
+L 199.079862 299.945793 
+L 214.982939 293.77725 
+L 230.886015 287.608707 
+L 246.789092 281.440164 
+L 262.692168 275.271621 
+L 278.595245 269.103079 
+L 294.498321 262.934536 
+L 310.401398 256.765993 
+L 326.304474 250.59745 
+L 342.207551 244.428908 
+L 358.110628 238.260365 
+L 374.013704 232.091822 
+L 389.916781 225.923279 
+L 405.819857 219.754737 
+L 421.722934 213.586194 
+L 437.62601 207.417651 
+L 453.529087 201.249108 
+L 469.432163 195.080565 
+L 485.33524 188.912023 
+L 501.238316 182.74348 
+L 517.141393 176.574937 
+L 533.044469 170.406394 
+L 548.947546 164.237852 
+L 564.850622 158.069309 
+L 580.753699 151.900766 
+L 596.656776 145.732223 
+L 612.559852 139.563681 
+L 628.462929 133.395138 
+L 644.366005 127.226595 
+L 660.269082 121.058052 
+L 676.172158 114.889509 
+L 692.075235 108.720967 
+L 707.978311 102.552424 
+L 723.881388 96.383881 
+L 739.784464 90.215338 
+L 755.687541 84.046796 
+L 771.590617 77.878253 
+L 787.493694 71.70971 
+L 803.39677 65.541167 
+L 819.299847 59.372625 
+L 835.202923 53.204082 
+L 851.106 47.035539 
+" clip-path="url(#pfe4406c970)" style="fill: none; stroke-dasharray: 3,2; stroke-dashoffset: 0; stroke: #5b6168"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 71.85525 380.13225 
+L 71.85525 25.601068 
+" style="fill: none; stroke: #d9d5cc; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 71.85525 380.13225 
+L 851.106 380.13225 
+" style="fill: none; stroke: #d9d5cc; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 11.0925px; font-family: 'IPAGothic'; text-anchor: start; fill: #5b6168" x="696.703268" y="134.196832" transform="rotate(-0 696.703268 134.196832)">利用1回あたり 約172円</text>
+   </g>
+   <g id="PathCollection_1">
+    <defs>
+     <path id="me276b142d0" d="M 0 3.162278 
+C 0.838646 3.162278 1.643056 2.82908 2.236068 2.236068 
+C 2.82908 1.643056 3.162278 0.838646 3.162278 0 
+C 3.162278 -0.838646 2.82908 -1.643056 2.236068 -2.236068 
+C 1.643056 -2.82908 0.838646 -3.162278 0 -3.162278 
+C -0.838646 -3.162278 -1.643056 -2.82908 -2.236068 -2.236068 
+C -2.82908 -1.643056 -3.162278 -0.838646 -3.162278 0 
+C -3.162278 0.838646 -2.82908 1.643056 -2.236068 2.236068 
+C -1.643056 2.82908 -0.838646 3.162278 0 3.162278 
+z
+" style="stroke: #ffffff; stroke-width: 1.2"/>
+    </defs>
+    <g clip-path="url(#pfe4406c970)">
+     <use xlink:href="#me276b142d0" x="124.059342" y="329.045023" style="fill: #d2602c; stroke: #ffffff; stroke-width: 1.2"/>
+     <use xlink:href="#me276b142d0" x="140.413151" y="322.701649" style="fill: #d2602c; stroke: #ffffff; stroke-width: 1.2"/>
+     <use xlink:href="#me276b142d0" x="143.821673" y="321.379538" style="fill: #d2602c; stroke: #ffffff; stroke-width: 1.2"/>
+     <use xlink:href="#me276b142d0" x="144.134766" y="321.258095" style="fill: #d2602c; stroke: #ffffff; stroke-width: 1.2"/>
+     <use xlink:href="#me276b142d0" x="164.544019" y="313.34168" style="fill: #d2602c; stroke: #ffffff; stroke-width: 1.2"/>
+     <use xlink:href="#me276b142d0" x="187.672009" y="304.370712" style="fill: #d2602c; stroke: #ffffff; stroke-width: 1.2"/>
+     <use xlink:href="#me276b142d0" x="194.850599" y="301.586255" style="fill: #d2602c; stroke: #ffffff; stroke-width: 1.2"/>
+     <use xlink:href="#me276b142d0" x="196.365856" y="300.998511" style="fill: #d2602c; stroke: #ffffff; stroke-width: 1.2"/>
+     <use xlink:href="#me276b142d0" x="193.906025" y="301.952639" style="fill: #d2602c; stroke: #ffffff; stroke-width: 1.2"/>
+     <use xlink:href="#me276b142d0" x="224.789113" y="289.973596" style="fill: #d2602c; stroke: #ffffff; stroke-width: 1.2"/>
+     <use xlink:href="#me276b142d0" x="236.613531" y="285.387097" style="fill: #d2602c; stroke: #ffffff; stroke-width: 1.2"/>
+     <use xlink:href="#me276b142d0" x="240.562646" y="283.8553" style="fill: #d2602c; stroke: #ffffff; stroke-width: 1.2"/>
+     <use xlink:href="#me276b142d0" x="226.317413" y="289.380793" style="fill: #d2602c; stroke: #ffffff; stroke-width: 1.2"/>
+     <use xlink:href="#me276b142d0" x="263.914125" y="274.797644" style="fill: #d2602c; stroke: #ffffff; stroke-width: 1.2"/>
+     <use xlink:href="#me276b142d0" x="282.344918" y="267.648642" style="fill: #d2602c; stroke: #ffffff; stroke-width: 1.2"/>
+     <use xlink:href="#me276b142d0" x="290.731979" y="264.395439" style="fill: #d2602c; stroke: #ffffff; stroke-width: 1.2"/>
+     <use xlink:href="#me276b142d0" x="248.1756" y="280.90236" style="fill: #d2602c; stroke: #ffffff; stroke-width: 1.2"/>
+     <use xlink:href="#me276b142d0" x="289.019421" y="265.059712" style="fill: #d2602c; stroke: #ffffff; stroke-width: 1.2"/>
+     <use xlink:href="#me276b142d0" x="311.676554" y="256.271381" style="fill: #d2602c; stroke: #ffffff; stroke-width: 1.2"/>
+     <use xlink:href="#me276b142d0" x="324.031989" y="251.47891" style="fill: #d2602c; stroke: #ffffff; stroke-width: 1.2"/>
+     <use xlink:href="#me276b142d0" x="265.481426" y="274.189714" style="fill: #d2602c; stroke: #ffffff; stroke-width: 1.2"/>
+     <use xlink:href="#me276b142d0" x="309.470165" y="257.127203" style="fill: #d2602c; stroke: #ffffff; stroke-width: 1.2"/>
+     <use xlink:href="#me276b142d0" x="334.789185" y="247.30637" style="fill: #d2602c; stroke: #ffffff; stroke-width: 1.2"/>
+     <use xlink:href="#me276b142d0" x="350.312899" y="241.284976" style="fill: #d2602c; stroke: #ffffff; stroke-width: 1.2"/>
+    </g>
+   </g>
+   <g id="PathCollection_2">
+    <defs>
+     <path id="mffbbc86844" d="M -0 5.91608 
+L 5.91608 0 
+L 0 -5.91608 
+L -5.91608 -0 
+z
+" style="stroke: #d2602c; stroke-width: 2"/>
+    </defs>
+    <g clip-path="url(#pfe4406c970)">
+     <use xlink:href="#mffbbc86844" x="788.059356" y="71.490299" style="fill: #ffffff; stroke: #d2602c; stroke-width: 2"/>
+    </g>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 11.0925px; font-family: 'IPAGothic'; fill: #1f2328" transform="translate(576.394356 70.157899)">上限（潜在需要にすべて応える、32台）</text>
+    <text style="font-size: 11.0925px; font-family: 'IPAGothic'; fill: #1f2328" transform="translate(726.143106 81.250399)">4,474万円</text>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 11.0925px; font-family: 'IPAGothic'; fill: #1f2328" transform="translate(256.601343 334.376158)">現実的な規模（登録 1〜5%、2〜5台）</text>
+    <text style="font-size: 11.0925px; font-family: 'IPAGothic'; fill: #1f2328" transform="translate(256.601343 345.468658)">49〜228万円</text>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 9.7875px; font-family: 'IPAGothic'; text-anchor: start; fill: #5b6168" x="6" y="437.529971" transform="rotate(-0 6 437.529971)">S3 補完型、master_seed 1〜30（30町）、係数0.065円/歩・日。登録の割合は実績の人口あたり年間利用回数に合わせた（PLAN 10章）。点は登録 1〜5% × 2〜5台の組ごとの平均。上限は基本実験（32台、30町）</text>
+   </g>
+   <g id="text_18">
+    <text style="font-weight: 700; font-size: 14.094px; font-family: 'IPAGothic'; text-anchor: start; fill: #1f2328" x="71.85525" y="19.601068" transform="rotate(-0 71.85525 19.601068)">図13　利用回数と医療費抑制額（S3 補完型、30町の平均）</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pfe4406c970">
+   <rect x="71.85525" y="25.601068" width="779.25075" height="354.531182"/>
+  </clipPath>
+ </defs>
+</svg>
